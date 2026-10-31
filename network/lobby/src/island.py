@@ -1,0 +1,1141 @@
+"""The lobby island, generated from scratch (see the design doc): terrain, Sky Spire and portal gallery, spawn
+terrace, Survival Citadel, Market Town, Racing Pits with an airship, KitPvP Colosseum, SkyWars archipelago,
+BedWars sky camp, Anarchy ruins and a crystal cave. Writes structure tiles + layout.yml for the Network plugin.
+
+    docker run --rm -v "$PWD/network/lobby:/lobby" --entrypoint python local/lobby-designer /lobby/src/island.py
+"""
+import json
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "/lobby/src")
+from world import World, fbm, rnd, FACE  # noqa: E402
+
+Y = 64
+W = World(-112, 20, -112, 224, 124, 224)
+OUT = Path("/lobby/island")
+SPIRE = (0, -4)
+claims = []          # (kind, a, b, c, d): areas trees and rocks stay out of
+labels = []          # floating text: x, y, z, text, colour
+layout = {"labels": labels}
+
+
+def claim_circle(x, z, r):
+    claims.append(("c", x, z, r))
+
+
+def claim_box(x1, z1, x2, z2):
+    claims.append(("b", min(x1, x2), min(z1, z2), max(x1, x2), max(z1, z2)))
+
+
+def claimed(x, z):
+    for c in claims:
+        if c[0] == "c" and math.hypot(x - c[1], z - c[2]) <= c[3]:
+            return True
+        if c[0] == "b" and c[1] <= x <= c[3] and c[2] <= z <= c[4]:
+            return True
+    return False
+
+
+def label(x, y, z, text, colour="white"):
+    labels.append({"x": x + 0.5, "y": y, "z": z + 0.5, "text": text, "colour": colour})
+
+
+# ===================================================================== terrain
+
+def edge_r(x, z):
+    t = math.atan2(z, x)
+    return 70 + 5 * math.sin(3 * t + 0.7) + 3 * math.sin(5 * t + 2.1) + 2.5 * math.sin(9 * t + 0.3) + 2 * fbm(x, z, 14, 5)
+
+
+def smooth(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+FLATS = [  # x, z, radius, blend, level
+    (0, -4, 27, 6, Y),          # spire plaza
+    (0, 33, 10, 5, Y),          # spawn terrace
+    (-48, 2, 23, 6, Y + 1),     # market town
+    (48, 2, 24, 6, Y),          # racing pits
+    (-36, 44, 19, 5, Y),        # colosseum
+    (0, -55, 18, 14, Y + 9),    # citadel hill
+    (-26, -34, 10, 4, Y + 1),   # lake banks
+]
+
+
+def top_y(x, z):
+    h = Y + 1.2 + 3.2 * fbm(x, z, 30, 11) + 1.2 * fbm(x, z, 9, 12)
+    for fx, fz, r, blend, level in FLATS:
+        d = math.hypot(x - fx, z - fz)
+        w = 1 - smooth((d - r) / blend)
+        h = h * (1 - w) + level * w
+    # Gentle rise towards the rim, so the edge reads as a cliff top.
+    d = math.hypot(x, z) / edge_r(x, z)
+    h += 2 * smooth((d - 0.82) / 0.18)
+    return int(round(h))
+
+
+UNDER_1 = "stone*5,andesite*2,tuff*1,coal_ore*0.08,copper_ore*0.06"
+UNDER_2 = "stone*4,tuff*3,andesite*1,deepslate*1,iron_ore*0.05"
+UNDER_3 = "deepslate*3,tuff*2,cobbled_deepslate*1,stone*1"
+TOPS = {}
+
+
+def land(cx, cz, rfun, depth_max, seed, top_fn, grass="grass_block"):
+    """A floating landmass: columns down from the top, teardrop underside, banded rock."""
+    R = 120
+    b1, b2, b3 = W.mix(UNDER_1), W.mix(UNDER_2), W.mix(UNDER_3)
+    dirt = W.mix("dirt*6,coarse_dirt*1,rooted_dirt*1")
+    for x in range(cx - R, cx + R + 1):
+        for z in range(cz - R, cz + R + 1):
+            e = rfun(x - cx, z - cz)
+            d = math.hypot(x - cx, z - cz)
+            if d > e:
+                continue
+            ty = top_fn(x, z)
+            f = d / e
+            depth = int(depth_max * (1 - f * f) ** 0.6 + 4 * fbm(x, z, 11, seed) + 3)
+            W.set(x, ty, z, grass)
+            for k in range(1, depth + 1):
+                W.set(x, ty - k, z, dirt if k <= 3 else b1 if k <= 10 else b2 if k <= 22 else b3)
+            TOPS[(x, z)] = ty
+            # Hanging spires under the island.
+            if f < 0.85 and rnd(x, z, seed + 7) < 0.006:
+                spire_down(x, ty - depth, z, 2 + int(rnd(x, z, seed + 8) * 3), 6 + int(rnd(x, z, seed + 9) * 12))
+        if x % 40 == 0:
+            print(f"  land x={x}", flush=True)
+
+
+def spire_down(x, y, z, r, length):
+    for i in range(length):
+        rr = r * (1 - i / length)
+        mat = "stone*3,tuff*2,dripstone_block*2" if i < length - 2 else "dripstone_block"
+        W.disk(x, y - i, z, rr, mat)
+    W.set(x, y - length, z, "pointed_dripstone[vertical_direction=down,thickness=tip]")
+
+
+def mini_island(cx, cz, ty, r, seed, grass="grass_block"):
+    rf = lambda dx, dz: r + 1.2 * math.sin(3 * math.atan2(dz, dx) + seed) + fbm(dx, dz, 5, seed)
+    tf = lambda x, z: ty + (1 if fbm(x, z, 6, seed) > 0.4 else 0)
+    land_small(cx, cz, rf, r * 2.2 + 4, seed, tf, grass)
+
+
+def land_small(cx, cz, rfun, depth_max, seed, top_fn, grass):
+    b1, b2 = W.mix(UNDER_1), W.mix(UNDER_2)
+    for x in range(cx - 20, cx + 21):
+        for z in range(cz - 20, cz + 21):
+            e = rfun(x - cx, z - cz)
+            d = math.hypot(x - cx, z - cz)
+            if d > e:
+                continue
+            ty = top_fn(x, z)
+            f = d / e
+            depth = int(depth_max * (1 - f * f) ** 0.7 + 2)
+            W.set(x, ty, z, grass)
+            for k in range(1, depth + 1):
+                W.set(x, ty - k, z, "dirt" if k <= 2 else b1 if k <= 7 else b2)
+            TOPS[(x, z)] = ty
+
+
+def ground(x, z):
+    return TOPS.get((x, z), Y)
+
+
+def surface(x, z, st):
+    if (x, z) in TOPS:
+        W.set(x, ground(x, z), z, st)
+
+
+def path(points, width, st):
+    p = W.P(st)
+    for (ax, az), (bx, bz) in zip(points, points[1:]):
+        n = int(max(abs(bx - ax), abs(bz - az))) + 1
+        for i in range(n + 1):
+            x = ax + (bx - ax) * i / n
+            z = az + (bz - az) * i / n
+            for dx in range(-width, width + 1):
+                for dz in range(-width, width + 1):
+                    if dx * dx + dz * dz <= width * width + 0.5:
+                        xx, zz = round(x + dx), round(z + dz)
+                        if (xx, zz) in TOPS:
+                            W.set(xx, ground(xx, zz), zz, p)
+                            claim_circle(xx, zz, 0.6)
+
+
+# ===================================================================== the Sky Spire, gallery and parkour
+
+def spire():
+    cx, cz = SPIRE
+    claim_circle(cx, cz, 27)
+    # Plaza paving: rings and spokes in pale stone, dark trim.
+    for x in range(cx - 26, cx + 27):
+        for z in range(cz - 26, cz + 27):
+            d = math.hypot(x - cx, z - cz)
+            if d > 25.4:
+                continue
+            a = math.atan2(z - cz, x - cx)
+            if d > 24.5:
+                st = "polished_deepslate"
+            elif abs(d - 21) < 0.5 or abs(d - 13) < 0.5:
+                st = "chiseled_quartz_block" if abs(d - 13) < 0.5 else "polished_deepslate"
+            elif abs(math.sin(4 * a)) * d < 0.8:
+                st = "smooth_quartz"
+            else:
+                st = W.mix("calcite*3,polished_diorite*2,smooth_stone*1") if d > 13 else W.mix("smooth_quartz*3,calcite*1")
+            W.set(x, Y, z, st)
+            for y in range(Y + 1, Y + 6):
+                W.set(x, y, z, "air")
+    # Pedestal: three stepped rings.
+    for i, r in enumerate((10, 9, 8)):
+        W.disk(cx, Y + 1 + i, cz, r, "polished_deepslate" if i == 0 else "quartz_bricks", ring=1.2 if i < 2 else None)
+    W.disk(cx, Y + 3, cz, 8, "smooth_quartz")
+    # Shaft: tapering, ribbed, banded, with windows.
+    top = Y + 48
+    for y in range(Y + 4, top):
+        f = (y - Y - 4) / (top - Y - 4)
+        r = 6.2 - 1.8 * f
+        band = (y - Y) % 8 == 0
+        n = int(r) + 2
+        for dx in range(-n, n + 1):
+            for dz in range(-n, n + 1):
+                d = math.hypot(dx, dz)
+                if d > r + 0.3:
+                    continue
+                if d < r - 1.0:
+                    W.set(cx + dx, y, cz + dz, "air")
+                    continue
+                a = math.atan2(dz, dx)
+                rib = abs(math.sin(4 * a)) < 0.22
+                if band:
+                    st = "dark_prismarine"
+                elif rib:
+                    st = "polished_deepslate"
+                elif (y - Y) % 8 in (3, 4, 5) and abs(math.cos(4 * a)) < 0.3:
+                    st = "light_blue_stained_glass"
+                else:
+                    st = W.mix("smooth_quartz*4,calcite*2,quartz_bricks*1")
+                W.set(cx + dx, y, cz + dz, st)
+    # Lookout platform with a railing, crystal spikes and a glass crown.
+    W.disk(cx, top, cz, 8.5, "polished_deepslate")
+    W.disk(cx, top, cz, 7.5, "smooth_quartz")
+    W.disk(cx, top + 1, cz, 8.5, "quartz_slab[type=bottom]", ring=1.0)
+    for i in range(8):
+        a = i * math.pi / 4 + math.pi / 8
+        x, z = cx + round(8 * math.cos(a)), cz + round(8 * math.sin(a))
+        for y in range(top + 1, top + 4):
+            W.set(x, y, z, "amethyst_block")
+        W.set(x, top + 4, z, "amethyst_cluster[facing=up]")
+    for dx in range(-3, 4):
+        for dy in range(-3, 4):
+            for dz in range(-3, 4):
+                d = math.sqrt(dx * dx + dy * dy + dz * dz)
+                if 2.3 < d <= 3.3:
+                    W.set(cx + dx, top + 5 + dy, cz + dz, "light_blue_stained_glass")
+                elif d <= 2.3:
+                    W.set(cx + dx, top + 5 + dy, cz + dz, "air")
+    W.set(cx, top + 5, cz, "sea_lantern")
+    W.box(cx, top + 1, cz, cx, top + 4, cz, "quartz_pillar")
+    for y in range(top + 9, top + 13):
+        W.set(cx, y, cz, "end_rod[facing=up]")
+    layout["lookout"] = {"x": cx + 0.5, "y": top + 1, "z": cz + 4.5}
+    label(cx, top + 3, cz + 5, "The Sky Spire", "aqua")
+
+
+def parkour():
+    """Spiral up the outside of the Spire: start at the plaza, checkpoints, finish on the lookout."""
+    cx, cz = SPIRE
+    steps = []
+    a = math.pi / 2          # start south of the Spire, climbing clockwise seen from above
+    y = Y + 1
+    x0, z0 = cx, cz + 11
+    steps.append({"x": x0, "y": y, "z": z0, "kind": "start"})
+    W.box(x0 - 1, y, z0 - 1, x0 + 1, y, z0 + 1, "quartz_bricks")
+    W.set(x0, y + 1, z0, "light_weighted_pressure_plate")
+    pattern = [1, 1, 0]
+    colours = ["red", "orange", "yellow", "lime", "light_blue", "blue", "purple", "magenta"]
+    i, last = 0, (x0, z0)
+    top = Y + 48
+    while y < top - 1:
+        r = 10.2 - 1.4 * (y - Y) / (top - Y)
+        a -= 2.75 / r
+        y += pattern[i % 3]
+        x, z = cx + round(r * math.cos(a)), cz + round(r * math.sin(a))
+        if (x, z) == last:
+            continue
+        last = (x, z)
+        i += 1
+        kind = "checkpoint" if i in (24, 48) else "jump"
+        steps.append({"x": x, "y": y, "z": z, "kind": kind})
+        if kind == "checkpoint":
+            W.set(x, y, z, "emerald_block")
+            W.set(x, y + 1, z, "heavy_weighted_pressure_plate")
+        else:
+            W.set(x, y, z, f"{colours[i % len(colours)]}_concrete")
+    # The finish: a gold plate where the spiral reaches the lookout.
+    fx, fz = cx + round(7 * math.cos(a)), cz + round(7 * math.sin(a))
+    steps.append({"x": fx, "y": top, "z": fz, "kind": "finish"})
+    W.set(fx, top, fz, "gold_block")
+    W.set(fx, top + 1, fz, "light_weighted_pressure_plate")
+    # Check every jump is possible: at most 1 up and about 3.2 blocks across.
+    for s, t in zip(steps[1:], steps[2:]):
+        dist = math.hypot(t["x"] - s["x"], t["z"] - s["z"])
+        assert t["y"] - s["y"] <= 1 and dist <= 3.7, f"impossible jump {s} -> {t} ({dist:.1f})"
+    layout["parkour"] = steps
+    layout["parkour_board"] = {"x": x0 + 4.5, "y": Y + 5.5, "z": z0 + 1.5}
+    print(f"  parkour: {len(steps)} steps, top at y={top}")
+
+
+# Eight portal slots, two on each side of a square round the Spire, each facing out.
+SLOTS = []
+for side, (ux, uz) in enumerate(((0, -1), (1, 0), (0, 1), (-1, 0))):
+    for off in (-8, 8):
+        tx, tz = -uz, ux
+        SLOTS.append({"x": SPIRE[0] + 17 * ux + off * tx, "z": SPIRE[1] + 17 * uz + off * tz, "ux": ux, "uz": uz, "y": Y})
+
+
+def portal_arch(s):
+    x0, z0, ux, uz = s["x"], s["z"], s["ux"], s["uz"]
+    tx, tz = -uz, ux
+    at = lambda k, m: (x0 + k * tx + m * ux, z0 + k * tz + m * uz)
+    for k in range(-3, 4):
+        for m in range(-1, 2):
+            x, z = at(k, m)
+            W.set(x, Y, z, "smooth_quartz" if abs(k) <= 2 else "polished_deepslate")
+            for y in range(Y + 1, Y + 11):
+                W.set(x, y, z, "air")
+    for k in (-3, 3):
+        for m in (-1, 0, 1):
+            x, z = at(k, m)
+            for y in range(Y + 1, Y + 8):
+                W.set(x, y, z, "chiseled_deepslate" if y in (Y + 1, Y + 7) else "polished_deepslate" if m else "deepslate_tiles")
+        x, z = at(k, 0)
+        W.set(x, Y + 8, z, "amethyst_block")
+        W.set(x, Y + 9, z, "amethyst_cluster[facing=up]")
+    for k in (-2, 2):
+        x, z = at(k, 0)
+        for y in range(Y + 1, Y + 7):
+            W.set(x, y, z, "quartz_pillar")
+    for k in range(-3, 4):
+        for m in (-1, 0, 1):
+            x, z = at(k, m)
+            W.set(x, Y + 7, z, "polished_deepslate" if m else "deepslate_tiles")
+    for k in (-1, 0, 1):
+        x, z = at(k, 0)
+        W.set(x, Y + 8, z, "chiseled_quartz_block")
+        for y in (Y + 4, Y + 5, Y + 6):
+            W.set(x, y, z, "white_stained_glass")
+    x, z = at(0, 0)
+    W.set(x, Y + 9, z, "amethyst_block")
+    W.set(x, Y + 10, z, "end_rod[facing=up]")
+    for k in (-1, 1):
+        x, z = at(k * 2, 0)
+        W.set(x, Y + 6, z, "white_stained_glass")
+    for k in (-3, 3):
+        for m in (-2, 2):
+            x, z = at(k, m)
+            W.set(x, Y + 1, z, "polished_deepslate_wall")
+            W.set(x, Y + 2, z, "lantern")
+
+
+def spawn_terrace():
+    cx, cz = 0, 34
+    claim_circle(cx, cz, 11)
+    for x in range(cx - 10, cx + 11):
+        for z in range(cz - 6, cz + 11):
+            d = math.hypot(x - cx, (z - cz) * 1.2)
+            if d > 9.6 or z < cz - 5:
+                continue
+            for y in range(Y + 1, Y + 3):
+                W.set(x, y, z, W.mix("stone_bricks*4,mossy_stone_bricks*1,cracked_stone_bricks*1"))
+            W.set(x, Y + 3, z, "polished_andesite" if d > 8 else W.mix("smooth_stone*2,polished_andesite*1"))
+            for y in range(Y + 4, Y + 8):
+                W.set(x, y, z, "air")
+            if 8.6 < d <= 9.6:
+                W.set(x, Y + 4, z, "stone_brick_wall")
+    # Wide steps down towards the plaza.
+    for i in range(3):
+        for x in range(cx - 3, cx + 4):
+            W.set(x, Y + 3 - i, cz - 6 - i, "stone_brick_stairs[facing=south,half=bottom]")
+            for y in range(Y + 4 - i, Y + 7):
+                W.set(x, y, cz - 6 - i, "air")
+        for x in range(cx - 3, cx + 4):
+            W.set(x, Y + 4, cz - 5, "air")
+    # Flagpoles and lamps.
+    for sx in (-7, 7):
+        for y in range(Y + 4, Y + 13):
+            W.set(cx + sx, y, cz + 4, "oak_fence" if y > Y + 4 else "polished_andesite_wall")
+        for fy in range(Y + 10, Y + 13):
+            for fx in range(1, 5):
+                W.set(cx + sx + (fx if sx > 0 else -fx), fy, cz + 4, "light_blue_wool" if fy != Y + 11 else "white_wool")
+    for sx in (-4, 4):
+        W.set(cx + sx, Y + 4, cz - 4, "polished_andesite_wall")
+        W.set(cx + sx, Y + 5, cz - 4, "lantern")
+    layout["spawn"] = {"x": cx + 0.5, "y": Y + 4, "z": cz + 3.5, "yaw": 180}
+    layout["welcome"] = {"x": cx + 0.5, "y": Y + 9.5, "z": cz - 3.5}
+
+
+# ===================================================================== buildings
+
+def house(x1, z1, w, d, storeys, door, style, sign=None):
+    """A timber house on walls x1..x1+w-1, z1..z1+d-1. door = north/south/east/west wall."""
+    styles = {
+        "oak": ("stripped_oak_log", "white_terracotta*4,calcite*2", "cobblestone*3,mossy_cobblestone*1,stone*2", "spruce_stairs", "spruce_planks", "spruce"),
+        "spruce": ("spruce_log", "spruce_planks*4,stripped_spruce_wood*1", "stone_bricks*3,mossy_stone_bricks*1", "deepslate_tile_stairs", "deepslate_tiles", "spruce"),
+        "brick": ("dark_oak_log", "bricks*4,granite*1", "cobblestone*2,andesite*2", "dark_oak_stairs", "dark_oak_planks", "dark_oak"),
+        "sand": ("stripped_birch_log", "smooth_sandstone*4,birch_planks*1", "cobblestone*2,stone*2", "mud_brick_stairs", "mud_bricks", "birch"),
+    }
+    log, wall, base, rstairs, rblock, trim = styles[style]
+    x2, z2 = x1 + w - 1, z1 + d - 1
+    gy = max(ground(x, z) for x in range(x1, x2 + 1) for z in range(z1, z2 + 1) if (x, z) in TOPS)
+    claim_box(x1 - 2, z1 - 2, x2 + 2, z2 + 2)
+    W.box(x1, gy - 3, z1, x2, gy, z2, base)
+    top = gy + 4 * storeys
+    walls, bases = W.mix(wall), W.mix(base)
+    for y in range(gy + 1, top + 1):
+        for x in range(x1, x2 + 1):
+            for z in range(z1, z2 + 1):
+                edge = x in (x1, x2) or z in (z1, z2)
+                if not edge:
+                    W.set(x, y, z, "air")
+                    continue
+                post = (x in (x1, x2) and (z in (z1, z2) or (z - z1) % 4 == 0)) or (z in (z1, z2) and (x - x1) % 4 == 0)
+                if y == gy + 1:
+                    W.set(x, y, z, bases)
+                elif post:
+                    W.set(x, y, z, f"{log}[axis=y]")
+                elif (y - gy) % 4 == 0:
+                    W.set(x, y, z, f"{log}[axis={'x' if z in (z1, z2) else 'z'}]")
+                else:
+                    W.set(x, y, z, walls)
+    W.box(x1 + 1, gy, z1 + 1, x2 - 1, gy, z2 - 1, f"{trim}_planks")
+    for fy in range(gy + 4, top, 4):
+        W.box(x1 + 1, fy, z1 + 1, x2 - 1, fy, z2 - 1, f"{trim}_planks")
+    # Windows with sills and shutters, recessed one block.
+    for floor in range(storeys):
+        y = gy + 2 + 4 * floor
+        for side in ("north", "south", "east", "west"):
+            along_x = side in ("north", "south")
+            fixed = {"north": z1, "south": z2, "west": x1, "east": x2}[side]
+            lo, hi = (x1, x2) if along_x else (z1, z2)
+            ox, oz = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}[side]
+            for c in range(lo + 2, hi - 1, 4):
+                if side == door and floor == 0 and abs(c - (lo + hi) // 2) <= 1:
+                    continue
+                pane = "glass_pane[east=true,west=true]" if along_x else "glass_pane[north=true,south=true]"
+                for yy in (y, y + 1):
+                    x, z = (c, fixed) if along_x else (fixed, c)
+                    W.set(x, yy, z, pane)
+                x, z = (c, fixed) if along_x else (fixed, c)
+                W.set(x + ox, y - 1, z + oz, f"{trim}_trapdoor[facing={side},half=top,open=false]")
+                W.set(x + ox, y, z + oz, ["potted_red_tulip", "potted_poppy", "potted_azure_bluet", "potted_allium"][(c + floor) % 4])
+                for k in (-1, 1):
+                    sx, sz = (x + k, z) if along_x else (x, z + k)
+                    for yy in (y, y + 1):
+                        W.set(sx + ox, yy, sz + oz, f"{trim}_trapdoor[facing={side},open=true,half=bottom]")
+    # Door, porch and lamp.
+    along_x = door in ("north", "south")
+    fixed = {"north": z1, "south": z2, "west": x1, "east": x2}[door]
+    mid = (x1 + x2) // 2 if along_x else (z1 + z2) // 2
+    ox, oz = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}[door]
+    dx, dz = (mid, fixed) if along_x else (fixed, mid)
+    W.set(dx, gy + 1, dz, f"{trim}_door[half=lower,facing={door},hinge=left]")
+    W.set(dx, gy + 2, dz, f"{trim}_door[half=upper,facing={door},hinge=left]")
+    W.set(dx + ox, gy, dz + oz, "cobblestone_slab[type=top]")
+    for k in (-1, 0, 1):
+        px, pz = (dx + k, dz + oz) if along_x else (dx + ox, dz + k)
+        W.set(px, gy + 4, pz, f"{trim}_slab[type=bottom]")
+    lx, lz = (dx - 1 + ox, dz + oz) if along_x else (dx + ox, dz - 1 + oz)
+    W.set(lx, gy + 3, lz, "lantern[hanging=true]")
+    if sign:
+        sx, sz = (dx + 2 + ox, dz + oz) if along_x else (dx + ox, dz + 2 + oz)
+        W.set(sx, gy + 4, sz, f"{trim}_fence")
+        W.set(sx, gy + 3, sz, sign)
+    # Roof: ridge along the longer side, gables in the wall material, a chimney.
+    axis = "x" if w >= d else "z"
+    ridge = W.gable(x1, z1, x2, z2, top + 1, axis, rstairs, rblock, overhang=1, wall=wall)
+    cx_, cz_ = (x2 - 1, z1 + 1)
+    for y in range(gy + 1, ridge + 3):
+        W.set(cx_, y, cz_, W.mix("bricks*4,stone_bricks*1") if y > top else "bricks")
+    W.set(cx_, ridge + 3, cz_, "campfire[lit=true,signal_fire=false]")
+    # Inside.
+    W.set(x1 + 1, gy + 1, z1 + 1, "crafting_table")
+    W.set(x1 + 2, gy + 1, z1 + 1, "barrel")
+    W.set(x2 - 1, gy + 1, z2 - 1, "bookshelf")
+    W.set((x1 + x2) // 2, gy + 3, (z1 + z2) // 2, "lantern[hanging=true]")
+    return gy
+
+
+def windmill(cx, cz):
+    gy = ground(cx, cz)
+    claim_circle(cx, cz, 7)
+    for y in range(gy - 2, gy + 14):
+        r = 4.2 - 0.12 * max(0, y - gy)
+        W.disk(cx, y, cz, r, W.mix("stone_bricks*3,cobblestone*2,mossy_cobblestone*1"), ring=1.2)
+        if y > gy:
+            W.disk(cx, y, cz, r - 1.2, "air")
+    W.disk(cx, gy, cz, 3.2, "spruce_planks")
+    W.disk(cx, gy + 7, cz, 2.7, "spruce_planks")
+    for y in (gy + 4, gy + 9):
+        W.set(cx + 4, y, cz, "glass_pane[north=true,south=true]")
+        W.set(cx, y, cz - 4, "glass_pane[east=true,west=true]")
+    W.set(cx - 4, gy + 1, cz, "air")
+    W.set(cx - 4, gy + 2, cz, "air")
+    W.cone(cx, gy + 14, cz, 3.8, "spruce_planks", "spruce_stairs", step=0.7, top="lightning_rod")
+    # Sails on the east face: four arms of white wool on spruce frames.
+    hx, hy = cx + 4, gy + 13
+    W.set(hx, hy, cz, "spruce_log[axis=x]")
+    W.set(hx + 1, hy, cz, "spruce_log[axis=x]")
+    for k in range(1, 9):
+        for dy, dz in ((k, 0), (-k, 0), (0, k), (0, -k)):
+            W.set(hx + 1, hy + dy, cz + dz, "spruce_fence")
+        for dy, dz in ((k, 1), (-k, -1), (-1, k), (1, -k)):
+            if k > 1:
+                W.set(hx + 1, hy + dy, cz + dz, "white_wool")
+        for dy, dz in ((k, 2), (-k, -2), (-2, k), (2, -k)):
+            if k > 2:
+                W.set(hx + 1, hy + dy, cz + dz, "white_wool")
+
+
+def market_stall(x, z, facing, a, b, goods):
+    ox, oz = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}[facing]
+    tx, tz = -oz, ox
+    gy = ground(x, z)
+    for k in (-2, 2):
+        for m in (0, 2):
+            for y in range(gy + 1, gy + 4):
+                W.set(x + k * tx - m * ox, y, z + k * tz - m * oz, "spruce_fence")
+    for k in range(-2, 3):
+        for m in range(-1, 3):
+            W.set(x + k * tx - m * ox, gy + 4, z + k * tz - m * oz, a if k % 2 == 0 else b)
+        W.set(x + k * tx + ox, gy + 3, z + k * tz + oz, (a if k % 2 == 0 else b).replace("_wool", "_carpet"))
+    for k in (-1, 0, 1):
+        W.set(x + k * tx, gy + 1, z + k * tz, "barrel[facing=up]")
+        W.set(x + k * tx, gy + 2, z + k * tz, goods[(k + 1) % len(goods)])
+
+
+def lamp(x, z, h=3, post="stone_brick_wall"):
+    gy = ground(x, z)
+    for y in range(gy + 1, gy + h + 1):
+        W.set(x, y, z, post)
+    W.set(x, gy + h + 1, z, "lantern")
+    claim_circle(x, z, 1)
+
+
+# ===================================================================== zones
+
+def citadel():
+    cx, cz = 0, -55
+    gy = Y + 9
+    claim_circle(cx, cz, 20)
+    stone = "tuff_bricks*4,polished_tuff*2,stone_bricks*2,mossy_stone_bricks*1,cracked_stone_bricks*1"
+    # Curtain wall: an octagon, radius 15, 2 thick, 8 high, battlements.
+    def oct_r(a):
+        return 15 / max(abs(math.cos(a)), abs(math.sin(a)), (abs(math.cos(a)) + abs(math.sin(a))) / 1.42)
+    for x in range(cx - 17, cx + 18):
+        for z in range(cz - 17, cz + 18):
+            a = math.atan2(z - cz, x - cx)
+            d = math.hypot(x - cx, z - cz)
+            R = oct_r(a)
+            if R - 2 < d <= R:
+                for y in range(gy - 4, gy + 9):
+                    W.set(x, y, z, W.mix(stone))
+                if d > R - 1 and (x + z) % 2 == 0:
+                    W.set(x, gy + 9, z, W.mix(stone))
+                    W.set(x, gy + 10, z, "tuff_brick_slab[type=bottom]")
+            elif d <= R - 2:
+                W.set(x, gy, z, W.mix("grass_block*5,moss_block*1,coarse_dirt*1"))
+                for y in range(gy + 1, gy + 12):
+                    W.set(x, y, z, "air")
+    # Towers on the four diagonal corners, with spruce spires and flags.
+    for i in range(4):
+        a = math.pi / 4 + i * math.pi / 2
+        tx, tz = cx + round(14 * math.cos(a)), cz + round(14 * math.sin(a))
+        for y in range(gy - 4, gy + 14):
+            W.disk(tx, y, tz, 3.6, W.mix(stone), ring=1.2)
+            W.disk(tx, y, tz, 2.4, "air")
+        W.disk(tx, gy + 13, tz, 4.4, "polished_tuff", ring=1.0)
+        W.disk(tx, gy + 13, tz, 3.4, "spruce_planks")
+        tip = W.cone(tx, gy + 14, tz, 3.4, "spruce_planks", "spruce_stairs", step=0.55, top=None)
+        W.box(tx, tip + 1, tz, tx, tip + 3, tz, "spruce_fence")
+        W.box(tx + 1, tip + 2, tz, tx + 2, tip + 3, tz, "blue_wool")
+        for y in (gy + 4, gy + 8):
+            W.set(tx + round(3.6 * math.cos(a)), y, tz + round(3.6 * math.sin(a)), "glass_pane[north=true,south=true]")
+    # Gatehouse on the south wall: twin round towers, an arched gate and a portcullis.
+    gz = cz + 15
+    for sx in (-4, 4):
+        for y in range(gy - 4, gy + 12):
+            W.disk(cx + sx, y, gz, 2.8, W.mix(stone), ring=1.2)
+            W.disk(cx + sx, y, gz, 1.6, "air")
+        for i in range(-3, 4):
+            if abs(i) <= 3 and math.hypot(i, 0) <= 3.2:
+                pass
+        W.disk(cx + sx, gy + 12, gz, 3.2, "polished_tuff")
+        W.cone(cx + sx, gy + 13, gz, 2.8, "dark_oak_planks", "dark_oak_stairs", step=0.6, top="lightning_rod")
+    for x in range(cx - 2, cx + 3):
+        for z in range(gz - 2, gz + 2):
+            for y in range(gy + 1, gy + (6 if abs(x) <= 1 else 5)):
+                W.set(x, y, z, "air")
+            W.set(x, gy, z, "tuff_bricks")
+        W.set(x, gy + 6, gz + 1, "chiseled_tuff_bricks")
+        W.set(x, gy + 5, gz, "iron_bars")
+    W.set(cx - 2, gy + 5, gz + 1, "tuff_brick_stairs[facing=east,half=top]")
+    W.set(cx + 2, gy + 5, gz + 1, "tuff_brick_stairs[facing=west,half=top]")
+    for y in range(gy + 7, gy + 10):
+        for x in range(cx - 1, cx + 2):
+            W.set(x, y, gz + 1, "blue_wool" if x != cx else "yellow_wool")
+    # The donjon: a tall square keep with corner turrets and a pyramid roof.
+    kx1, kz1, kx2, kz2, kh = cx - 6, cz - 8, cx + 6, cz + 2, gy + 18
+    for x in range(kx1, kx2 + 1):
+        for z in range(kz1, kz2 + 1):
+            edge = x in (kx1, kx2) or z in (kz1, kz2)
+            for y in range(gy, kh + 1):
+                if edge:
+                    win = (y - gy) % 6 in (3, 4) and ((x - kx1) % 4 == 2 if z in (kz1, kz2) else (z - kz1) % 4 == 2)
+                    W.set(x, y, z, ("glass_pane[east=true,west=true]" if z in (kz1, kz2) else "glass_pane[north=true,south=true]") if win and y > gy + 1 else W.mix(stone))
+                elif y in (gy, gy + 6, gy + 12):
+                    W.set(x, y, z, "spruce_planks")
+                else:
+                    W.set(x, y, z, "air")
+    for x in range(kx1 - 1, kx2 + 2):
+        for z in (kz1 - 1, kz2 + 1):
+            W.set(x, gy + 6, z, f"tuff_brick_stairs[facing={'south' if z < kz1 else 'north'},half=top]")
+            W.set(x, gy + 12, z, f"tuff_brick_stairs[facing={'south' if z < kz1 else 'north'},half=top]")
+    for z in range(kz1, kz2 + 1):
+        for x in (kx1 - 1, kx2 + 1):
+            W.set(x, gy + 6, z, f"tuff_brick_stairs[facing={'east' if x < kx1 else 'west'},half=top]")
+            W.set(x, gy + 12, z, f"tuff_brick_stairs[facing={'east' if x < kx1 else 'west'},half=top]")
+    for x in range(cx - 1, cx + 2):
+        for y in range(gy + 1, gy + 4):
+            W.set(x, y, kz2, "air")
+    W.set(cx, gy + 4, kz2, "chiseled_tuff_bricks")
+    # Pyramid roof.
+    for i in range(8):
+        for x in range(kx1 - 1 + i, kx2 + 2 - i):
+            for z in range(kz1 - 1 + i, kz2 + 2 - i):
+                edge = x in (kx1 - 1 + i, kx2 + 1 - i) or z in (kz1 - 1 + i, kz2 + 1 - i)
+                W.set(x, kh + 1 + i, z, "deepslate_tiles" if not edge else "deepslate_tiles")
+    for tx, tz in ((kx1, kz1), (kx2, kz1), (kx1, kz2), (kx2, kz2)):
+        for y in range(kh - 2, kh + 5):
+            W.disk(tx, y, tz, 1.8, W.mix(stone))
+        W.cone(tx, kh + 5, tz, 1.8, "deepslate_tiles", "deepslate_tile_stairs", step=0.5, top="lightning_rod")
+    # Courtyard: well, banners on poles, a training dummy and barrels.
+    W.walls(cx + 7, gy + 1, cz + 6, cx + 9, gy + 1, cz + 8, "mossy_cobblestone")
+    W.set(cx + 8, gy + 1, cz + 8 - 1, "water")
+    for x, z in ((cx - 8, cz + 8), (cx + 8, cz - 8), (cx - 9, cz - 6)):
+        W.set(x, gy + 1, z, "barrel[facing=up]")
+        W.set(x + 1, gy + 1, z, "hay_block")
+    # A switchback ramp down the hill towards the plaza.
+    path([(0, gz + 2), (0, gz + 8), (0, -26)], 2, "stone_bricks*4,cobblestone*1,andesite*1")
+    for z in range(gz + 2, gz + 10):
+        for x in (-3, 3):
+            if (x, z) in TOPS:
+                W.set(x, ground(x, z) + 1, z, "tuff_brick_wall")
+    label(cx, gy + 11, gz + 4, "Survival Citadel", "green")
+
+
+def lake_and_falls():
+    lx, lz = -26, -34
+    claim_circle(lx, lz, 11)
+    for x in range(lx - 10, lx + 11):
+        for z in range(lz - 10, lz + 11):
+            d = math.hypot(x - lx, (z - lz) * 1.2)
+            if d > 8.5 + fbm(x, z, 4, 31):
+                continue
+            depth = 1 + int(3 * (1 - d / 9))
+            for y in range(Y + 1 - depth, Y + 1):
+                W.set(x, y, z, "water")
+            W.set(x, Y - depth, z, W.mix("sand*2,gravel*2,clay*1"))
+            for y in range(Y + 1, Y + 4):
+                W.set(x, y, z, "air")
+            if rnd(x, z, 77) < 0.05:
+                W.set(x, Y + 1, z, "lily_pad")
+    # The stream north to the cliff, and the waterfall off the edge.
+    x = lx
+    for z in range(lz - 8, -110, -1):
+        if (x, z) not in TOPS:
+            break
+        for dx in (0, 1):
+            W.set(x + dx, Y, z, "water")
+            W.set(x + dx, Y - 1, z, "gravel")
+            for y in range(Y + 1, Y + 3):
+                W.set(x + dx, y, z, "air")
+        for dx in (-1, 2):
+            if (x + dx, z) in TOPS:
+                W.set(x + dx, Y, z, "mossy_cobblestone" if rnd(x, z, dx) < 0.3 else "grass_block")
+        claim_box(x - 2, z - 1, x + 3, z + 1)
+        x += 1 if fbm(x, z, 9, 4) > 0.35 else -1 if fbm(x, z, 9, 4) < -0.35 else 0
+    label(lx, Y + 4, lz, "Moonlit Lake", "aqua")
+
+
+def market_town():
+    cx, cz = -48, 2
+    claim_circle(cx, cz, 9)
+    for x in range(cx - 9, cx + 10):
+        for z in range(cz - 9, cz + 10):
+            if (x, z) in TOPS and math.hypot(x - cx, z - cz) <= 9.4:
+                surface(x, z, W.mix("cobblestone*3,stone_bricks*2,andesite*1,gravel*1,mossy_cobblestone*1"))
+    # The old well in the middle of the square: a ladder goes down to the crystal cave.
+    gy = ground(cx, cz)
+    W.walls(cx - 1, gy + 1, cz - 1, cx + 1, gy + 1, cz + 1, "mossy_cobblestone")
+    for x, z in ((cx - 1, cz - 1), (cx + 1, cz - 1), (cx - 1, cz + 1), (cx + 1, cz + 1)):
+        W.box(x, gy + 2, z, x, gy + 3, z, "oak_fence")
+    W.box(cx - 1, gy + 4, cz - 1, cx + 1, gy + 4, cz + 1, "spruce_slab[type=bottom]")
+    W.set(cx, gy + 3, cz, "chain")
+    for y in range(Y - 14, gy + 1):
+        W.set(cx, y, cz, "air")
+        W.set(cx, y, cz + 1, "mossy_cobblestone")
+        W.set(cx, y, cz - 1, "mossy_cobblestone")
+        W.set(cx + 1, y, cz, "mossy_cobblestone")
+        W.set(cx - 1, y, cz, "mossy_cobblestone")
+    for y in range(Y - 14, gy + 1):
+        W.set(cx, y, cz, "ladder[facing=north]")
+    layout["well"] = {"x": cx, "z": cz}
+    # Houses round the square, doors facing it.
+    house(cx - 14, cz - 16, 9, 7, 2, "south", "oak")
+    house(cx - 2, cz - 17, 7, 8, 2, "south", "spruce")
+    house(cx + 7, cz - 14, 7, 7, 1, "south", "brick")
+    house(cx - 17, cz + 10, 8, 7, 2, "north", "sand")
+    house(cx - 5, cz + 11, 9, 7, 1, "north", "brick")
+    # The tavern: a larger building on the west side with a hanging sign.
+    house(cx - 22, cz - 5, 9, 11, 2, "east", "spruce", sign="spruce_hanging_sign[rotation=4,attached=true]")
+    label(cx - 17, Y + 9, cz, "The Wandering Pig (tavern)", "gold")
+    windmill(cx - 30, cz + 18)
+    market_stall(cx + 5, cz - 5, "south", "red_wool", "white_wool", ["pumpkin", "melon", "hay_block"])
+    market_stall(cx + 5, cz + 6, "north", "blue_wool", "yellow_wool", ["barrel[facing=up]", "chest[facing=south]", "cake"])
+    market_stall(cx - 6, cz + 6, "north", "green_wool", "white_wool", ["carved_pumpkin[facing=north]", "beehive[facing=north]", "composter"])
+    for x, z in ((cx - 9, cz - 9), (cx + 9, cz - 9), (cx - 9, cz + 9), (cx + 9, cz + 9)):
+        lamp(x, z, post="spruce_fence")
+    label(cx, Y + 6, cz, "Market Town", "green")
+
+
+def racing_pits():
+    cx, cz = 50, 4
+    claim_circle(cx, cz, 22)
+    # A small ice oval with red and white kerbs, grass infield.
+    L, R, Wd = 18, 6, 3
+    for x in range(cx - L // 2 - R - 4, cx + L // 2 + R + 5):
+        for z in range(cz - R - 4, cz + R + 5):
+            if (x, z) not in TOPS:
+                continue
+            hx = max(abs(x - cx) - L / 2, 0)
+            d = math.hypot(hx, z - cz)
+            g = ground(x, z)
+            if R - Wd / 2 <= d <= R + Wd / 2:
+                W.set(x, g, z, "packed_ice")
+            elif R + Wd / 2 < d <= R + Wd / 2 + 1 or R - Wd / 2 - 1 <= d < R - Wd / 2:
+                W.set(x, g, z, "red_concrete" if (x + z) % 4 < 2 else "white_concrete")
+            elif d < R - Wd / 2 - 1:
+                W.set(x, g, z, "grass_block")
+    # Start and finish gantry, chequered.
+    gx = cx
+    for z in range(cz + R - 3, cz + R + 4):
+        W.set(gx, Y + 6, z, "black_concrete" if z % 2 else "white_concrete")
+    for z in (cz + R - 3, cz + R + 3):
+        for y in range(Y + 1, Y + 6):
+            W.set(gx, y, z, "iron_block" if y == Y + 1 else "polished_andesite_wall")
+    # Pit garages along the north side.
+    colours = ["red", "blue", "lime", "yellow"]
+    for i, c in enumerate(colours):
+        x1 = cx - 14 + i * 7
+        z1 = cz - 18
+        gy = ground(x1 + 2, z1 + 2)
+        for x in range(x1, x1 + 6):
+            for z in range(z1, z1 + 6):
+                edge = x in (x1, x1 + 5) or z == z1
+                W.set(x, gy, z, "polished_andesite")
+                for y in range(gy + 1, gy + 5):
+                    W.set(x, y, z, f"{c}_concrete" if edge else "air")
+                W.set(x, gy + 5, z, "smooth_stone_slab[type=bottom]")
+        W.set(x1 + 2, gy + 1, z1 + 1, f"{'oak' if i % 2 else 'spruce'}_boat" if False else "anvil[facing=east]")
+        W.set(x1 + 3, gy + 1, z1 + 1, "barrel[facing=up]")
+        W.set(x1 + 1, gy + 1, z1 + 1, "smithing_table")
+        W.set(x1 + 2, gy + 4, z1 + 3, "lantern[hanging=true]")
+        for x in range(x1 + 1, x1 + 5):
+            W.set(x, gy + 4, z1 + 5, f"{c}_wool")
+    # Podium, south of the track.
+    px, pz = cx, cz + 17
+    gy = ground(px, pz)
+    for dx, h, m in ((-2, 2, "iron_block"), (0, 3, "gold_block"), (2, 1, "copper_block")):
+        for x in (px + dx, px + dx + 1):
+            for y in range(gy + 1, gy + 1 + h):
+                W.set(x, y, pz, m)
+    for x in range(px - 4, px + 7):
+        W.set(x, gy, pz + 1, "red_carpet" if False else "red_concrete")
+    label(px + 1, gy + 6, pz, "Podium", "gold")
+    # A small grandstand west of the oval.
+    for i in range(4):
+        for z in range(cz - 6, cz + 7):
+            x = cx - L // 2 - R - 6 - i
+            g = ground(x, z)
+            W.set(x, g + 1 + i, z, "spruce_stairs[facing=east]")
+            for y in range(g + 1, g + 1 + i):
+                W.set(x, y, z, "spruce_planks")
+    label(cx, Y + 9, cz, "Racing Pits", "yellow")
+
+
+def airship():
+    """Moored off the east cliff: a striped balloon, a wooden hull, a mooring tower and a gangplank."""
+    mx, mz = 72, 4                      # mooring tower on the cliff
+    sx, sy, sz = 90, Y + 14, 4          # ship centre (deck height)
+    gy = ground(mx, mz) if (mx, mz) in TOPS else Y
+    for y in range(gy + 1, sy + 1):
+        W.disk(mx, y, mz, 1.6, "spruce_planks" if y % 4 else "stripped_spruce_log", ring=0.8)
+        W.set(mx, y, mz, "ladder[facing=west]" if False else "air")
+    W.disk(mx, sy, mz, 2.6, "spruce_planks")
+    W.box(mx, gy + 1, mz, mx, sy - 1, mz, "scaffolding")
+    for x in range(mx + 1, sx - 4):
+        W.set(x, sy, mz, "spruce_slab[type=top]")
+        W.set(x, sy + 1, mz - 1, "spruce_fence")
+        W.set(x, sy + 1, mz + 1, "spruce_fence")
+    # Hull: 18 long, tapered at both ends.
+    for x in range(sx - 9, sx + 10):
+        half = 3 if abs(x - sx) < 6 else 2 if abs(x - sx) < 8 else 1
+        for z in range(sz - half, sz + half + 1):
+            for y in range(sy - 3, sy + 1):
+                depth = sy - y
+                if abs(z - sz) <= half - (1 if depth >= 2 else 0):
+                    edge = abs(z - sz) == half - (1 if depth >= 2 else 0)
+                    W.set(x, y, z, "dark_oak_planks" if edge or y < sy else "spruce_planks")
+            W.set(x, sy + 1, sz - half, "dark_oak_fence")
+            W.set(x, sy + 1, sz + half, "dark_oak_fence")
+    W.box(sx - 3, sy + 1, sz - 1, sx + 2, sy + 3, sz + 1, "spruce_planks")
+    W.box(sx - 2, sy + 1, sz, sx + 1, sy + 2, sz, "air")
+    W.set(sx + 10, sy - 1, sz, "dark_oak_fence")
+    for dy, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2)):
+        W.set(sx - 10, sy - 1 + dy, sz + dz, "oak_planks")
+    # Balloon: an ellipsoid with red and white stripes, ropes down to the hull.
+    by = sy + 10
+    for dx in range(-13, 14):
+        for dy in range(-6, 7):
+            for dz in range(-6, 7):
+                e = (dx / 13) ** 2 + (dy / 5.5) ** 2 + (dz / 5.5) ** 2
+                if 0.78 < e <= 1.0:
+                    W.set(sx + dx, by + dy, sz + dz, "red_wool" if (dx // 3) % 2 else "white_wool")
+    for dx in (-6, 6):
+        for dz in (-2, 2):
+            for y in range(sy + 2, by - 4):
+                W.set(sx + dx, y, sz + dz, "chain")
+    label(sx, by + 8, sz, "Airship (racing)", "yellow")
+
+
+def colosseum():
+    cx, cz = -36, 44
+    claim_circle(cx, cz, 19)
+    a, b = 16, 12
+    sand = "smooth_sandstone*3,sandstone*2,cut_sandstone*1"
+    for dx in range(-a - 2, a + 3):
+        for dz in range(-b - 2, b + 3):
+            e = math.hypot(dx / a, dz / b)
+            x, z = cx + dx, cz + dz
+            if e > 1.0:
+                continue
+            ang = math.atan2(dz / b, dx / a)
+            if e > 0.88:
+                arch = int(ang / (2 * math.pi) * 36) % 2 == 0
+                for y in range(Y, Y + 11):
+                    opening = arch and (Y + 1 <= y <= Y + 3 or Y + 6 <= y <= Y + 7)
+                    W.set(x, y, z, "air" if opening and e > 0.94 else W.mix(sand))
+                if (x + z) % 2 == 0:
+                    W.set(x, Y + 11, z, "sandstone_wall")
+            elif e > 0.55:
+                tier = int((e - 0.55) / 0.33 * 5)
+                fx, fz = (int(math.copysign(1, -dx)), 0) if abs(dx / a) >= abs(dz / b) else (0, int(math.copysign(1, -dz)))
+                for y in range(Y, Y + 1 + tier):
+                    W.set(x, y, z, W.mix(sand))
+                W.set(x, Y + 1 + tier, z, f"sandstone_stairs[facing={FACE[(fx, fz)]}]")
+                for y in range(Y + 2 + tier, Y + 11):
+                    W.set(x, y, z, "air")
+            else:
+                W.set(x, Y, z, W.mix("sand*4,coarse_dirt*1,gravel*1"))
+                for y in range(Y + 1, Y + 11):
+                    W.set(x, y, z, "air")
+    # Gates at both ends, banners on poles.
+    for ex in (-a, a):
+        for dz in (-1, 0, 1):
+            for dx in range(-3, 4):
+                x = cx + ex + (dx if ex < 0 else -dx)
+                for y in range(Y + 1, Y + 5):
+                    W.set(x, y, cz + dz, "air")
+                W.set(x, Y, cz + dz, "smooth_sandstone")
+    for i in range(12):
+        ang = i * math.pi / 6
+        x, z = cx + round((a + 0.5) * math.cos(ang)), cz + round((b + 0.5) * math.sin(ang))
+        W.box(x, Y + 11, z, x, Y + 14, z, "oak_fence")
+        W.box(x, Y + 13, z, x, Y + 14, z + 0, "red_wool")
+    for dx, dz in ((-6, -3), (6, 3), (0, 5), (-2, -5)):
+        W.set(cx + dx, Y + 1, cz + dz, "target")
+        W.set(cx + dx, Y + 2, cz + dz, "carved_pumpkin[facing=south]")
+    label(cx, Y + 14, cz, "KitPvP Colosseum", "red")
+
+
+def bridge(a, b, width=1, deck="spruce_slab[type=top]", rail="spruce_fence", gaps=False):
+    (ax, ay, az), (bx, by, bz) = a, b
+    n = int(max(abs(bx - ax), abs(bz - az))) + 1
+    for i in range(n + 1):
+        t = i / n
+        x = round(ax + (bx - ax) * t)
+        z = round(az + (bz - az) * t)
+        sag = -2 * math.sin(math.pi * t)
+        y = round(ay + (by - ay) * t + sag)
+        if gaps and 0.3 < t < 0.45:
+            continue
+        horiz = abs(bx - ax) >= abs(bz - az)
+        for k in range(-width, width + 1):
+            xx, zz = (x, z + k) if horiz else (x + k, z)
+            W.set(xx, y, zz, deck)
+            for yy in range(y + 1, y + 3):
+                if W.get(xx, yy, zz) is None:
+                    W.set(xx, yy, zz, "air")
+        for k in (-width - 1, width + 1):
+            xx, zz = (x, z + k) if horiz else (x + k, z)
+            W.set(xx, y + 1, zz, rail)
+            if i % 4 == 0:
+                W.set(xx, y + 2, zz, "lantern")
+
+
+def skywars():
+    isles = [(76, -60, Y + 2, 6), (93, -46, Y + 6, 5), (92, -76, Y - 1, 5), (72, -84, Y + 4, 4)]
+    for i, (x, z, y, r) in enumerate(isles):
+        mini_island(x, z, y, r, 40 + i)
+        claim_circle(x, z, r + 1)
+        gy = ground(x, z)
+        # Glass cage on a pedestal, a loot chest, and a small tree.
+        W.set(x, gy + 1, z, "polished_andesite")
+        W.walls(x - 1, gy + 2, z - 1, x + 1, gy + 5, z + 1, "glass")
+        W.box(x - 1, gy + 6, z - 1, x + 1, gy + 6, z + 1, "glass")
+        W.set(x + 2, gy + 1, z + 2, "chest[facing=south]")
+        tx, tz = x - 2, z + 2
+        if (tx, tz) in TOPS:
+            for yy in range(gy + 1, gy + 5):
+                W.set(tx, yy, tz, "oak_log")
+            for dx in range(-2, 3):
+                for dz in range(-2, 3):
+                    for dy in range(3, 6):
+                        if abs(dx) + abs(dz) + abs(dy - 4) <= 3 and not (dx == 0 and dz == 0 and dy < 5):
+                            W.set(tx + dx, gy + dy, tz + dz, "oak_leaves[persistent=true]")
+    edge = (54, -44)
+    bridge((edge[0], Y + 1, edge[1]), (isles[0][0] - 5, isles[0][2], isles[0][1] + 3))
+    for j in (1, 2):
+        bridge((isles[0][0] + 3, isles[0][2], isles[0][1]), (isles[j][0] - 3, isles[j][2], isles[j][1]))
+    bridge((isles[2][0] - 3, isles[2][2], isles[2][1] - 2), (isles[3][0] + 3, isles[3][2], isles[3][1]))
+    label(isles[0][0], isles[0][2] + 9, isles[0][1], "SkyWars Archipelago", "aqua")
+
+
+def bedwars():
+    teams = [("red", 98, 62), ("blue", 84, 48), ("lime", 70, 66), ("yellow", 86, 80)]
+    for i, (c, x, z) in enumerate(teams):
+        mini_island(x, z, Y + 1, 5, 60 + i)
+        claim_circle(x, z, 6)
+        gy = ground(x, z)
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                W.set(x + dx, gy, z + dz, f"{c}_concrete" if abs(dx) == 2 or abs(dz) == 2 else f"{c}_wool")
+        # Bed facing the middle, an iron generator, a tent.
+        W.set(x, gy + 1, z, f"{c}_bed[part=foot,facing=north]")
+        W.set(x, gy + 1, z - 1, f"{c}_bed[part=head,facing=north]")
+        W.set(x + 2, gy + 1, z + 2, "iron_block")
+        W.set(x + 2, gy + 2, z + 2, "heavy_weighted_pressure_plate")
+        for k in range(-2, 3):
+            W.set(x - 3, gy + 1, z + k, f"{c}_wool")
+            W.set(x - 3, gy + 2, z + k, f"{c}_wool")
+            W.set(x - 2, gy + 3, z + k, f"{c}_wool")
+    mini_island(84, 64, Y + 2, 3, 70)
+    W.set(84, ground(84, 64) + 1, 64, "diamond_block")
+    W.set(84, ground(84, 64) + 2, 64, "beacon" if False else "end_rod[facing=up]")
+    bridge((52, Y + 1, 46), (66, Y + 1, 64), deck="white_wool", rail="white_stained_glass_pane")
+    for c, x, z in teams:
+        bridge((x, Y + 1, z), (84, Y + 2, 64), width=0, deck=f"{c}_wool", rail=f"{c}_stained_glass_pane")
+    label(84, Y + 8, 64, "BedWars Sky Camp", "red")
+
+
+def anarchy():
+    cx, cz = -80, -62
+    rf = lambda dx, dz: 9 + 2 * math.sin(4 * math.atan2(dz, dx)) + 2 * fbm(dx, dz, 4, 90)
+    tf = lambda x, z: Y - 2 + int(2 * fbm(x, z, 5, 91)) + (x - cx) // 5
+    land_small(cx, cz, rf, 16, 92, tf, "netherrack")
+    for x in range(cx - 12, cx + 13):
+        for z in range(cz - 12, cz + 13):
+            if (x, z) in TOPS:
+                n = rnd(x, z, 93)
+                surface(x, z, "blackstone" if n < 0.25 else "basalt[axis=y]" if n < 0.4 else "soul_sand" if n < 0.48 else "magma_block" if n < 0.53 else "netherrack")
+                g = ground(x, z)
+                if n < 0.03:
+                    W.set(x, g + 1, z, "soul_campfire[lit=true]")
+                elif n < 0.08:
+                    W.set(x, g + 1, z, "cobweb")
+    # A ruined tower, broken off at different heights.
+    for y in range(Y - 2, Y + 14):
+        for dx in range(-4, 5):
+            for dz in range(-4, 5):
+                d = math.hypot(dx, dz)
+                if 3 < d <= 4.2:
+                    a = math.atan2(dz, dx)
+                    broken_at = Y + 4 + int(10 * (0.5 + 0.5 * math.sin(2 * a + 1)) * rnd(dx, dz, 94) ** 0.3)
+                    if y <= broken_at and rnd(dx, y, dz) > 0.08:
+                        W.set(cx + dx, y, cz + dz, W.mix("cracked_stone_bricks*3,mossy_stone_bricks*2,blackstone*2,cracked_polished_blackstone_bricks*2"))
+    # A broken bridge from the main island.
+    bridge((-56, Y + 1, -48), (cx + 8, Y, cz + 6), deck="cracked_stone_bricks", rail="cobblestone_wall", gaps=True)
+    label(cx, Y + 16, cz, "Anarchy Ruins", "dark_red")
+
+
+def crystal_cave():
+    """A hollow under the town side of the island, reached down the old well."""
+    cx, cy, cz = -30, Y - 13, 4
+    a, b, c = 22, 6, 13
+    lights = 0
+    for dx in range(-a - 1, a + 2):
+        for dy in range(-b - 1, b + 2):
+            for dz in range(-c - 1, c + 2):
+                e = (dx / a) ** 2 + (dy / b) ** 2 + (dz / c) ** 2 + 0.15 * fbm(dx + dy, dz, 5, 33)
+                x, y, z = cx + dx, cy + dy, cz + dz
+                if e <= 1.0:
+                    W.set(x, y, z, "air")
+                elif e <= 1.35 and W.get(x, y, z) is not None:
+                    n = rnd(x, y, z)
+                    W.set(x, y, z, "amethyst_block" if n < 0.3 else "calcite" if n < 0.45 else "smooth_basalt" if n < 0.55 else W.get(x, y, z))
+                    if n > 0.985:
+                        W.set(x, y, z, "sea_lantern")
+                        lights += 1
+    # Crystals on the floor, a pool, and the hidden chamber at the east end.
+    for dx in range(-a, a + 1):
+        for dz in range(-c, c + 1):
+            x, z = cx + dx, cz + dz
+            for y in range(cy - b, cy + 1):
+                if W.get(x, y, z) == "minecraft:air" and W.solid(x, y - 1, z):
+                    n = rnd(x, z, 34)
+                    if n < 0.06:
+                        W.set(x, y, z, "amethyst_cluster[facing=up]")
+                    elif n < 0.1:
+                        W.set(x, y, z, "large_amethyst_bud[facing=up]")
+                    elif math.hypot(dx + 8, dz) < 4:
+                        W.set(x, y, z, "water")
+                    break
+    hx, hz = cx + a - 3, cz
+    W.box(hx - 1, cy - 2, hz - 1, hx + 1, cy - 2, hz + 1, "gold_block")
+    W.set(hx, cy - 1, hz, "enchanting_table")
+    W.set(hx + 1, cy - 1, hz + 1, "chest[facing=west]")
+    W.set(hx - 1, cy - 1, hz - 1, "bookshelf")
+    layout["secret"] = {"x": hx + 0.5, "y": cy + 1, "z": hz + 0.5}
+    print(f"  cave: {lights} lights")
+
+
+# ===================================================================== nature
+
+def trees():
+    n = 0
+    for gx in range(-70, 71, 6):
+        for gz in range(-70, 71, 6):
+            x = gx + int(rnd(gx, gz, 1) * 5) - 2
+            z = gz + int(rnd(gx, gz, 2) * 5) - 2
+            if (x, z) not in TOPS or claimed(x, z):
+                continue
+            d = math.hypot(x, z) / edge_r(x, z)
+            if d > 0.9 or rnd(x, z, 3) < 0.45:
+                continue
+            g = ground(x, z)
+            if W.get(x, g, z) != "minecraft:grass_block":
+                continue
+            kind = "spruce" if z < -30 else "cherry" if x < -20 and z > 10 else "birch" if rnd(x, z, 4) < 0.35 else "oak"
+            h = 5 + int(rnd(x, z, 5) * 3) + (3 if kind == "spruce" else 0)
+            for y in range(g + 1, g + h + 1):
+                W.set(x, y, z, f"{kind}_log")
+            leaves = f"{kind}_leaves[persistent=true]"
+            if kind == "spruce":
+                for i in range(h - 1):
+                    r = 2.6 * (1 - i / (h - 1)) + 0.4
+                    if i % 2 == 0:
+                        W.disk(x, g + 3 + i, z, r, leaves)
+                        W.set(x, g + 3 + i, z, "spruce_log")
+                W.set(x, g + h + 1, z, leaves)
+            else:
+                rr = 2.8 if kind != "cherry" else 3.4
+                for dx in range(-4, 5):
+                    for dy in range(-2, 4):
+                        for dz in range(-4, 5):
+                            dd = math.sqrt(dx * dx + dz * dz + (dy * 1.4) ** 2)
+                            if dd <= rr and not (dx == 0 and dz == 0 and dy < 2) and rnd(x + dx, dy, z + dz) > 0.08:
+                                if W.get(x + dx, g + h - 1 + dy, z + dz) is None:
+                                    W.set(x + dx, g + h - 1 + dy, z + dz, leaves)
+            claim_circle(x, z, 2)
+            n += 1
+    # Grass, flowers, bushes and boulders on open ground.
+    flowers = ["poppy", "dandelion", "cornflower", "azure_bluet", "oxeye_daisy", "allium", "lily_of_the_valley"]
+    for (x, z), g in list(TOPS.items()):
+        if claimed(x, z) or W.get(x, g, z) != "minecraft:grass_block" or W.get(x, g + 1, z) is not None:
+            continue
+        r = rnd(x, z, 6)
+        if r < 0.10:
+            W.set(x, g + 1, z, "short_grass")
+        elif r < 0.13:
+            W.set(x, g + 1, z, flowers[int(rnd(x, z, 7) * len(flowers))])
+        elif r < 0.135:
+            W.disk(x, g + 1, z, 1.2, "azalea_leaves[persistent=true]")
+        elif r < 0.137:
+            W.disk(x, g + 1, z, 1.3, "mossy_cobblestone*2,cobblestone*1,andesite*1")
+            W.set(x, g + 2, z, "mossy_cobblestone")
+    print(f"  trees: {n}")
+
+
+# ===================================================================== build it
+
+def main():
+    print("terrain")
+    land(0, 0, edge_r, 44, 1, top_y)
+    print("spire and gallery")
+    spire()
+    for s in SLOTS:
+        portal_arch(s)
+    layout["portals"] = SLOTS
+    parkour()
+    spawn_terrace()
+    print("zones")
+    lake_and_falls()
+    citadel()
+    market_town()
+    racing_pits()
+    airship()
+    colosseum()
+    skywars()
+    bedwars()
+    anarchy()
+    crystal_cave()
+    print("paths")
+    stone = "dirt_path*5,coarse_dirt*1,gravel*1"
+    path([(-25, -4), (-40, 0)], 2, stone)            # plaza to the town
+    path([(25, -4), (30, 2)], 2, stone)              # plaza to the pits
+    path([(-14, 16), (-26, 34)], 2, stone)           # plaza to the colosseum
+    path([(16, -18), (40, -36), (54, -44)], 1, stone)   # to the SkyWars bridge
+    path([(16, 12), (36, 32), (52, 46)], 1, stone)     # to the BedWars bridge
+    path([(-16, -18), (-40, -40), (-56, -48)], 1, stone)  # to the anarchy bridge
+    path([(0, 22), (0, 27)], 2, "polished_andesite")    # spawn steps to the plaza
+    for x, z in ((-30, -2), (-38, 2), (28, -2), (36, 4), (-18, 22), (-24, 30), (24, -24), (34, -32), (24, 20), (32, 28), (-24, -26), (-34, -34)):
+        if (x, z) in TOPS:
+            lamp(x, z)
+    trees()
+    print(f"blocks: {len(W.s.blocks)}")
+    OUT.mkdir(parents=True, exist_ok=True)
+    for f in OUT.glob("island_*.nbt"):
+        f.unlink()
+    tiles = []
+    for tx, tz, t in W.tiles(56):
+        name = f"island_{tx // 56}_{tz // 56}"
+        t.save(OUT / f"{name}.nbt")
+        tiles.append({"file": name, "x": W.x0 + tx, "y": W.y0, "z": W.z0 + tz})
+    layout["tiles"] = tiles
+    layout["bounds"] = {"x1": W.x0, "y1": W.y0, "z1": W.z0, "x2": W.x0 + W.s.size[0] - 1, "y2": W.y0 + W.s.size[1] - 1, "z2": W.z0 + W.s.size[2] - 1}
+    layout["border"] = 230
+    (OUT / "layout.json").write_text(json.dumps(layout, indent=1))
+    print(f"wrote {len(tiles)} tiles and layout.json")
+    if "render" in sys.argv:
+        from mcstructure_mcp.assets import Assets
+        from mcstructure_mcp.render import Renderer
+        Path("/lobby/renders").mkdir(exist_ok=True)
+        for view in ("se", "nw"):
+            img = Renderer(Assets()).iso(W.s, scale=4, yaw={"se": 0, "nw": 180}[view])
+            img.save(f"/lobby/renders/island-{view}.png")
+            print("render", view, img.size)
+
+
+main()

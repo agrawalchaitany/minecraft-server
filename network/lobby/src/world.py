@@ -1,0 +1,178 @@
+"""A big sparse block world in real coordinates (x east, y up, z south), exported as structure tiles."""
+from __future__ import annotations
+
+import math
+import random
+
+from mcstructure_mcp.shapes import Pattern
+from mcstructure_mcp.structure import DATA_VERSIONS, Structure, normalize_state
+
+FACE = {(1, 0): "east", (-1, 0): "west", (0, 1): "south", (0, -1): "north"}
+OPP = {"north": "south", "south": "north", "east": "west", "west": "east"}
+
+
+def h32(*v: int) -> int:
+    h = 0x9E3779B1
+    for n in v:
+        h ^= (n * 0x85EBCA6B) & 0xFFFFFFFF
+        h = ((h << 13) | (h >> 19)) & 0xFFFFFFFF
+        h = (h * 5 + 0xE6546B64) & 0xFFFFFFFF
+    h ^= h >> 16
+    h = (h * 0x85EBCA6B) & 0xFFFFFFFF
+    h ^= h >> 13
+    return h
+
+
+def rnd(*v: int) -> float:
+    """Deterministic 0..1 for a position."""
+    return h32(*v) / 0xFFFFFFFF
+
+
+def vnoise(x: float, z: float, scale: float, seed: int) -> float:
+    """Smooth value noise in -1..1."""
+    gx, gz = x / scale, z / scale
+    x0, z0 = math.floor(gx), math.floor(gz)
+    fx, fz = gx - x0, gz - z0
+    fx, fz = fx * fx * (3 - 2 * fx), fz * fz * (3 - 2 * fz)
+    a, b = rnd(x0, z0, seed), rnd(x0 + 1, z0, seed)
+    c, d = rnd(x0, z0 + 1, seed), rnd(x0 + 1, z0 + 1, seed)
+    return 2 * ((a * (1 - fx) + b * fx) * (1 - fz) + (c * (1 - fx) + d * fx) * fz) - 1
+
+
+def fbm(x, z, scale, seed, octaves=3):
+    v, amp, tot = 0.0, 1.0, 0.0
+    for o in range(octaves):
+        v += amp * vnoise(x, z, scale / (2 ** o), seed + o * 101)
+        tot += amp
+        amp *= 0.5
+    return v / tot
+
+
+class World:
+    def __init__(self, x0, y0, z0, sx, sy, sz):
+        self.x0, self.y0, self.z0 = x0, y0, z0
+        self.s = Structure(size=(sx, sy, sz), data_version=DATA_VERSIONS["1.21.10"])
+        self._seed = 1
+        self._norm: dict[str, str] = {}
+
+    def mix(self, text: str) -> Pattern:
+        self._seed += 1
+        return Pattern(text, seed=self._seed)
+
+    def _state(self, st):
+        if not isinstance(st, str):
+            st = st.pick()
+        n = self._norm.get(st)
+        if n is None:
+            n = self._norm[st] = normalize_state(st)
+        return n
+
+    def set(self, x, y, z, st):
+        lx, ly, lz = x - self.x0, y - self.y0, z - self.z0
+        if 0 <= lx < self.s.size[0] and 0 <= ly < self.s.size[1] and 0 <= lz < self.s.size[2]:
+            self.s.blocks[(lx, ly, lz)] = self._state(st)
+
+    def get(self, x, y, z):
+        return self.s.blocks.get((x - self.x0, y - self.y0, z - self.z0))
+
+    def solid(self, x, y, z):
+        b = self.get(x, y, z)
+        return b is not None and b != "minecraft:air" and "water" not in b
+
+    def P(self, st):
+        return self.mix(st) if isinstance(st, str) and ("," in st or "*" in st) else st
+
+    def box(self, x1, y1, z1, x2, y2, z2, st):
+        p = self.P(st)
+        for x in range(min(x1, x2), max(x1, x2) + 1):
+            for y in range(min(y1, y2), max(y1, y2) + 1):
+                for z in range(min(z1, z2), max(z1, z2) + 1):
+                    self.set(x, y, z, p)
+
+    def air(self, x1, y1, z1, x2, y2, z2):
+        self.box(x1, y1, z1, x2, y2, z2, "air")
+
+    def walls(self, x1, y1, z1, x2, y2, z2, st):
+        p = self.P(st)
+        for x in range(x1, x2 + 1):
+            for y in range(y1, y2 + 1):
+                for z in range(z1, z2 + 1):
+                    if x in (x1, x2) or z in (z1, z2):
+                        self.set(x, y, z, p)
+
+    def disk(self, cx, y, cz, r, st, ring=None):
+        p = self.P(st)
+        n = int(math.ceil(r)) + 1
+        for dx in range(-n, n + 1):
+            for dz in range(-n, n + 1):
+                d = math.hypot(dx, dz)
+                if d <= r + 0.3 and (ring is None or d > r - ring):
+                    self.set(cx + dx, y, cz + dz, p)
+
+    def ellipse_ring(self, cx, y, cz, a, b, st, width=1.0):
+        p = self.P(st)
+        for dx in range(-int(a) - 2, int(a) + 3):
+            for dz in range(-int(b) - 2, int(b) + 3):
+                e = math.hypot(dx / a, dz / b)
+                if 1 - width / min(a, b) < e <= 1.0:
+                    self.set(cx + dx, y, cz + dz, p)
+
+    def cone(self, cx, y, cz, r, block, stairs, step=0.6, top="lightning_rod"):
+        h, rr = 0, r
+        while rr > 0.6:
+            n = int(math.ceil(rr)) + 1
+            for dx in range(-n, n + 1):
+                for dz in range(-n, n + 1):
+                    d = math.hypot(dx, dz)
+                    if d > rr + 0.3:
+                        continue
+                    if d > rr - 0.9:
+                        f = (int(math.copysign(1, -dx)), 0) if abs(dx) >= abs(dz) else (0, int(math.copysign(1, -dz)))
+                        self.set(cx + dx, y + h, cz + dz, f"{stairs}[facing={FACE[f]},half=bottom]")
+                    else:
+                        self.set(cx + dx, y + h, cz + dz, block)
+            rr -= step
+            h += 1
+        self.set(cx, y + h, cz, block)
+        if top:
+            self.set(cx, y + h + 1, cz, top)
+        return y + h
+
+    def gable(self, x1, z1, x2, z2, y, axis, stairs, block, overhang=1, wall=None):
+        """Stair roof over walls x1..x2, z1..z2, ridge along axis ("x" or "z"), overhanging the walls.
+        wall fills the triangular gable ends. Returns the ridge height."""
+        if axis == "x":
+            lo, hi, run = z1 - overhang, z2 + overhang, range(x1 - overhang, x2 + overhang + 1)
+        else:
+            lo, hi, run = x1 - overhang, x2 + overhang, range(z1 - overhang, z2 + overhang + 1)
+        width = hi - lo + 1
+        for i in range((width + 1) // 2):
+            for u, face in ((lo + i, "south" if axis == "x" else "east"), (hi - i, "north" if axis == "x" else "west")):
+                ridge = lo + i == hi - i
+                for v in run:
+                    x, z = (v, u) if axis == "x" else (u, v)
+                    self.set(x, y + i, z, block if ridge else f"{stairs}[facing={face},half=bottom]")
+        if wall:
+            ends = (x1, x2) if axis == "x" else (z1, z2)
+            wlo, whi = (z1, z2) if axis == "x" else (x1, x2)
+            p = self.P(wall)
+            for u in range(wlo + 1, whi):
+                k = min(u - lo, hi - u)
+                for yy in range(y, y + k):
+                    for e in ends:
+                        x, z = (e, u) if axis == "x" else (u, e)
+                        self.set(x, yy, z, p)
+        return y + (width - 1) // 2
+
+    def tiles(self, size):
+        """Yields (tx, tz, structure) for each non-empty tile of size x size columns."""
+        sx, sy, sz = self.s.size
+        for tx in range(0, sx, size):
+            for tz in range(0, sz, size):
+                blocks = {(x - tx, y, z - tz): st for (x, y, z), st in self.s.blocks.items()
+                          if tx <= x < tx + size and tz <= z < tz + size}
+                if not blocks:
+                    continue
+                t = Structure(size=(min(size, sx - tx), sy, min(size, sz - tz)), data_version=self.s.data_version)
+                t.blocks = blocks
+                yield tx, tz, t

@@ -85,7 +85,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     private int menuSize = 27;
 
     // Lobby: see Hub for the layout. Bump HUB_VERSION to rebuild it on the next start.
-    private static final int HUB_Y = Hub.Y, HUB_VERSION = 3;
+    private static final int HUB_Y = Hub.Y, HUB_VERSION = 4;
     private static final Material[] PAD_COLORS = {
         Material.LIME_CONCRETE, Material.RED_CONCRETE, Material.LIGHT_BLUE_CONCRETE, Material.ORANGE_CONCRETE,
         Material.YELLOW_CONCRETE, Material.PURPLE_CONCRETE, Material.MAGENTA_CONCRETE, Material.CYAN_CONCRETE,
@@ -333,6 +333,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     }
 
     private void join(Player p, Game g) {
+        if (runs.containsKey(p.getUniqueId())) endRun(p);
         Status s = status.get(g.id());
         if (s == null || !s.online()) {
             p.sendMessage(Component.text(g.name() + " is switched off right now. Ask the server owner to switch it on.", NamedTextColor.RED));
@@ -387,10 +388,13 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     private void setupHub() {
         hub = getServer().getWorlds().get(0);
         builder = new Hub(hub, new File(System.getenv().getOrDefault("NETWORK_LOBBY_DIR", "/config/network/lobby")));
+        if (!builder.loaded) {
+            getLogger().warning("No lobby island found (layout.json missing in NETWORK_LOBBY_DIR); the lobby stays empty");
+            return;
+        }
         File marker = new File(getDataFolder(), "hub-built-v" + HUB_VERSION);
         if (!marker.exists()) {
             builder.build(getLogger());
-            new File(getDataFolder(), "pads.txt").delete();   // the old layout's pads are gone with it
             try {
                 getDataFolder().mkdirs();
                 marker.createNewFile();
@@ -398,62 +402,55 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
                 getLogger().warning("Could not record that the lobby was built: " + e.getMessage());
             }
         }
-        // Keep the middle loaded so the floating labels stay even when nobody is online.
-        for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) hub.setChunkForceLoaded(cx, cz, true);
-        // Chunks of an earlier, smaller layout no longer needed are left as they are.
+        // Floating labels are not saved with the world, so keep every chunk that holds one loaded.
+        java.util.Set<Long> chunks = new java.util.HashSet<>();
+        for (Hub.Label l : builder.labels()) chunks.add(key((int) Math.floor(l.x()) >> 4, (int) Math.floor(l.z()) >> 4));
+        for (Hub.Portal pt : builder.portals()) chunks.add(key(pt.x() >> 4, pt.z() >> 4));
+        for (Location l : List.of(builder.spawn(), builder.welcome(), builder.parkourBoard())) chunks.add(key(l.getBlockX() >> 4, l.getBlockZ() >> 4));
+        for (long c : chunks) hub.setChunkForceLoaded((int) (c >> 32), (int) c, true);
         placePortals();
         setupParkour();
+        for (Hub.Label l : builder.labels()) {
+            NamedTextColor colour = NamedTextColor.NAMES.value(l.colour());
+            label(new Location(hub, l.x(), l.y(), l.z()), Component.text(l.text(), colour == null ? NamedTextColor.WHITE : colour, TextDecoration.BOLD));
+        }
         Location s = builder.spawn();
         hub.setSpawnLocation(s.getBlockX(), s.getBlockY(), s.getBlockZ());
         hub.getWorldBorder().setCenter(0.5, 0.5);
-        hub.getWorldBorder().setSize(2 * Hub.R + 12);
+        hub.getWorldBorder().setSize(builder.border());
         hub.setStorm(false);
         hub.setTime(6000);
-        label(new Location(hub, 0.5, HUB_Y + 12.2, 0.5), Component.text("Welcome!", NamedTextColor.AQUA, TextDecoration.BOLD));
-        label(new Location(hub, 0.5, HUB_Y + 11.9, 0.5), Component.text("Walk through a portal or use the compass to play", NamedTextColor.GRAY));
-        label(new Location(hub, 0.5, HUB_Y + 11.6, 0.5), Component.text("Castle to the north - villages east and west - parkour to the south", NamedTextColor.DARK_GRAY));
+        Location w = builder.welcome();
+        label(w.clone().add(0, 0.6, 0), Component.text("Welcome!", NamedTextColor.AQUA, TextDecoration.BOLD));
+        label(w.clone().add(0, 0.3, 0), Component.text("Walk through a portal at the Sky Spire, or use the compass", NamedTextColor.GRAY));
+        label(w, Component.text("Explore: citadel, town, colosseum, racing pits, sky islands - and climb the Spire", NamedTextColor.DARK_GRAY));
         updateLabels();
     }
 
-    /** One archway per game around the plaza, replacing the arches from the previous start. */
+    /** Each game gets one of the portal arches round the Spire; spare arches say "Coming soon". */
     private void placePortals() {
-        File saved = new File(getDataFolder(), "pads.txt");
-        try {
-            if (saved.isFile()) {
-                for (String line : java.nio.file.Files.readAllLines(saved.toPath())) {
-                    String[] v = line.trim().split(" ");
-                    if (v.length == 5 && v[0].equals("portal")) {
-                        builder.clearPortal(new Hub.Portal(Integer.parseInt(v[1]), Integer.parseInt(v[2]), Integer.parseInt(v[3]), Integer.parseInt(v[4])));
-                    }
-                }
-            }
-        } catch (IOException | NumberFormatException e) {
-            getLogger().warning("Could not read " + saved + ": " + e.getMessage());
-        }
         pads.clear();
-        StringBuilder out = new StringBuilder();
-        int i = 0, n = games.size();
-        for (Game g : games.values()) {
-            Hub.Portal portal = Hub.portal(i, n);
-            for (int[] cell : builder.buildPortal(portal, PAD_COLORS[i % PAD_COLORS.length], getLogger())) pads.put(key(cell[0], cell[1]), g.id());
-            out.append("portal ").append(portal.x()).append(' ').append(portal.z()).append(' ')
-                .append(portal.ux()).append(' ').append(portal.uz()).append('\n');
-            label(builder.portalLabel(portal, 12.9), Component.text(g.name(), NamedTextColor.WHITE, TextDecoration.BOLD));
-            statusLabels.put(g.id(), label(builder.portalLabel(portal, 12.6), Component.text("...", NamedTextColor.GRAY)));
-            i++;
-        }
-        try {
-            getDataFolder().mkdirs();
-            java.nio.file.Files.writeString(saved.toPath(), out.toString());
-        } catch (IOException e) {
-            getLogger().warning("Could not save " + saved + ": " + e.getMessage());
+        List<Hub.Portal> slots = builder.portals();
+        List<Game> list = new ArrayList<>(games.values());
+        if (list.size() > slots.size()) getLogger().warning(list.size() + " games but only " + slots.size() + " portal arches; the rest are in the compass menu only");
+        for (int i = 0; i < slots.size(); i++) {
+            Hub.Portal portal = slots.get(i);
+            if (i < list.size()) {
+                Game g = list.get(i);
+                for (int[] cell : builder.paintPortal(portal, PAD_COLORS[i % PAD_COLORS.length])) pads.put(key(cell[0], cell[1]), g.id());
+                label(builder.portalLabel(portal, 12.2), Component.text(g.name(), NamedTextColor.WHITE, TextDecoration.BOLD));
+                statusLabels.put(g.id(), label(builder.portalLabel(portal, 11.9), Component.text("...", NamedTextColor.GRAY)));
+            } else {
+                builder.paintPortal(portal, Material.WHITE_CONCRETE);
+                label(builder.portalLabel(portal, 12.2), Component.text("Coming soon", NamedTextColor.GRAY, TextDecoration.BOLD));
+            }
         }
     }
 
     // ---- parkour ----
 
     private void setupParkour() {
-        course = Hub.parkour();
+        course = builder.parkour();
         for (int i = 0; i < course.size(); i++) {
             Hub.Step s = course.get(i);
             if (s.kind() != Hub.Kind.JUMP) plates.put(key3(s.x(), s.y() + 1, s.z()), i);
@@ -471,9 +468,9 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
                 }
             }
         }
-        Hub.Step start = course.get(0);
+        Location board = builder.parkourBoard();
         for (int line = 0; line < 7; line++) {
-            parkourBoard.add(label(new Location(hub, start.x() + 0.5, HUB_Y + 5.2 - line * 0.3, start.z() - 3 + 0.5), Component.empty()));
+            parkourBoard.add(label(board.clone().add(0, -line * 0.3, 0), Component.empty()));
         }
         updateParkourBoard();
         getServer().getScheduler().runTaskTimer(this, this::parkourTimers, 20, 2);
@@ -523,7 +520,8 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
                 Long last = onStartPlate.put(id, now);
                 if (last != null && now - last < 1000) return;   // still standing on the plate, not a new step
                 runs.put(id, new Run(now, 0));
-                p.sendMessage(Component.text("Parkour started! Fall off and you go back to your last checkpoint.", NamedTextColor.GOLD));
+                giveParkourItems(p);
+                p.sendMessage(Component.text("Parkour started! Fall and you go back to your last checkpoint. Use the items to restart or leave.", NamedTextColor.GOLD));
                 p.playSound(net.kyori.adventure.sound.Sound.sound(net.kyori.adventure.key.Key.key("block.note_block.pling"),
                     net.kyori.adventure.sound.Sound.Source.MASTER, 1f, 1.5f));
             }
@@ -536,7 +534,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
             }
             case FINISH -> {
                 if (run == null) return;
-                runs.remove(id);
+                endRun(p);
                 long t = now - run.start();
                 Long best = bestTime.get(id);
                 boolean record = best == null || t < best;
@@ -558,22 +556,82 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    /** Fell off the course: back to the last checkpoint (or the start). */
+    /**
+     * Fell more than 4 blocks below the last checkpoint: back onto it. At the start nothing pulls you back, and
+     * walking more than 25 blocks away from the course ends the run, so nobody is ever stuck in it.
+     */
     private void checkParkourFall(Player p, Location to) {
         Run run = runs.get(p.getUniqueId());
-        if (run == null || to.getY() > HUB_Y + 1.5) return;
-        Hub.Step start = course.get(0);
-        if (Math.abs(to.getX() - start.x() - 0.5) <= 2 && Math.abs(to.getZ() - start.z() - 0.5) <= 2 && to.getY() > HUB_Y + 0.9) return;
-        if (Math.hypot(to.getX() - start.x(), to.getZ() - start.z()) > 40) {
-            runs.remove(p.getUniqueId());
-            p.sendMessage(Component.text("Parkour cancelled.", NamedTextColor.GRAY));
+        if (run == null) return;
+        Hub.Step at = course.get(run.checkpoint());
+        if (Math.hypot(to.getX() - at.x() - 0.5, to.getZ() - at.z() - 0.5) > 25 && to.getY() < at.y() + 3) {
+            endRun(p);
+            p.sendMessage(Component.text("You left the parkour.", NamedTextColor.GRAY));
             return;
         }
+        if (to.getY() < at.y() + 1 - 4) toCheckpoint(p, run);
+    }
+
+    private void toCheckpoint(Player p, Run run) {
         Hub.Step at = course.get(run.checkpoint());
         Hub.Step next = course.get(Math.min(course.size() - 1, run.checkpoint() + 1));
         float yaw = (float) Math.toDegrees(Math.atan2(-(next.x() - at.x()), next.z() - at.z()));
         p.teleport(new Location(hub, at.x() + 0.5, at.y() + 1, at.z() + 0.5, yaw, 0));
         p.setFallDistance(0);
+    }
+
+    // Hotbar items during a run: back to checkpoint, restart, leave.
+    private static final int PK_CHECKPOINT = 1, PK_RESTART = 2, PK_LEAVE = 3;
+
+    private ItemStack parkourItem(Material m, String name, int action) {
+        ItemStack item = new ItemStack(m);
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(plain(name, NamedTextColor.GOLD).decorate(TextDecoration.BOLD));
+        meta.getPersistentDataContainer().set(new NamespacedKey(this, "parkour"), PersistentDataType.BYTE, (byte) action);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private int parkourAction(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return 0;
+        Byte b = item.getItemMeta().getPersistentDataContainer().get(new NamespacedKey(this, "parkour"), PersistentDataType.BYTE);
+        return b == null ? 0 : b;
+    }
+
+    private void giveParkourItems(Player p) {
+        p.getInventory().setItem(2, parkourItem(Material.HEAVY_WEIGHTED_PRESSURE_PLATE, "Back to checkpoint", PK_CHECKPOINT));
+        p.getInventory().setItem(3, parkourItem(Material.LIGHT_WEIGHTED_PRESSURE_PLATE, "Restart", PK_RESTART));
+        p.getInventory().setItem(6, parkourItem(Material.RED_BED, "Leave parkour", PK_LEAVE));
+    }
+
+    /** Ends a run (finished, left or cancelled) and takes the parkour items away. */
+    private void endRun(Player p) {
+        runs.remove(p.getUniqueId());
+        for (int slot = 0; slot < p.getInventory().getSize(); slot++) {
+            if (parkourAction(p.getInventory().getItem(slot)) != 0) p.getInventory().setItem(slot, null);
+        }
+    }
+
+    private void useParkourItem(Player p, int action) {
+        Run run = runs.get(p.getUniqueId());
+        if (run == null) {
+            endRun(p);
+            return;
+        }
+        Hub.Step start = course.get(0);
+        switch (action) {
+            case PK_CHECKPOINT -> toCheckpoint(p, run);
+            case PK_RESTART -> {
+                endRun(p);
+                p.teleport(new Location(hub, start.x() + 0.5, start.y() + 1, start.z() + 2.5, 180, 0));
+                p.sendMessage(Component.text("Step on the gold plate to start again.", NamedTextColor.GOLD));
+            }
+            default -> {
+                endRun(p);
+                p.teleport(new Location(hub, start.x() + 0.5, start.y() + 1, start.z() + 2.5, 0, 0));
+                p.sendMessage(Component.text("You left the parkour.", NamedTextColor.GRAY));
+            }
+        }
     }
 
     private void saveParkour() {
@@ -660,6 +718,12 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onInteract(PlayerInteractEvent e) {
         if (role != Role.LOBBY) return;
+        int pk = parkourAction(e.getItem());
+        if (e.getHand() == EquipmentSlot.HAND && pk != 0 && e.getAction() != Action.PHYSICAL) {
+            e.setCancelled(true);
+            useParkourItem(e.getPlayer(), pk);
+            return;
+        }
         if (e.getHand() == EquipmentSlot.HAND && isMenuItem(e.getItem())
                 && e.getAction() != Action.PHYSICAL) {
             e.setCancelled(true);
@@ -686,7 +750,8 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
             return;
         }
         if (role == Role.LOBBY && e.getWhoClicked() instanceof Player p && !canBuild(p)) {
-            if (isMenuItem(e.getCurrentItem()) || isMenuItem(e.getCursor()) || e.getClick().isKeyboardClick()) e.setCancelled(true);
+            if (isMenuItem(e.getCurrentItem()) || isMenuItem(e.getCursor()) || parkourAction(e.getCurrentItem()) != 0
+                || parkourAction(e.getCursor()) != 0 || e.getClick().isKeyboardClick()) e.setCancelled(true);
         }
     }
 
