@@ -1,0 +1,23 @@
+# Minecraft MCP plugin, locked down for this network (installed into the lobby only).
+websocket:
+  # Only the lobby container itself can connect. The MCP process joins the lobby's network namespace
+  # (docker run --network container:mc-network-lobby-1), so no port is published anywhere.
+  host: "127.0.0.1"
+  # 25575 is the server's own RCON port, so use another.
+  port: 25580
+
+reflection:
+  allowed-packages:
+    - "org.bukkit.*"
+    - "io.papermc.*"
+    - "net.kyori.adventure.*"
+    - "net.minecraft.*"
+    - "java.util.*"
+  blocked-packages:
+    - "java.lang.Runtime"
+    - "java.lang.ProcessBuilder"
+    - "java.lang.reflect.*"
+    - "java.lang.ClassLoader"
+    - "java.io.*"
+    - "java.nio.*"
+  max-object-refs: 1000
