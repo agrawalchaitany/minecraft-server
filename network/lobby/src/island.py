@@ -62,13 +62,21 @@ FLATS = [  # x, z, radius, blend, level
     (-48, 2, 23, 6, Y + 1),     # market town
     (48, 2, 24, 6, Y),          # racing pits
     (-36, 44, 19, 5, Y),        # colosseum
-    (0, -72, 46, 9, Y + 6),     # castle plateau
     (-58, -30, 10, 4, Y + 1),   # lake banks
 ]
 
 
+# Rectangular flats: x1, z1, x2, z2, blend, level. The castle plateau matches the castle's footprint
+# (moat included), so the ground between it and the Spire plaza slopes down to the plaza naturally.
+BOX_FLATS = [(-46, -108, 46, -40, 6, Y + 6)]
+
+
 def top_y(x, z):
     h = Y + 1.2 + 3.2 * fbm(x, z, 30, 11) + 1.2 * fbm(x, z, 9, 12)
+    for x1, z1, x2, z2, blend, level in BOX_FLATS:
+        d = math.hypot(max(x1 - x, 0, x - x2), max(z1 - z, 0, z - z2))
+        w = 1 - smooth(d / blend)
+        h = h * (1 - w) + level * w
     for fx, fz, r, blend, level in FLATS:
         d = math.hypot(x - fx, z - fz)
         w = 1 - smooth((d - r) / blend)
@@ -191,7 +199,7 @@ def spire():
             else:
                 st = W.mix("calcite*3,polished_diorite*2,smooth_stone*1") if d > 13 else W.mix("smooth_quartz*3,calcite*1")
             W.set(x, Y, z, st)
-            for y in range(Y + 1, Y + 6):
+            for y in range(Y + 1, Y + 14):
                 W.set(x, y, z, "air")
     # Pedestal: three stepped rings.
     for i, r in enumerate((10, 9, 8)):
@@ -1004,6 +1012,34 @@ def crystal_cave():
 
 # ===================================================================== nature
 
+def castle_grounds():
+    """Orchards and flower terraces on the slopes either side of the castle's grand stair."""
+    F = Furnisher(W)
+    n = 0
+    for x in list(range(-36, -12, 6)) + list(range(14, 38, 6)):
+        for z in range(-40, -24, 5):
+            if (x, z) not in TOPS or claimed(x, z) or math.hypot(x, z + 4) < 29:
+                continue
+            g = ground(x, z)
+            if W.get(x, g, z) not in ("minecraft:grass_block", None):
+                continue
+            for y in range(g + 1, g + 4):
+                W.set(x, y, z, "oak_log")
+            for dx in range(-2, 3):
+                for dz in range(-2, 3):
+                    for dy in range(2, 5):
+                        if abs(dx) + abs(dz) + abs(dy - 3) <= 3 and not (dx == 0 and dz == 0 and dy < 4):
+                            leaf = "flowering_azalea_leaves[persistent=true]" if rnd(x + dx, dy, z + dz) < 0.25 else "oak_leaves[persistent=true]"
+                            W.set(x + dx, g + dy, z + dz, leaf)
+            for dx, dz in ((2, 0), (-2, 0)):
+                if (x + dx, z + dz) in TOPS and not claimed(x + dx, z + dz):
+                    W.set(x + dx, ground(x + dx, z + dz) + 1, z + dz, ["rose_bush[half=lower]", "peony[half=lower]"][n % 2])
+                    W.set(x + dx, ground(x + dx, z + dz) + 2, z + dz, ["rose_bush[half=upper]", "peony[half=upper]"][n % 2])
+            claim_circle(x, z, 3)
+            n += 1
+    print(f"  orchard trees: {n}")
+
+
 def trees():
     n = 0
     for gx in range(-76, 77, 6):
@@ -1075,7 +1111,6 @@ def main():
     lake_and_falls()
     claim_box(-44, -106, 44, -38)
     castle_mod.build(W, Y, label)
-    path([(0, -40), (0, -31)], 2, "stone_bricks*4,cobblestone*1,andesite*1")
     market_town()
     racing_pits()
     airship()
@@ -1093,6 +1128,8 @@ def main():
     path([(16, 12), (36, 32), (52, 46)], 1, stone)     # to the BedWars bridge
     path([(-16, -18), (-40, -40), (-56, -48)], 1, stone)  # to the anarchy bridge
     path([(0, 22), (0, 27)], 2, "polished_andesite")    # spawn steps to the plaza
+    path([(-44, -60), (-45, -44), (-45, -22), (-48, -12)], 1, stone)   # castle postern to the town
+    castle_grounds()
     for x, z in ((-30, -2), (-38, 2), (28, -2), (36, 4), (-18, 22), (-24, 30), (24, -24), (34, -32), (24, 20), (32, 28), (-24, -26), (-34, -34)):
         if (x, z) in TOPS:
             lamp(x, z)
@@ -1132,6 +1169,9 @@ def main():
             for cut, name in ((Y + 12, "ground"), (Y + 19, "floor1"), (Y + 26, "floor2")):
                 k = crop(-20, -94, 20, -64, Y + 5, cut)
                 r.iso(k, scale=12, yaw=0).save(f"/lobby/renders/keep-{name}.png")
+            r.iso(crop(-17, -91, 17, -67, Y - 1, Y + 4), scale=12, yaw=0).save("/lobby/renders/keep-dungeon.png")
+            r.iso(crop(-30, -60, 30, -24, Y - 4, Y + 30), scale=9, yaw=0).save("/lobby/renders/castle-approach.png")
+            r.iso(c, scale=7, yaw=180).save("/lobby/renders/castle-nw.png")
             print("castle renders done")
         if "town" in jobs:
             r.iso(crop(-82, -22, -28, 26, Y - 2), scale=8, yaw=0).save("/lobby/renders/town-se.png")

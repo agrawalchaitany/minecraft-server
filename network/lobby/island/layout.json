@@ -51,6 +51,20 @@
   },
   {
    "x": 0.5,
+   "y": 83,
+   "z": -36.5,
+   "text": "Welcome to the Citadel",
+   "colour": "gold"
+  },
+  {
+   "x": -14.5,
+   "y": 73,
+   "z": -80.5,
+   "text": "Dungeon",
+   "colour": "dark_gray"
+  },
+  {
+   "x": 0.5,
    "y": 90,
    "z": -43.5,
    "text": "Survival Citadel",

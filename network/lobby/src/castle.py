@@ -3,6 +3,7 @@ outer-bailey buildings (chapel, barracks, forge, kitchen, stables) and a four-st
 import math
 
 from furniture import Furnisher, DIRS
+from castle_details import details
 
 STONE = "stone_bricks*8,cracked_stone_bricks*2,mossy_stone_bricks*2,andesite*1,tuff_bricks*1"
 BASE = "cobblestone*3,mossy_cobblestone*2,stone*2,andesite*2,tuff*1"
@@ -63,21 +64,56 @@ def build(W, Y, label):
                         W.set(x, gy + h - 5, z, "air")
                 elif d == thick - 1:
                     W.set(x, gy + h, z, "stone_brick_slab[type=top]")
-        # Corbels under the parapet.
+        # Corbels under the parapet, a sloped base, banners on the outside, lanterns on the walk.
         for x in range(x1 + 2, x2 - 1):
             W.set(x, gy + h - 1, z1 - 1, "stone_brick_stairs[facing=south,half=top]")
             W.set(x, gy + h - 1, z2 + 1, "stone_brick_stairs[facing=north,half=top]")
+            W.set(x, gy + 1, z1 - 1, "mossy_stone_brick_stairs[facing=south]")
+            W.set(x, gy + 1, z2 + 1, "mossy_stone_brick_stairs[facing=north]")
+            if (x - x1) % 12 == 6:
+                for i, c in enumerate(("red", "red", "yellow", "red", "red")):
+                    W.set(x, gy + h - 3 - i, z1 - 1, f"{c}_wool")
+                    W.set(x, gy + h - 3 - i, z2 + 1, f"{c}_wool")
+            if (x - x1) % 6 == 0:
+                W.set(x, gy + h + 1, z1 + thick - 1, "lantern")
+                W.set(x, gy + h + 1, z2 - thick + 1, "lantern")
         for z in range(z1 + 2, z2 - 1):
             W.set(x1 - 1, gy + h - 1, z, "stone_brick_stairs[facing=east,half=top]")
             W.set(x2 + 1, gy + h - 1, z, "stone_brick_stairs[facing=west,half=top]")
+            W.set(x1 - 1, gy + 1, z, "mossy_stone_brick_stairs[facing=east]")
+            W.set(x2 + 1, gy + 1, z, "mossy_stone_brick_stairs[facing=west]")
+            if (z - z1) % 12 == 6:
+                for i, c in enumerate(("blue", "blue", "yellow", "blue", "blue")):
+                    W.set(x1 - 1, gy + h - 3 - i, z, f"{c}_wool")
+                    W.set(x2 + 1, gy + h - 3 - i, z, f"{c}_wool")
+            if (z - z1) % 6 == 0:
+                W.set(x1 + thick - 1, gy + h + 1, z, "lantern")
+                W.set(x2 - thick + 1, gy + h + 1, z, "lantern")
 
-    def tower(cx, cz, r, h, flag="red", roof=ROOF, rst=RSTAIRS):
+    def tower(cx, cz, r, h, flag="red", roof=ROOF, rst=RSTAIRS, walk=None):
         t = gy + h
         for y in range(gy - 8, t + 1):
             W.disk(cx, y, cz, r, wall_block(y), ring=1.3)
             W.disk(cx, y, cz, r - 1.3, "air" if y > gy else "stone_bricks")
-        for fy in range(gy + 6, t, 6):
+        for fy in sorted(set(list(range(gy + 6, t, 6)) + ([gy + walk] if walk else []))):
             W.disk(cx, fy, cz, r - 1.3, "spruce_planks")
+        # Doorways from the tower onto every wall walk that meets it.
+        if walk:
+            ri = int(round(r))
+            for ox, oz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if W.solid(cx + ox * (ri + 1), gy + walk, cz + oz * (ri + 1)):
+                    for k in (ri - 1, ri, ri + 1):
+                        for yy in (gy + walk + 1, gy + walk + 2):
+                            W.set(cx + ox * k, yy, cz + oz * k, "air")
+        # Guard room on the first floor: table and stools, a cot, a barrel of supplies.
+        g = gy + 7
+        W.set(cx - 1, g, cz + 1, "spruce_fence")
+        W.set(cx - 1, g + 1, cz + 1, "lantern")
+        W.set(cx - 2, g, cz + 1, "spruce_stairs[facing=west]")
+        W.set(cx, g, cz + 1, "spruce_stairs[facing=east]")
+        W.set(cx - 2, g, cz - 1, "white_bed[part=foot,facing=north]")
+        W.set(cx - 2, g, cz - 2, "white_bed[part=head,facing=north]")
+        W.set(cx, g, cz - 2, "barrel[facing=up]")
         # A ladder up the inside, through every floor.
         lx = cx + int(r) - 2
         for y in range(gy + 1, t + 1):
@@ -106,13 +142,13 @@ def build(W, Y, label):
 
     curtain(OX1, OZ1, OX2, OZ2, 14)
     for cx, cz in ((OX1, OZ1), (OX2, OZ1), (OX1, OZ2), (OX2, OZ2)):
-        tower(cx, cz, 6, 24, "red")
+        tower(cx, cz, 6, 24, "red", walk=14)
     for cx, cz in ((0, OZ1), (OX1, -72), (OX2, -72)):
-        tower(cx, cz, 5, 20, "blue")
+        tower(cx, cz, 5, 20, "blue", walk=14)
 
     # Gatehouse: two big round towers and a vaulted gate passage with a portcullis.
     for sx in (-7, 7):
-        tower(sx, OZ2, 5, 22, "yellow")
+        tower(sx, OZ2, 5, 22, "yellow", walk=14)
     for x in range(-5, 6):
         for z in range(OZ2 - 3, OZ2 + 1):
             for y in range(gy - 6, gy + 15):
@@ -146,7 +182,7 @@ def build(W, Y, label):
     IX1, IZ1, IX2, IZ2 = -22, -94, 22, -60
     curtain(IX1, IZ1, IX2, IZ2, 20, thick=2)
     for cx, cz in ((IX1, IZ1), (IX2, IZ1), (IX1, IZ2), (IX2, IZ2)):
-        tower(cx, cz, 5, 28, "purple")
+        tower(cx, cz, 5, 28, "purple", walk=20)
     for x in range(-2, 3):
         for z in (IZ2 - 1, IZ2):
             for y in range(gy + 1, gy + 7):
@@ -485,7 +521,7 @@ def build(W, Y, label):
 
     # Gardens in the inner bailey: hedges, flower beds, a fountain.
     for x in range(-21, 22):
-        for z in (-65, -61):
+        for z in (-65, -62):
             if abs(x) > 3:
                 W.set(x, gy + 1, z, "oak_leaves[persistent=true]")
     for x in range(-20, 21):
@@ -499,6 +535,7 @@ def build(W, Y, label):
     W.set(-29, gy + 2, -66, "quartz_pillar")
     W.set(-29, gy + 3, -66, "gold_block")
 
+    details(W, F, gy, stone, wall_block, OX1, OZ1, OX2, OZ2, KX1, KZ1, KX2, KZ2, KH, floors, tt, label)
     label(0, gy + 20, OZ2 + 2, "Survival Citadel", "green")
     label(0, gy + 4, KZ2 + 3, "The Keep: throne hall, library, treasury, royal chambers", "gold")
     return {"x1": OX1 - 6, "z1": OZ1 - 6, "x2": OX2 + 6, "z2": OZ2 + 6}
