@@ -45,7 +45,8 @@ games:
     icon: OAK_BOAT
     slot: 15
     description:
-      - Ice boat races with laps and checkpoints
+      - Ice boat races that start by themselves
+      - Race friends, or set a time on your own
 
   anarchy:
     name: Anarchy

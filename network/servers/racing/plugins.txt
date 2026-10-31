@@ -6,6 +6,4 @@
 modrinth  viaversion     latest
 modrinth  viabackwards   latest
 
-# Go-kart style racing in ice boats: tracks, laps, checkpoints. Setup: https://modrinth.com/plugin/boatracing
-modrinth  boatracing  latest
-modrinth  worldedit   latest
+# The racing game itself is built in (KartRacing): it builds the track and runs races on its own.

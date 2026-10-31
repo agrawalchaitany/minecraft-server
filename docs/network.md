@@ -19,7 +19,7 @@ flowchart LR
 |---|---|---|
 | `proxy` | yes | [Velocity](https://papermc.io/software/velocity). The only published port. Logs players in and moves them between servers. |
 | `limbo` | yes | A tiny Paper server where players wait until they log in. They can't move, chat, or see each other there. |
-| `lobby` | yes | The hub. Every player gets a compass (**Game Menu**) that shows each game as *Online* (with player count) or *Switched off*. |
+| `lobby` | yes | A floating hub (void world, 46-block border). Each game has a coloured pad with a live *Online* / *Switched off* label: step on it to play. Every player also gets a compass (**Game Menu**). |
 | `survival`, `bedwars`, `skywars`, `kitpvp`, `racing`, `anarchy` | no | Game servers. Each has its own world, `servers/<id>/plugins.txt`, and backups. |
 
 The single-server setup in the repository root is unchanged and separate. The network uses its own images, volumes, and `.env`.
@@ -44,6 +44,23 @@ Join `localhost` (or your machine's address) in Minecraft.
 | `make off GAME=bedwars` | Sends everyone in that game back to the lobby, saves the world, and stops the container. Its world and settings are kept for next time. |
 
 Players who click a game that is switched off get a message instead of an error. If a game server crashes, its players are moved to the lobby.
+
+## The lobby hub
+
+The lobby world is empty (void), and on first start the hub is built in it: a round platform with lamp posts, a welcome sign in the middle, and one 3x3 pad per game from `games.yml`. Labels above each pad show its live status. The world border keeps players on the platform, and anyone who falls off is sent back to the centre. It is always midday.
+
+Pads are laid out again on every start, so adding or removing a game in `games.yml` moves them automatically. Ops can decorate the hub in creative mode; that is kept across restarts. To rebuild the hub from scratch, stop the lobby and delete `plugins/Network/hub-built-v1` from its data.
+
+## Kart racing
+
+The racing server runs a built-in game, not a third-party plugin, so it works with no setup:
+
+- On first start it builds an ice track (an oval with red and white kerbs and a chequered start arch) in an empty world.
+- Players wait on the grass infield. When anyone is there, the next race starts after 15 seconds; everyone present is put in a boat on the grid.
+- Lights count down 3, 2, 1, GO. The action bar shows lap, position and time. A lap only counts after driving all the way round, and anyone who falls off is put back on the track.
+- The first finisher wins, results are posted, and the next race starts by itself. Alone, it is a time trial.
+
+Laps per race: `KART_LAPS` in `.env` (default 3). Ops can use `/race start`, `/race stop`, and `/race rebuild`.
 
 ## Logins: cracked and premium players
 
@@ -92,15 +109,15 @@ Then `make restart S=proxy` and `make restart S=lobby`. To only change the menu 
 
 ## Game plugins
 
-The plugins below are installed on first start. Each minigame still needs its arenas or maps set up in-game by an operator; see the plugin's page.
+The plugins below are installed on first start. BedWars, SkyWars, and KitPvP still need their arenas or maps set up in-game by an operator; see each plugin's page. Survival, Anarchy, and racing are ready to play.
 
 | Server | Plugins |
 |---|---|
 | bedwars | [Screaming BedWars](https://modrinth.com/plugin/screamingbedwars), WorldEdit |
 | skywars | [RealSkywars](https://modrinth.com/plugin/realskywars), WorldEdit |
 | kitpvp | [FFAUtils](https://modrinth.com/plugin/ffautils) (kits, arenas, stats), [OldCombatMechanics](https://hangar.papermc.io/kernitus/OldCombatMechanics) (1.8-style combat), WorldEdit |
-| racing | [BoatRacing](https://modrinth.com/plugin/boatracing) (go-kart style ice boat races), WorldEdit |
-| survival | [LuckPerms](https://modrinth.com/plugin/luckperms), [GriefPrevention](https://modrinth.com/plugin/griefprevention), WorldEdit. EssentialsX and CoreProtect are listed but commented out until they support the newest Minecraft. |
+| racing | none needed: the built-in [kart racing](#kart-racing) game |
+| survival | [HuskHomes](https://modrinth.com/plugin/huskhomes) (`/home`, `/sethome`, `/spawn`, `/tpa`, `/back`, `/warp`, `/rtp`), [LuckPerms](https://modrinth.com/plugin/luckperms), [GriefPrevention](https://modrinth.com/plugin/griefprevention), WorldEdit. EssentialsX and CoreProtect are listed but commented out until they support the newest Minecraft. |
 | anarchy | none (on purpose) |
 
 Every server also has ViaVersion and ViaBackwards. Swap or add plugins in `servers/<id>/plugins.txt`; the [plugin manager](plugins.md) picks versions that work on your Minecraft and Java.
@@ -108,6 +125,6 @@ Every server also has ViaVersion and ViaBackwards. Swap or add plugins in `serve
 ## How it fits together
 
 - **Images.** `local/paper-network` is the same Paper image as the single server, built once and shared by every Paper server. `local/velocity-proxy` holds Velocity, downloaded from PaperMC and checksum-verified.
-- **Roles.** The built-in `Network` plugin reads `NETWORK_ROLE`. As `lobby` it runs the menu and protects the lobby (no damage, hunger, building, or item drops for non-ops). As `limbo` it freezes and hides waiting players. As `game` it adds `/lobby` and `/hub`.
+- **Roles.** The built-in `Network` plugin reads `NETWORK_ROLE`. As `lobby` it builds the hub, runs the menu and pads, and protects the lobby (no damage, hunger, building, or item drops for non-ops). As `limbo` it freezes and hides waiting players. As `game` it adds `/lobby` and `/hub`. The built-in `KartRacing` plugin is installed when `KART_RACING=true`.
 - **Status.** The lobby pings each game server directly every 3 seconds; that is how the menu knows what is on.
 - **Forwarding.** With `PROXY_SECRET` set, each Paper server turns on Velocity modern forwarding, runs in offline mode behind the proxy, and skips the single-server username rules and player-data migration. The proxy's login plugin handles both.

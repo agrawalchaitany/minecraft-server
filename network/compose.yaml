@@ -83,7 +83,8 @@ services:
       - limbo-data:/data
       - ./servers/limbo:/config/plugins:ro
 
-  # The hub with the game menu (compass). Ops can build in it (creative mode: /gamemode creative).
+  # The hub: a floating platform with a pad per game and the game menu (compass).
+  # Ops can build in it (creative mode: /gamemode creative).
   lobby:
     <<: *paper
     build:
@@ -102,7 +103,8 @@ services:
       DIFFICULTY: peaceful
       PVP: "false"
       LEVEL_TYPE: minecraft:flat
-      GENERATOR_SETTINGS: '{"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}'
+      # An empty (void) world: the hub is built floating in it.
+      GENERATOR_SETTINGS: '{"layers":[{"block":"minecraft:air","height":1}],"biome":"minecraft:the_void"}'
       GENERATE_STRUCTURES: "false"
       ALLOW_NETHER: "false"
       SPAWN_PROTECTION: "0"
@@ -236,10 +238,18 @@ services:
     environment:
       NETWORK_ROLE: game
       MEMORY: auto
+      # Built-in kart racing: the track is built automatically and races start by themselves.
+      KART_RACING: "true"
+      KART_LAPS: ${KART_LAPS:-3}
+      GAMEMODE: adventure
       DIFFICULTY: peaceful
       PVP: "false"
       ALLOW_NETHER: "false"
-    mem_limit: ${RACING_RAM:-2G}
+      GENERATE_STRUCTURES: "false"
+      SPAWN_PROTECTION: "0"
+      LEVEL_TYPE: minecraft:flat
+      GENERATOR_SETTINGS: '{"layers":[{"block":"minecraft:air","height":1}],"biome":"minecraft:the_void"}'
+    mem_limit: ${RACING_RAM:-1536M}
     volumes:
       - racing-data:/data
       - ./servers/racing:/config/plugins:ro

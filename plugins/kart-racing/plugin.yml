@@ -1,0 +1,12 @@
+name: KartRacing
+version: 1.0.0
+main: local.kartracing.KartRacing
+api-version: '1.17'
+description: Ice boat kart racing on a track built automatically. Races start by themselves, solo races are time trials.
+commands:
+  race:
+    description: Show the race status, or (ops) /race start | stop | rebuild
+permissions:
+  kartracing.admin:
+    description: Start, stop and rebuild races, and build in the racing world
+    default: op

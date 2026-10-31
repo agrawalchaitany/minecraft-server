@@ -31,7 +31,9 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -82,6 +84,18 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     private ScheduledExecutorService pinger;
     private int menuSize = 27;
 
+    // Lobby hub: a floating platform at HUB_Y with one pad per game.
+    private static final int HUB_Y = 64, HUB_RADIUS = 20, PAD_RADIUS = 13, HUB_VERSION = 1;
+    private static final Material[] PAD_COLORS = {
+        Material.LIME_CONCRETE, Material.RED_CONCRETE, Material.LIGHT_BLUE_CONCRETE, Material.ORANGE_CONCRETE,
+        Material.YELLOW_CONCRETE, Material.PURPLE_CONCRETE, Material.MAGENTA_CONCRETE, Material.CYAN_CONCRETE,
+        Material.PINK_CONCRETE, Material.BLUE_CONCRETE, Material.GREEN_CONCRETE, Material.WHITE_CONCRETE};
+    private World hub;
+    private final Map<Long, String> pads = new ConcurrentHashMap<>();
+    private final Map<String, ArmorStand> statusLabels = new LinkedHashMap<>();
+    private final Map<java.util.UUID, Long> padCooldown = new ConcurrentHashMap<>();
+    private int refreshes;
+
     /** Marks our menu inventory so clicks in it are recognised. */
     private static final class Menu implements InventoryHolder {
         private Inventory inventory;
@@ -109,6 +123,8 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
                 return th;
             });
             pinger.scheduleWithFixedDelay(this::pingAll, 0, 3, TimeUnit.SECONDS);
+            // Worlds are ready one tick after plugins enable.
+            getServer().getScheduler().runTask(this, this::setupHub);
         }
         getLogger().info("Running as the " + role.name().toLowerCase(java.util.Locale.ROOT) + " server"
             + (role == Role.LOBBY ? " with " + games.size() + " games in the menu" : ""));
@@ -263,6 +279,8 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     }
 
     private void refreshOpenMenus() {
+        updateLabels();
+        if (hub != null && refreshes++ % 10 == 0) hub.setTime(6000);   // always midday
         for (Player p : getServer().getOnlinePlayers()) {
             Inventory top = p.getOpenInventory().getTopInventory();
             if (top.getHolder() instanceof Menu) render(top);
@@ -348,6 +366,139 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
         }
     }
 
+    // ---- lobby hub ----
+
+    private static long key(int x, int z) { return ((long) x << 32) ^ (z & 0xffffffffL); }
+
+    /** The hub floor pattern: quartz centre, a ring of lights, andesite, and a stone brick edge. */
+    private static Material floorAt(int x, int z) {
+        double r = Math.hypot(x + 0.5, z + 0.5);
+        if (r < 3.5) return Material.SMOOTH_QUARTZ;
+        if (r < 4.5) return Material.SEA_LANTERN;
+        if (r < HUB_RADIUS && Math.abs(r - 9.5) < 0.5) return Material.STONE_BRICKS;
+        if (r < HUB_RADIUS) return Material.POLISHED_ANDESITE;
+        if (r < HUB_RADIUS + 1) return Material.STONE_BRICKS;
+        return null;
+    }
+
+    private void setupHub() {
+        hub = getServer().getWorlds().get(0);
+        File marker = new File(getDataFolder(), "hub-built-v" + HUB_VERSION);
+        if (!marker.exists()) {
+            buildHub();
+            try {
+                getDataFolder().mkdirs();
+                marker.createNewFile();
+            } catch (IOException e) {
+                getLogger().warning("Could not record that the hub was built: " + e.getMessage());
+            }
+        }
+        placePads();
+        hub.setSpawnLocation(0, HUB_Y + 1, 0);
+        hub.getWorldBorder().setCenter(0.5, 0.5);
+        hub.getWorldBorder().setSize(2 * HUB_RADIUS + 6);
+        hub.setStorm(false);
+        hub.setTime(6000);
+        // Keep the hub loaded so the floating labels stay even when nobody is online.
+        for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 1; cz++) hub.setChunkForceLoaded(cx, cz, true);
+        label(new Location(hub, 0.5, HUB_Y + 3.2, 0.5), Component.text("Welcome!", NamedTextColor.AQUA, TextDecoration.BOLD));
+        label(new Location(hub, 0.5, HUB_Y + 2.9, 0.5), Component.text("Step on a pad or use the compass to play", NamedTextColor.GRAY));
+        updateLabels();
+    }
+
+    private void set(int x, int y, int z, Material m) {
+        if (hub.getBlockAt(x, y, z).getType() != m) hub.getBlockAt(x, y, z).setType(m);
+    }
+
+    private void buildHub() {
+        getLogger().info("Building the lobby hub...");
+        int e = HUB_RADIUS + 2;
+        for (int x = -e; x <= e; x++) {
+            for (int z = -e; z <= e; z++) {
+                Material floor = floorAt(x, z);
+                for (int y = HUB_Y + 1; y <= HUB_Y + 8; y++) set(x, y, z, Material.AIR);
+                set(x, HUB_Y, z, floor == null ? Material.AIR : floor);
+                set(x, HUB_Y - 1, z, floor == null ? Material.AIR : Material.STONE);
+                if (floor != null && Math.hypot(x + 0.5, z + 0.5) >= HUB_RADIUS) set(x, HUB_Y + 1, z, Material.STONE_BRICK_WALL);
+            }
+        }
+        // Lamp posts around the edge.
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4;
+            int x = (int) Math.round((HUB_RADIUS - 2) * Math.cos(a)), z = (int) Math.round((HUB_RADIUS - 2) * Math.sin(a));
+            set(x, HUB_Y + 1, z, Material.STONE_BRICK_WALL);
+            set(x, HUB_Y + 2, z, Material.STONE_BRICK_WALL);
+            set(x, HUB_Y + 3, z, Material.LANTERN);
+        }
+        getLogger().info("Lobby hub built");
+    }
+
+    /** Lays out one 3x3 pad per game in a circle, replacing the pads from the previous start. */
+    private void placePads() {
+        File saved = new File(getDataFolder(), "pads.txt");
+        try {
+            if (saved.isFile()) {
+                for (String line : java.nio.file.Files.readAllLines(saved.toPath())) {
+                    String[] xz = line.trim().split(" ");
+                    if (xz.length != 2) continue;
+                    int x = Integer.parseInt(xz[0]), z = Integer.parseInt(xz[1]);
+                    Material floor = floorAt(x, z);
+                    if (floor != null) set(x, HUB_Y, z, floor);
+                }
+            }
+        } catch (IOException | NumberFormatException e) {
+            getLogger().warning("Could not read " + saved + ": " + e.getMessage());
+        }
+        pads.clear();
+        StringBuilder out = new StringBuilder();
+        int i = 0, n = games.size();
+        for (Game g : games.values()) {
+            double a = -Math.PI / 2 + 2 * Math.PI * i / Math.max(1, n);
+            int cx = (int) Math.round(PAD_RADIUS * Math.cos(a)), cz = (int) Math.round(PAD_RADIUS * Math.sin(a));
+            Material color = PAD_COLORS[i % PAD_COLORS.length];
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    set(cx + dx, HUB_Y, cz + dz, dx == 0 && dz == 0 ? Material.SEA_LANTERN : color);
+                    pads.put(key(cx + dx, cz + dz), g.id());
+                    out.append(cx + dx).append(' ').append(cz + dz).append('\n');
+                }
+            }
+            label(new Location(hub, cx + 0.5, HUB_Y + 2.9, cz + 0.5), Component.text(g.name(), NamedTextColor.WHITE, TextDecoration.BOLD));
+            statusLabels.put(g.id(), label(new Location(hub, cx + 0.5, HUB_Y + 2.6, cz + 0.5), Component.text("...", NamedTextColor.GRAY)));
+            i++;
+        }
+        try {
+            getDataFolder().mkdirs();
+            java.nio.file.Files.writeString(saved.toPath(), out.toString());
+        } catch (IOException e) {
+            getLogger().warning("Could not save " + saved + ": " + e.getMessage());
+        }
+    }
+
+    /** A floating line of text. Not saved with the world, so labels never pile up across restarts. */
+    private ArmorStand label(Location at, Component text) {
+        return hub.spawn(at, ArmorStand.class, a -> {
+            a.setMarker(true);
+            a.setVisible(false);
+            a.setGravity(false);
+            a.setInvulnerable(true);
+            a.setPersistent(false);
+            a.setCustomNameVisible(true);
+            a.customName(text);
+            a.addScoreboardTag("network-label");
+        });
+    }
+
+    private void updateLabels() {
+        for (var e : statusLabels.entrySet()) {
+            Status s = status.getOrDefault(e.getKey(), new Status(false, 0));
+            Component text = s.online()
+                ? Component.text("● Online - " + s.players() + (s.players() == 1 ? " player" : " players"), NamedTextColor.GREEN)
+                : Component.text("● Switched off", NamedTextColor.RED);
+            if (e.getValue().isValid()) e.getValue().customName(text);
+        }
+    }
+
     // ---- lobby and limbo behaviour ----
 
     private boolean protectedWorld() { return role != Role.GAME; }
@@ -385,6 +536,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
+        padCooldown.remove(e.getPlayer().getUniqueId());
         if (role == Role.LIMBO) e.quitMessage(null);
     }
 
@@ -463,6 +615,10 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     // Limbo: stand still until the proxy finishes the login, then the proxy moves the player on.
     @EventHandler(priority = EventPriority.HIGH)
     public void onMove(PlayerMoveEvent e) {
+        if (role == Role.LOBBY) {
+            stepOnPad(e);
+            return;
+        }
         if (role != Role.LIMBO || e.getTo() == null) return;
         Location from = e.getFrom(), to = e.getTo();
         if (from.getBlockX() != to.getBlockX() || from.getBlockZ() != to.getBlockZ() || to.getY() > from.getY()) {
@@ -471,6 +627,22 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
             stay.setPitch(to.getPitch());
             e.setTo(stay);
         }
+    }
+
+    private void stepOnPad(PlayerMoveEvent e) {
+        Location from = e.getFrom(), to = e.getTo();
+        if (to == null || hub == null || !to.getWorld().equals(hub)) return;
+        if (from.getBlockX() == to.getBlockX() && from.getBlockZ() == to.getBlockZ()) return;
+        if (to.getY() < HUB_Y + 0.9 || to.getY() > HUB_Y + 2) return;
+        String id = pads.get(key(to.getBlockX(), to.getBlockZ()));
+        if (id == null) return;
+        Player p = e.getPlayer();
+        long now = System.currentTimeMillis();
+        Long last = padCooldown.get(p.getUniqueId());
+        if (last != null && now - last < 3000) return;
+        padCooldown.put(p.getUniqueId(), now);
+        Game g = games.get(id);
+        if (g != null) join(p, g);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

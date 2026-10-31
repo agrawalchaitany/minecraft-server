@@ -227,6 +227,12 @@ if [ -n "${NETWORK_ROLE:-}" ]; then
 else
   rm -f plugins/Network.jar
 fi
+# Built-in kart racing game (the racing server in network/); it builds its own track.
+if [ "${KART_RACING:-false}" = "true" ]; then
+  cp /opt/minecraft/plugins/KartRacing.jar plugins/
+else
+  rm -f plugins/KartRacing.jar
+fi
 
 # Install/update plugins from plugins.txt; never block startup on a plugin download problem.
 plugins sync || log "WARNING: plugin sync failed; starting with the plugins already installed"

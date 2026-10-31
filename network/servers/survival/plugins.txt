@@ -10,8 +10,10 @@ modrinth  viabackwards   latest
 modrinth  luckperms        latest
 # Land claims with a golden shovel, so nobody can grief your base
 modrinth  griefprevention  latest
+# /home, /sethome, /homes, /spawn, /tpa, /tpaccept, /back, /warp, /rtp
+modrinth  huskhomes        latest
 # For admins building spawn
 modrinth  worldedit        latest
 # Not released for the newest Minecraft yet; remove the # once they are:
-# modrinth  essentialsx    latest     # /home, /spawn, /tpa, kits
+# modrinth  essentialsx    latest     # kits, /nick, /msg and more
 # modrinth  coreprotect    latest     # block logging and rollback
