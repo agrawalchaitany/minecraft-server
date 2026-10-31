@@ -45,11 +45,20 @@ Join `localhost` (or your machine's address) in Minecraft.
 
 Players who click a game that is switched off get a message instead of an error. If a game server crashes, its players are moved to the lobby.
 
-## The lobby hub
+## The lobby
 
-The lobby world is empty (void), and on first start the hub is built in it: a round platform with lamp posts, a welcome sign in the middle, and one 3x3 pad per game from `games.yml`. Labels above each pad show its live status. The world border keeps players on the platform, and anyone who falls off is sent back to the centre. It is always midday.
+The lobby is built on first start, floating in an empty world, laid out the way big public servers arrange theirs: themed areas around a central spawn, game portals close to where you arrive, a landmark to explore, and a parkour course with a leaderboard.
 
-Pads are laid out again on every start, so adding or removing a game in `games.yml` moves them automatically. Ops can decorate the hub in creative mode; that is kept across restarts. To rebuild the hub from scratch, stop the lobby and delete `plugins/Network/hub-built-v1` from its data.
+| Area | What's there |
+|---|---|
+| **Spawn plaza** | A round stone plaza with a fountain in the middle and lamp posts. You arrive facing the castle. |
+| **Game portals** | One stone archway per game in a ring around the plaza, each with a glowing coloured portal and a live *Online* / *Switched off* label. Walk through it to play. The compass menu does the same. |
+| **Castle** (north) | Curtain walls with battlements, four corner towers with spires and flags, a gatehouse, and a keep with a throne hall and a tall central tower. |
+| **Villages** (east and west) | Streets of houses in four styles, market stalls by the plaza, lamp posts. |
+| **Parkour** (south) | About 25 jumps rising round a loop: gold plate to start, 3 emerald checkpoints, a gold finish. A timer shows on screen; falling off puts you back on your last checkpoint. Best times are saved and the top 5 are shown by the start. |
+| **Countryside** | Trees, flowers and the island's edge, with a world border so nobody wanders off. Fall into the void and you are back at spawn. |
+
+Portals are laid out again on every start, so adding or removing a game in `games.yml` moves them automatically. Ops can decorate in creative mode; that is kept across restarts. To rebuild the lobby from scratch, stop it and delete `plugins/Network/hub-built-v2` from its data.
 
 ## Kart racing
 

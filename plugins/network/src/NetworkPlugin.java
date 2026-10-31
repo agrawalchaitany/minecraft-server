@@ -84,17 +84,29 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     private ScheduledExecutorService pinger;
     private int menuSize = 27;
 
-    // Lobby hub: a floating platform at HUB_Y with one pad per game.
-    private static final int HUB_Y = 64, HUB_RADIUS = 20, PAD_RADIUS = 13, HUB_VERSION = 1;
+    // Lobby: see Hub for the layout. Bump HUB_VERSION to rebuild it on the next start.
+    private static final int HUB_Y = Hub.Y, HUB_VERSION = 2;
     private static final Material[] PAD_COLORS = {
         Material.LIME_CONCRETE, Material.RED_CONCRETE, Material.LIGHT_BLUE_CONCRETE, Material.ORANGE_CONCRETE,
         Material.YELLOW_CONCRETE, Material.PURPLE_CONCRETE, Material.MAGENTA_CONCRETE, Material.CYAN_CONCRETE,
         Material.PINK_CONCRETE, Material.BLUE_CONCRETE, Material.GREEN_CONCRETE, Material.WHITE_CONCRETE};
     private World hub;
+    private Hub builder;
     private final Map<Long, String> pads = new ConcurrentHashMap<>();
     private final Map<String, ArmorStand> statusLabels = new LinkedHashMap<>();
     private final Map<java.util.UUID, Long> padCooldown = new ConcurrentHashMap<>();
     private int refreshes;
+
+    // Parkour: plates by block position, runs in progress, best times.
+    private final Map<Long, Integer> plates = new java.util.HashMap<>();
+    private List<Hub.Step> course = List.of();
+    private record Run(long start, int checkpoint) {}
+    private final Map<java.util.UUID, Run> runs = new ConcurrentHashMap<>();
+    private final Map<java.util.UUID, Long> bestTime = new java.util.HashMap<>();
+    private final Map<java.util.UUID, String> bestName = new java.util.HashMap<>();
+    private final List<ArmorStand> parkourBoard = new ArrayList<>();
+    /** Last time each player was seen on the start plate; standing on it keeps it pressed every tick. */
+    private final Map<java.util.UUID, Long> onStartPlate = new ConcurrentHashMap<>();
 
     /** Marks our menu inventory so clicks in it are recognised. */
     private static final class Menu implements InventoryHolder {
@@ -370,80 +382,48 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
 
     private static long key(int x, int z) { return ((long) x << 32) ^ (z & 0xffffffffL); }
 
-    /** The hub floor pattern: quartz centre, a ring of lights, andesite, and a stone brick edge. */
-    private static Material floorAt(int x, int z) {
-        double r = Math.hypot(x + 0.5, z + 0.5);
-        if (r < 3.5) return Material.SMOOTH_QUARTZ;
-        if (r < 4.5) return Material.SEA_LANTERN;
-        if (r < HUB_RADIUS && Math.abs(r - 9.5) < 0.5) return Material.STONE_BRICKS;
-        if (r < HUB_RADIUS) return Material.POLISHED_ANDESITE;
-        if (r < HUB_RADIUS + 1) return Material.STONE_BRICKS;
-        return null;
-    }
+    private static long key3(int x, int y, int z) { return key(x, z) * 31 + y; }
 
     private void setupHub() {
         hub = getServer().getWorlds().get(0);
+        builder = new Hub(hub);
         File marker = new File(getDataFolder(), "hub-built-v" + HUB_VERSION);
         if (!marker.exists()) {
-            buildHub();
+            builder.build(getLogger());
+            new File(getDataFolder(), "pads.txt").delete();   // the old layout's pads are gone with it
             try {
                 getDataFolder().mkdirs();
                 marker.createNewFile();
             } catch (IOException e) {
-                getLogger().warning("Could not record that the hub was built: " + e.getMessage());
+                getLogger().warning("Could not record that the lobby was built: " + e.getMessage());
             }
         }
-        placePads();
-        hub.setSpawnLocation(0, HUB_Y + 1, 0);
+        // Keep the middle loaded so the floating labels stay even when nobody is online.
+        for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) hub.setChunkForceLoaded(cx, cz, true);
+        placePortals();
+        setupParkour();
+        Location s = builder.spawn();
+        hub.setSpawnLocation(s.getBlockX(), s.getBlockY(), s.getBlockZ());
         hub.getWorldBorder().setCenter(0.5, 0.5);
-        hub.getWorldBorder().setSize(2 * HUB_RADIUS + 6);
+        hub.getWorldBorder().setSize(2 * Hub.R + 12);
         hub.setStorm(false);
         hub.setTime(6000);
-        // Keep the hub loaded so the floating labels stay even when nobody is online.
-        for (int cx = -2; cx <= 1; cx++) for (int cz = -2; cz <= 1; cz++) hub.setChunkForceLoaded(cx, cz, true);
-        label(new Location(hub, 0.5, HUB_Y + 3.2, 0.5), Component.text("Welcome!", NamedTextColor.AQUA, TextDecoration.BOLD));
-        label(new Location(hub, 0.5, HUB_Y + 2.9, 0.5), Component.text("Step on a pad or use the compass to play", NamedTextColor.GRAY));
+        label(new Location(hub, 0.5, HUB_Y + 8.2, 0.5), Component.text("Welcome!", NamedTextColor.AQUA, TextDecoration.BOLD));
+        label(new Location(hub, 0.5, HUB_Y + 7.9, 0.5), Component.text("Walk through a portal or use the compass to play", NamedTextColor.GRAY));
+        label(new Location(hub, 0.5, HUB_Y + 7.6, 0.5), Component.text("Castle to the north - villages east and west - parkour to the south", NamedTextColor.DARK_GRAY));
         updateLabels();
     }
 
-    private void set(int x, int y, int z, Material m) {
-        if (hub.getBlockAt(x, y, z).getType() != m) hub.getBlockAt(x, y, z).setType(m);
-    }
-
-    private void buildHub() {
-        getLogger().info("Building the lobby hub...");
-        int e = HUB_RADIUS + 2;
-        for (int x = -e; x <= e; x++) {
-            for (int z = -e; z <= e; z++) {
-                Material floor = floorAt(x, z);
-                for (int y = HUB_Y + 1; y <= HUB_Y + 8; y++) set(x, y, z, Material.AIR);
-                set(x, HUB_Y, z, floor == null ? Material.AIR : floor);
-                set(x, HUB_Y - 1, z, floor == null ? Material.AIR : Material.STONE);
-                if (floor != null && Math.hypot(x + 0.5, z + 0.5) >= HUB_RADIUS) set(x, HUB_Y + 1, z, Material.STONE_BRICK_WALL);
-            }
-        }
-        // Lamp posts around the edge.
-        for (int i = 0; i < 8; i++) {
-            double a = i * Math.PI / 4;
-            int x = (int) Math.round((HUB_RADIUS - 2) * Math.cos(a)), z = (int) Math.round((HUB_RADIUS - 2) * Math.sin(a));
-            set(x, HUB_Y + 1, z, Material.STONE_BRICK_WALL);
-            set(x, HUB_Y + 2, z, Material.STONE_BRICK_WALL);
-            set(x, HUB_Y + 3, z, Material.LANTERN);
-        }
-        getLogger().info("Lobby hub built");
-    }
-
-    /** Lays out one 3x3 pad per game in a circle, replacing the pads from the previous start. */
-    private void placePads() {
+    /** One archway per game around the plaza, replacing the arches from the previous start. */
+    private void placePortals() {
         File saved = new File(getDataFolder(), "pads.txt");
         try {
             if (saved.isFile()) {
                 for (String line : java.nio.file.Files.readAllLines(saved.toPath())) {
-                    String[] xz = line.trim().split(" ");
-                    if (xz.length != 2) continue;
-                    int x = Integer.parseInt(xz[0]), z = Integer.parseInt(xz[1]);
-                    Material floor = floorAt(x, z);
-                    if (floor != null) set(x, HUB_Y, z, floor);
+                    String[] v = line.trim().split(" ");
+                    if (v.length == 5 && v[0].equals("portal")) {
+                        builder.clearPortal(new Hub.Portal(Integer.parseInt(v[1]), Integer.parseInt(v[2]), Integer.parseInt(v[3]), Integer.parseInt(v[4])));
+                    }
                 }
             }
         } catch (IOException | NumberFormatException e) {
@@ -453,18 +433,12 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
         StringBuilder out = new StringBuilder();
         int i = 0, n = games.size();
         for (Game g : games.values()) {
-            double a = -Math.PI / 2 + 2 * Math.PI * i / Math.max(1, n);
-            int cx = (int) Math.round(PAD_RADIUS * Math.cos(a)), cz = (int) Math.round(PAD_RADIUS * Math.sin(a));
-            Material color = PAD_COLORS[i % PAD_COLORS.length];
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    set(cx + dx, HUB_Y, cz + dz, dx == 0 && dz == 0 ? Material.SEA_LANTERN : color);
-                    pads.put(key(cx + dx, cz + dz), g.id());
-                    out.append(cx + dx).append(' ').append(cz + dz).append('\n');
-                }
-            }
-            label(new Location(hub, cx + 0.5, HUB_Y + 2.9, cz + 0.5), Component.text(g.name(), NamedTextColor.WHITE, TextDecoration.BOLD));
-            statusLabels.put(g.id(), label(new Location(hub, cx + 0.5, HUB_Y + 2.6, cz + 0.5), Component.text("...", NamedTextColor.GRAY)));
+            Hub.Portal portal = Hub.portal(i, n);
+            for (int[] cell : builder.buildPortal(portal, PAD_COLORS[i % PAD_COLORS.length])) pads.put(key(cell[0], cell[1]), g.id());
+            out.append("portal ").append(portal.x()).append(' ').append(portal.z()).append(' ')
+                .append(portal.ux()).append(' ').append(portal.uz()).append('\n');
+            label(builder.portalLabel(portal, 8.6), Component.text(g.name(), NamedTextColor.WHITE, TextDecoration.BOLD));
+            statusLabels.put(g.id(), label(builder.portalLabel(portal, 8.3), Component.text("...", NamedTextColor.GRAY)));
             i++;
         }
         try {
@@ -472,6 +446,145 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
             java.nio.file.Files.writeString(saved.toPath(), out.toString());
         } catch (IOException e) {
             getLogger().warning("Could not save " + saved + ": " + e.getMessage());
+        }
+    }
+
+    // ---- parkour ----
+
+    private void setupParkour() {
+        course = Hub.parkour();
+        for (int i = 0; i < course.size(); i++) {
+            Hub.Step s = course.get(i);
+            if (s.kind() != Hub.Kind.JUMP) plates.put(key3(s.x(), s.y() + 1, s.z()), i);
+        }
+        File f = new File(getDataFolder(), "parkour.yml");
+        if (f.isFile()) {
+            YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+            for (String id : y.getKeys(false)) {
+                try {
+                    java.util.UUID u = java.util.UUID.fromString(id);
+                    bestTime.put(u, y.getLong(id + ".ms"));
+                    bestName.put(u, y.getString(id + ".name", "?"));
+                } catch (IllegalArgumentException ignored) {
+                    // Not a player id.
+                }
+            }
+        }
+        Hub.Step start = course.get(0);
+        for (int line = 0; line < 7; line++) {
+            parkourBoard.add(label(new Location(hub, start.x() + 0.5, HUB_Y + 5.2 - line * 0.3, start.z() - 3 + 0.5), Component.empty()));
+        }
+        updateParkourBoard();
+        getServer().getScheduler().runTaskTimer(this, this::parkourTimers, 20, 2);
+    }
+
+    private void updateParkourBoard() {
+        if (parkourBoard.isEmpty()) return;
+        List<Map.Entry<java.util.UUID, Long>> top = new ArrayList<>(bestTime.entrySet());
+        top.sort(Map.Entry.comparingByValue());
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.text("Parkour", NamedTextColor.GOLD, TextDecoration.BOLD));
+        lines.add(Component.text("Step on the gold plate to start", NamedTextColor.GRAY));
+        for (int i = 0; i < 5; i++) {
+            lines.add(i < top.size()
+                ? Component.text((i + 1) + ". " + bestName.get(top.get(i).getKey()) + "  " + time(top.get(i).getValue()), i == 0 ? NamedTextColor.YELLOW : NamedTextColor.WHITE)
+                : Component.text((i + 1) + ". -", NamedTextColor.DARK_GRAY));
+        }
+        for (int i = 0; i < parkourBoard.size() && i < lines.size(); i++) {
+            if (parkourBoard.get(i).isValid()) parkourBoard.get(i).customName(lines.get(i));
+        }
+    }
+
+    private static String time(long ms) { return String.format("%d:%02d.%02d", ms / 60000, (ms / 1000) % 60, (ms / 10) % 100); }
+
+    private void parkourTimers() {
+        long now = System.currentTimeMillis();
+        for (var e : runs.entrySet()) {
+            Player p = getServer().getPlayer(e.getKey());
+            if (p == null) continue;
+            checkParkourFall(p, p.getLocation());   // also catches players standing still after a fall
+            if (!runs.containsKey(e.getKey())) continue;
+            int cps = 0;
+            for (Hub.Step s : course) if (s.kind() == Hub.Kind.CHECKPOINT) cps++;
+            int reached = 0;
+            for (int i = 1; i <= e.getValue().checkpoint() && i < course.size(); i++) if (course.get(i).kind() == Hub.Kind.CHECKPOINT) reached++;
+            p.sendActionBar(Component.text("Parkour  " + time(now - e.getValue().start()) + "   checkpoint " + reached + "/" + cps, NamedTextColor.GOLD));
+        }
+    }
+
+    private void plate(Player p, int index) {
+        Hub.Step s = course.get(index);
+        java.util.UUID id = p.getUniqueId();
+        long now = System.currentTimeMillis();
+        Run run = runs.get(id);
+        switch (s.kind()) {
+            case START -> {
+                Long last = onStartPlate.put(id, now);
+                if (last != null && now - last < 1000) return;   // still standing on the plate, not a new step
+                runs.put(id, new Run(now, 0));
+                p.sendMessage(Component.text("Parkour started! Fall off and you go back to your last checkpoint.", NamedTextColor.GOLD));
+                p.playSound(net.kyori.adventure.sound.Sound.sound(net.kyori.adventure.key.Key.key("block.note_block.pling"),
+                    net.kyori.adventure.sound.Sound.Source.MASTER, 1f, 1.5f));
+            }
+            case CHECKPOINT -> {
+                if (run == null || run.checkpoint() >= index) return;
+                runs.put(id, new Run(run.start(), index));
+                p.sendMessage(Component.text("Checkpoint! " + time(now - run.start()), NamedTextColor.GREEN));
+                p.playSound(net.kyori.adventure.sound.Sound.sound(net.kyori.adventure.key.Key.key("entity.experience_orb.pickup"),
+                    net.kyori.adventure.sound.Sound.Source.MASTER, 1f, 1.2f));
+            }
+            case FINISH -> {
+                if (run == null) return;
+                runs.remove(id);
+                long t = now - run.start();
+                Long best = bestTime.get(id);
+                boolean record = best == null || t < best;
+                if (record) {
+                    bestTime.put(id, t);
+                    bestName.put(id, p.getName());
+                    saveParkour();
+                    updateParkourBoard();
+                }
+                p.showTitle(net.kyori.adventure.title.Title.title(Component.text(time(t), NamedTextColor.GOLD, TextDecoration.BOLD),
+                    Component.text(record ? "New personal best!" : "Your best: " + time(best), NamedTextColor.GRAY)));
+                p.playSound(net.kyori.adventure.sound.Sound.sound(net.kyori.adventure.key.Key.key("ui.toast.challenge_complete"),
+                    net.kyori.adventure.sound.Sound.Source.MASTER, 1f, 1f));
+                for (Player o : getServer().getOnlinePlayers()) {
+                    o.sendMessage(Component.text(p.getName() + " finished the parkour in " + time(t) + (record ? " (personal best)" : ""), NamedTextColor.GOLD));
+                }
+            }
+            default -> {}
+        }
+    }
+
+    /** Fell off the course: back to the last checkpoint (or the start). */
+    private void checkParkourFall(Player p, Location to) {
+        Run run = runs.get(p.getUniqueId());
+        if (run == null || to.getY() > HUB_Y + 1.5) return;
+        Hub.Step start = course.get(0);
+        if (Math.abs(to.getX() - start.x() - 0.5) <= 2 && Math.abs(to.getZ() - start.z() - 0.5) <= 2 && to.getY() > HUB_Y + 0.9) return;
+        if (Math.hypot(to.getX() - start.x(), to.getZ() - start.z()) > 40) {
+            runs.remove(p.getUniqueId());
+            p.sendMessage(Component.text("Parkour cancelled.", NamedTextColor.GRAY));
+            return;
+        }
+        Hub.Step at = course.get(run.checkpoint());
+        Hub.Step next = course.get(Math.min(course.size() - 1, run.checkpoint() + 1));
+        float yaw = (float) Math.toDegrees(Math.atan2(-(next.x() - at.x()), next.z() - at.z()));
+        p.teleport(new Location(hub, at.x() + 0.5, at.y() + 1, at.z() + 0.5, yaw, 0));
+        p.setFallDistance(0);
+    }
+
+    private void saveParkour() {
+        YamlConfiguration y = new YamlConfiguration();
+        for (var e : bestTime.entrySet()) {
+            y.set(e.getKey() + ".ms", e.getValue());
+            y.set(e.getKey() + ".name", bestName.get(e.getKey()));
+        }
+        try {
+            y.save(new File(getDataFolder(), "parkour.yml"));
+        } catch (IOException e) {
+            getLogger().warning("Could not save parkour times: " + e.getMessage());
         }
     }
 
@@ -506,6 +619,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     private boolean canBuild(Player p) { return role == Role.LOBBY && p.hasPermission("network.build"); }
 
     private Location spawn(Player p) {
+        if (role == Role.LOBBY && builder != null) return builder.spawn();
         return p.getWorld().getSpawnLocation().add(0.5, 0, 0.5);
     }
 
@@ -537,6 +651,8 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         padCooldown.remove(e.getPlayer().getUniqueId());
+        runs.remove(e.getPlayer().getUniqueId());
+        onStartPlate.remove(e.getPlayer().getUniqueId());
         if (role == Role.LIMBO) e.quitMessage(null);
     }
 
@@ -547,8 +663,11 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
                 && e.getAction() != Action.PHYSICAL) {
             e.setCancelled(true);
             openMenu(e.getPlayer());
-        } else if (!canBuild(e.getPlayer()) && e.getAction() == Action.PHYSICAL) {
-            e.setCancelled(true); // trampling farmland, pressure plates
+        } else if (e.getAction() == Action.PHYSICAL && e.getClickedBlock() != null) {
+            org.bukkit.block.Block b = e.getClickedBlock();
+            Integer plate = plates.get(key3(b.getX(), b.getY(), b.getZ()));
+            if (plate != null) plate(e.getPlayer(), plate);
+            if (!canBuild(e.getPlayer())) e.setCancelled(true); // trampling farmland, pressure plates
         }
     }
 
