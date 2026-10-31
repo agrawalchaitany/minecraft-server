@@ -86,6 +86,7 @@ Used by the [lobby network](network.md); leave them unset for a single server.
 |---|---|
 | `PROXY_SECRET` | Turns on Velocity modern forwarding with this secret. The server then runs in offline mode, accepts only logins forwarded by the proxy, and skips `ENFORCE_USERNAME_RULES` and `MIGRATE_PLAYER_DATA` (the proxy's login plugin handles both). |
 | `NETWORK_ROLE` | `lobby`, `game`, or `limbo`. Installs the built-in `Network` plugin in that role. |
+| `ARCADE_GAME` | `bedwars`, `skywars`, or `kitpvp` installs that built-in minigame (builds its own map). |
 | `KART_RACING` | `true` installs the built-in kart racing game (builds its own track). `KART_LAPS` sets laps per race. |
 
 The server always sets these, whatever is in `server.properties`: `server-port=25565`, `server-ip=` (listen on all interfaces), `enable-rcon=true`, `rcon.port`, and `rcon.password`.

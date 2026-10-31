@@ -6,6 +6,4 @@
 modrinth  viaversion     latest
 modrinth  viabackwards   latest
 
-# SkyWars (RealSkywars). Map setup: https://modrinth.com/plugin/realskywars
-modrinth  realskywars  latest
-modrinth  worldedit    latest
+# The game itself is built in (Arcade, ARCADE_GAME=skywars in compose.yaml): it builds the map and runs games on its own.

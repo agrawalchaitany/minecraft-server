@@ -162,9 +162,16 @@ services:
     environment:
       NETWORK_ROLE: game
       MEMORY: auto
+      # Built-in bedwars: the map is built automatically and games run by themselves.
+      ARCADE_GAME: bedwars
       DIFFICULTY: normal
       ALLOW_NETHER: "false"
-    mem_limit: ${BEDWARS_RAM:-2G}
+      GAMEMODE: adventure
+      GENERATE_STRUCTURES: "false"
+      SPAWN_PROTECTION: "0"
+      LEVEL_TYPE: minecraft:flat
+      GENERATOR_SETTINGS: '{"layers":[{"block":"minecraft:air","height":1}],"biome":"minecraft:the_void"}'
+    mem_limit: ${BEDWARS_RAM:-1536M}
     volumes:
       - bedwars-data:/data
       - ./servers/bedwars:/config/plugins:ro
@@ -187,9 +194,16 @@ services:
     environment:
       NETWORK_ROLE: game
       MEMORY: auto
+      # Built-in skywars: the map is built automatically and games run by themselves.
+      ARCADE_GAME: skywars
       DIFFICULTY: normal
       ALLOW_NETHER: "false"
-    mem_limit: ${SKYWARS_RAM:-2G}
+      GAMEMODE: adventure
+      GENERATE_STRUCTURES: "false"
+      SPAWN_PROTECTION: "0"
+      LEVEL_TYPE: minecraft:flat
+      GENERATOR_SETTINGS: '{"layers":[{"block":"minecraft:air","height":1}],"biome":"minecraft:the_void"}'
+    mem_limit: ${SKYWARS_RAM:-1536M}
     volumes:
       - skywars-data:/data
       - ./servers/skywars:/config/plugins:ro
@@ -212,10 +226,17 @@ services:
     environment:
       NETWORK_ROLE: game
       MEMORY: auto
+      # Built-in kitpvp: the map is built automatically and games run by themselves.
+      ARCADE_GAME: kitpvp
       DIFFICULTY: normal
       PVP: "true"
       ALLOW_NETHER: "false"
-    mem_limit: ${KITPVP_RAM:-2G}
+      GAMEMODE: adventure
+      GENERATE_STRUCTURES: "false"
+      SPAWN_PROTECTION: "0"
+      LEVEL_TYPE: minecraft:flat
+      GENERATOR_SETTINGS: '{"layers":[{"block":"minecraft:air","height":1}],"biome":"minecraft:the_void"}'
+    mem_limit: ${KITPVP_RAM:-1536M}
     volumes:
       - kitpvp-data:/data
       - ./servers/kitpvp:/config/plugins:ro

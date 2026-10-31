@@ -201,7 +201,7 @@ All commands: [Operations](docs/operations.md).
 Dockerfile, compose.yaml, Makefile, .env.example
 scripts/     startup, backup, restore, and helper scripts
 tools/       dependency-free Java tools (RCON, versions, plugins, player migration)
-plugins/     plugins.txt and the built-in plugins (username rules, network menu, kart racing)
+plugins/     plugins.txt and the built-in plugins (username rules, network menu, kart racing, arcade games)
 network/     optional lobby network: Velocity proxy, lobby, and switchable game servers
 docs/        documentation
 ```

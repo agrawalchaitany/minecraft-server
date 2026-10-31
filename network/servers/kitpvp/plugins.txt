@@ -6,8 +6,4 @@
 modrinth  viaversion     latest
 modrinth  viabackwards   latest
 
-# KitPvP / FFA: kits, arenas, kill stats and combat logging. Setup: https://modrinth.com/plugin/ffautils
-modrinth  ffautils             latest
-# Optional 1.8-style combat (no attack cooldown), popular on KitPvP servers
-hangar    OldCombatMechanics   latest
-modrinth  worldedit            latest
+# The game itself is built in (Arcade, ARCADE_GAME=kitpvp in compose.yaml): it builds the map and runs games on its own.

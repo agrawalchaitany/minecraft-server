@@ -62,6 +62,18 @@ The racing server runs a built-in game, not a third-party plugin, so it works wi
 
 Laps per race: `KART_LAPS` in `.env` (default 3). Ops can use `/race start`, `/race stop`, and `/race rebuild`.
 
+## BedWars, SkyWars and KitPvP
+
+These run on the built-in `Arcade` plugin (`ARCADE_GAME` in `compose.yaml` picks the game). Each builds its map in an empty world on start, so there is nothing to set up. Round games wait in a glass room above the map until enough players are there, count down for 20 seconds, and reset the map after every round.
+
+| Game | How it plays |
+|---|---|
+| **BedWars** | 2–16 players in up to 4 teams (Red, Blue, Green, Yellow), each on its own island with a bed, an iron and gold generator, and a shop villager (hit or right-click it). Diamonds spawn in the middle. While your bed stands you respawn after 5 seconds; break the others' beds, then get the final kills. Wool, end stone, swords, armour (kept on death), bows, golden apples and ender pearls are in the shop. Sudden death at 15 minutes destroys all beds. |
+| **SkyWars** | 2–8 players, each in a glass cage above their own island. Cages open after 5 seconds. Island chests have a weapon, armour and blocks; the centre chests have diamond gear. Chests are refilled every round. Last one alive wins. |
+| **KitPvP** | Always on, no rounds. Pick a kit on the safe platform (Warrior, Archer, Tank, Scout) and you drop into the arena. A kill heals you fully and gives a golden apple. Kills, deaths and best streaks are saved; `/stats`, `/top`, and a leaderboard above spawn. |
+
+Ops: `/game start` (start now, even without enough players), `/game stop`, `/game rebuild`.
+
 ## Logins: cracked and premium players
 
 The proxy runs in offline mode with [VeloAuth](https://modrinth.com/plugin/veloauth):
@@ -109,13 +121,11 @@ Then `make restart S=proxy` and `make restart S=lobby`. To only change the menu 
 
 ## Game plugins
 
-The plugins below are installed on first start. BedWars, SkyWars, and KitPvP still need their arenas or maps set up in-game by an operator; see each plugin's page. Survival, Anarchy, and racing are ready to play.
+Every game is ready to play without setup. The plugins below are installed on first start.
 
 | Server | Plugins |
 |---|---|
-| bedwars | [Screaming BedWars](https://modrinth.com/plugin/screamingbedwars), WorldEdit |
-| skywars | [RealSkywars](https://modrinth.com/plugin/realskywars), WorldEdit |
-| kitpvp | [FFAUtils](https://modrinth.com/plugin/ffautils) (kits, arenas, stats), [OldCombatMechanics](https://hangar.papermc.io/kernitus/OldCombatMechanics) (1.8-style combat), WorldEdit |
+| bedwars, skywars, kitpvp | none needed: the built-in [Arcade](#bedwars-skywars-and-kitpvp) games |
 | racing | none needed: the built-in [kart racing](#kart-racing) game |
 | survival | [HuskHomes](https://modrinth.com/plugin/huskhomes) (`/home`, `/sethome`, `/spawn`, `/tpa`, `/back`, `/warp`, `/rtp`), [LuckPerms](https://modrinth.com/plugin/luckperms), [GriefPrevention](https://modrinth.com/plugin/griefprevention), WorldEdit. EssentialsX and CoreProtect are listed but commented out until they support the newest Minecraft. |
 | anarchy | none (on purpose) |
@@ -125,6 +135,6 @@ Every server also has ViaVersion and ViaBackwards. Swap or add plugins in `serve
 ## How it fits together
 
 - **Images.** `local/paper-network` is the same Paper image as the single server, built once and shared by every Paper server. `local/velocity-proxy` holds Velocity, downloaded from PaperMC and checksum-verified.
-- **Roles.** The built-in `Network` plugin reads `NETWORK_ROLE`. As `lobby` it builds the hub, runs the menu and pads, and protects the lobby (no damage, hunger, building, or item drops for non-ops). As `limbo` it freezes and hides waiting players. As `game` it adds `/lobby` and `/hub`. The built-in `KartRacing` plugin is installed when `KART_RACING=true`.
+- **Roles.** The built-in `Network` plugin reads `NETWORK_ROLE`. As `lobby` it builds the hub, runs the menu and pads, and protects the lobby (no damage, hunger, building, or item drops for non-ops). As `limbo` it freezes and hides waiting players. As `game` it adds `/lobby` and `/hub`. The built-in `KartRacing` plugin is installed when `KART_RACING=true`, and `Arcade` when `ARCADE_GAME` is set.
 - **Status.** The lobby pings each game server directly every 3 seconds; that is how the menu knows what is on.
 - **Forwarding.** With `PROXY_SECRET` set, each Paper server turns on Velocity modern forwarding, runs in offline mode behind the proxy, and skips the single-server username rules and player-data migration. The proxy's login plugin handles both.

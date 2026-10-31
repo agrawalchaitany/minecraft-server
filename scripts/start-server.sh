@@ -233,6 +233,12 @@ if [ "${KART_RACING:-false}" = "true" ]; then
 else
   rm -f plugins/KartRacing.jar
 fi
+# Built-in minigames (network/): ARCADE_GAME=bedwars, skywars or kitpvp; each builds its own map.
+case "${ARCADE_GAME:-}" in
+  bedwars|skywars|kitpvp) cp /opt/minecraft/plugins/Arcade.jar plugins/ ;;
+  "") rm -f plugins/Arcade.jar ;;
+  *) fail "ARCADE_GAME must be bedwars, skywars or kitpvp (got '$ARCADE_GAME')" ;;
+esac
 
 # Install/update plugins from plugins.txt; never block startup on a plugin download problem.
 plugins sync || log "WARNING: plugin sync failed; starting with the plugins already installed"

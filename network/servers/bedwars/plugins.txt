@@ -6,6 +6,4 @@
 modrinth  viaversion     latest
 modrinth  viabackwards   latest
 
-# BedWars (ScreamingSandals). Arena setup: https://modrinth.com/plugin/screamingbedwars
-modrinth  screamingbedwars  latest
-modrinth  worldedit         latest
+# The game itself is built in (Arcade, ARCADE_GAME=bedwars in compose.yaml): it builds the map and runs games on its own.

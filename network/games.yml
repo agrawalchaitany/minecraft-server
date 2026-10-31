@@ -24,21 +24,23 @@ games:
     slot: 11
     description:
       - Protect your bed, break theirs
-      - Teams of up to 4
+      - Up to 4 teams, 2-16 players
 
   skywars:
     name: SkyWars
     icon: FEATHER
     slot: 12
     description:
-      - Last player standing on floating islands
+      - Loot your island, last one standing wins
+      - 2-8 players
 
   kitpvp:
     name: KitPvP
     icon: DIAMOND_SWORD
     slot: 14
     description:
-      - Pick a kit and fight in the arena
+      - Pick a kit and fight, any time
+      - Kills, streaks and a leaderboard
 
   racing:
     name: Go-Kart Racing
