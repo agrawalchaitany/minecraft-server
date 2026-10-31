@@ -8,18 +8,60 @@
    "colour": "aqua"
   },
   {
-   "x": -25.5,
+   "x": -57.5,
    "y": 68,
-   "z": -33.5,
+   "z": -29.5,
    "text": "Moonlit Lake",
    "colour": "aqua"
   },
   {
+   "x": -28.5,
+   "y": 91,
+   "z": -71.5,
+   "text": "Chapel",
+   "colour": "light_purple"
+  },
+  {
+   "x": 29.5,
+   "y": 82,
+   "z": -84.5,
+   "text": "Barracks",
+   "colour": "gray"
+  },
+  {
+   "x": 16.5,
+   "y": 81,
+   "z": -50.5,
+   "text": "Forge",
+   "colour": "gold"
+  },
+  {
+   "x": 27.5,
+   "y": 81,
+   "z": -50.5,
+   "text": "Kitchen",
+   "colour": "gold"
+  },
+  {
+   "x": -21.5,
+   "y": 78,
+   "z": -50.5,
+   "text": "Stables",
+   "colour": "gray"
+  },
+  {
    "x": 0.5,
-   "y": 84,
-   "z": -35.5,
+   "y": 90,
+   "z": -43.5,
    "text": "Survival Citadel",
    "colour": "green"
+  },
+  {
+   "x": 0.5,
+   "y": 74,
+   "z": -62.5,
+   "text": "The Keep: throne hall, library, treasury, royal chambers",
+   "colour": "gold"
   },
   {
    "x": -64.5,

@@ -11,6 +11,8 @@ from pathlib import Path
 
 sys.path.insert(0, "/lobby/src")
 from world import World, fbm, rnd, FACE  # noqa: E402
+from furniture import Furnisher, DIRS, OPP  # noqa: E402
+import castle as castle_mod  # noqa: E402
 
 Y = 64
 W = World(-112, 20, -112, 224, 124, 224)
@@ -60,8 +62,8 @@ FLATS = [  # x, z, radius, blend, level
     (-48, 2, 23, 6, Y + 1),     # market town
     (48, 2, 24, 6, Y),          # racing pits
     (-36, 44, 19, 5, Y),        # colosseum
-    (0, -55, 18, 14, Y + 9),    # citadel hill
-    (-26, -34, 10, 4, Y + 1),   # lake banks
+    (0, -72, 46, 9, Y + 6),     # castle plateau
+    (-58, -30, 10, 4, Y + 1),   # lake banks
 ]
 
 
@@ -72,8 +74,7 @@ def top_y(x, z):
         w = 1 - smooth((d - r) / blend)
         h = h * (1 - w) + level * w
     # Gentle rise towards the rim, so the edge reads as a cliff top.
-    d = math.hypot(x, z) / edge_r(x, z)
-    h += 2 * smooth((d - 0.82) / 0.18)
+    h += 2 * smooth((island_frac(x, z) - 0.82) / 0.18)
     return int(round(h))
 
 
@@ -83,6 +84,13 @@ UNDER_3 = "deepslate*3,tuff*2,cobbled_deepslate*1,stone*1"
 TOPS = {}
 
 
+def island_frac(x, z):
+    """0 at the middle, 1 at the edge: the round main island joined to a northern lobe for the castle."""
+    main = math.hypot(x, z) / edge_r(x, z)
+    lobe = math.hypot(x / 62, (z + 72) / 42) + 0.04 * fbm(x, z, 8, 9)
+    return min(main, lobe)
+
+
 def land(cx, cz, rfun, depth_max, seed, top_fn, grass="grass_block"):
     """A floating landmass: columns down from the top, teardrop underside, banded rock."""
     R = 120
@@ -90,12 +98,10 @@ def land(cx, cz, rfun, depth_max, seed, top_fn, grass="grass_block"):
     dirt = W.mix("dirt*6,coarse_dirt*1,rooted_dirt*1")
     for x in range(cx - R, cx + R + 1):
         for z in range(cz - R, cz + R + 1):
-            e = rfun(x - cx, z - cz)
-            d = math.hypot(x - cx, z - cz)
-            if d > e:
+            f = island_frac(x - cx, z - cz)
+            if f > 1:
                 continue
             ty = top_fn(x, z)
-            f = d / e
             depth = int(depth_max * (1 - f * f) ** 0.6 + 4 * fbm(x, z, 11, seed) + 3)
             W.set(x, ty, z, grass)
             for k in range(1, depth + 1):
@@ -378,7 +384,97 @@ def spawn_terrace():
 
 # ===================================================================== buildings
 
-def house(x1, z1, w, d, storeys, door, style, sign=None):
+CW = {"north": "east", "east": "south", "south": "west", "west": "north"}
+
+
+def furnish(x1, z1, x2, z2, gy, storeys, door, trim, tavern=False):
+    """Rooms that work: fireplace and chimney, kitchen, dining table, stairs up, beds, wardrobe, desk.
+    Laid out in local (u, v): u across from the left wall, v inwards from the door wall."""
+    F = Furnisher(W)
+    inn = OPP[door]
+    right = CW[inn]
+    w, d = x2 - x1 + 1, z2 - z1 + 1
+    corner, Wu, Dv = {"south": ((x1, z2), w, d), "north": ((x2, z1), w, d),
+                      "east": ((x2, z2), d, w), "west": ((x1, z1), d, w)}[door]
+    ru, iv = DIRS[right], DIRS[inn]
+    L = lambda u, v: (corner[0] + u * ru[0] + v * iv[0], corner[1] + u * ru[1] + v * iv[1])
+    um = (Wu - 1) // 2
+    y = gy + 1
+    wood = trim
+    # Rug first, so furniture stands on it.
+    a, b = L(2, 2), L(Wu - 3, Dv - 3)
+    F.rug(a[0], a[1], b[0], b[1], y, "brown" if not tavern else "red", "white" if not tavern else "orange")
+    if tavern:
+        # Bar along the back: counter, kegs and brewing stands behind, stools in front.
+        for u in range(2, Wu - 2):
+            x, z = L(u, Dv - 4)
+            W.set(x, y, z, f"stripped_{wood}_log[axis={'x' if ru[0] else 'z'}]" if wood != "spruce" else "stripped_spruce_log[axis=" + ('x' if ru[0] else 'z') + "]")
+            W.set(x, y + 1, z, f"{wood}_slab[type=bottom]" if u % 3 else "candle[candles=2,lit=true]")
+            kx, kz = L(u, Dv - 2)
+            W.set(kx, y, kz, f"barrel[facing={door}]")
+            W.set(kx, y + 1, kz, f"barrel[facing={door}]" if u % 2 else "brewing_stand")
+            sx, sz = L(u, Dv - 5)
+            if u % 2 == 0:
+                W.set(sx, y, sz, f"{wood}_fence")
+                W.set(sx, y + 1, sz, f"{wood}_pressure_plate")
+        # Tables in the room, a fireplace on the left wall.
+        for u, v in ((3, 2), (Wu - 4, 2), (um, Dv // 2 - 1)):
+            x, z = L(u, v)
+            F.table(x, y, z, wood, chairs=(right, OPP[right]))
+            W.set(x, y + 1, z, "lantern")
+        fx, fz = L(1, Dv // 2)
+        F.fireplace(fx, y, fz, right, height=3)
+        cx_, cz_ = L(0, Dv // 2)
+    else:
+        # Fireplace on the back wall, opening towards the door; the chimney rises through the wall.
+        fx, fz = L(um, Dv - 2)
+        F.fireplace(fx, y, fz, door, height=3)
+        cx_, cz_ = L(um, Dv - 1)
+        # Kitchen counter on the left wall, dining table in the middle.
+        kx, kz = L(1, 2)
+        F.kitchen(kx, y, kz, right, length=min(4, Dv - 5))
+        tx, tz = L(um, Dv // 2)
+        F.table(tx, y, tz, wood)
+        W.set(tx, y + 1, tz, "lantern")
+        px, pz = L(Wu - 2, Dv - 2)
+        W.set(px, y, pz, "potted_fern")
+        if storeys == 1:
+            bx, bz = L(Wu - 2, Dv - 3)
+            F.bed(bx, y, bz, inn, "light_blue")
+            wx, wz = L(Wu - 2, 2)
+            F.wardrobe(wx, y, wz, OPP[right], wood)
+    if storeys > 1:
+        # Stairs up the right wall, a hole in the floor above them, and a banister.
+        sx, sz = L(Wu - 2, 1)
+        F.stairs_up(sx, y, sz, inn, 4, wood=wood, clear=2)
+        for v in (1, 2, 3):
+            hx, hz = L(Wu - 2, v)
+            W.set(hx, gy + 4, hz, "air")
+            bx, bz = L(Wu - 3, v)
+            W.set(bx, gy + 5, bz, f"{wood}_fence")
+        # Upstairs: beds against the back wall, wardrobe, desk, chest, bookshelf, rug.
+        y2 = gy + 5
+        a, b = L(2, 3), L(Wu - 4, Dv - 3)
+        F.rug(a[0], a[1], b[0], b[1], y2, "light_gray", "blue" if not tavern else "red")
+        beds = [(1, "red"), (3, "yellow")] if not tavern else [(1, "red"), (3, "blue"), (Wu - 5, "green"), (Wu - 3, "yellow")]
+        for u, colour in beds:
+            bx, bz = L(u, Dv - 3)
+            F.bed(bx, y2, bz, inn, colour)
+        wx, wz = L(1, 1)
+        F.wardrobe(wx, y2, wz, right, wood)
+        if not tavern:
+            dx, dz = L(um + 1, Dv - 2)
+            F.desk(dx, y2, dz, door, wood)
+        cx2, cz2 = L(Wu - 3, 1) if not tavern else L(um, Dv - 2)
+        W.set(cx2, y2, cz2, f"chest[facing={inn}]")
+        W.set(cx2, y2 + 1, cz2, "lantern")
+        bx, bz = L(1, Dv // 2)
+        W.set(bx, y2, bz, "bookshelf")
+        W.set(bx, y2 + 1, bz, "bookshelf")
+    return cx_, cz_
+
+
+def house(x1, z1, w, d, storeys, door, style, sign=None, tavern=False):
     """A timber house on walls x1..x1+w-1, z1..z1+d-1. door = north/south/east/west wall."""
     styles = {
         "oak": ("stripped_oak_log", "white_terracotta*4,calcite*2", "cobblestone*3,mossy_cobblestone*1,stone*2", "spruce_stairs", "spruce_planks", "spruce"),
@@ -452,18 +548,13 @@ def house(x1, z1, w, d, storeys, door, style, sign=None):
         sx, sz = (dx + 2 + ox, dz + oz) if along_x else (dx + ox, dz + 2 + oz)
         W.set(sx, gy + 4, sz, f"{trim}_fence")
         W.set(sx, gy + 3, sz, sign)
-    # Roof: ridge along the longer side, gables in the wall material, a chimney.
+    # Furniture, then the roof, then the chimney from the fireplace up through the roof.
+    cx_, cz_ = furnish(x1, z1, x2, z2, gy, storeys, door, trim, tavern)
     axis = "x" if w >= d else "z"
     ridge = W.gable(x1, z1, x2, z2, top + 1, axis, rstairs, rblock, overhang=1, wall=wall)
-    cx_, cz_ = (x2 - 1, z1 + 1)
-    for y in range(gy + 1, ridge + 3):
-        W.set(cx_, y, cz_, W.mix("bricks*4,stone_bricks*1") if y > top else "bricks")
+    for y in range(gy + 4, ridge + 3):
+        W.set(cx_, y, cz_, W.mix("bricks*4,stone_bricks*1"))
     W.set(cx_, ridge + 3, cz_, "campfire[lit=true,signal_fire=false]")
-    # Inside.
-    W.set(x1 + 1, gy + 1, z1 + 1, "crafting_table")
-    W.set(x1 + 2, gy + 1, z1 + 1, "barrel")
-    W.set(x2 - 1, gy + 1, z2 - 1, "bookshelf")
-    W.set((x1 + x2) // 2, gy + 3, (z1 + z2) // 2, "lantern[hanging=true]")
     return gy
 
 
@@ -525,118 +616,8 @@ def lamp(x, z, h=3, post="stone_brick_wall"):
 
 # ===================================================================== zones
 
-def citadel():
-    cx, cz = 0, -55
-    gy = Y + 9
-    claim_circle(cx, cz, 20)
-    stone = "tuff_bricks*4,polished_tuff*2,stone_bricks*2,mossy_stone_bricks*1,cracked_stone_bricks*1"
-    # Curtain wall: an octagon, radius 15, 2 thick, 8 high, battlements.
-    def oct_r(a):
-        return 15 / max(abs(math.cos(a)), abs(math.sin(a)), (abs(math.cos(a)) + abs(math.sin(a))) / 1.42)
-    for x in range(cx - 17, cx + 18):
-        for z in range(cz - 17, cz + 18):
-            a = math.atan2(z - cz, x - cx)
-            d = math.hypot(x - cx, z - cz)
-            R = oct_r(a)
-            if R - 2 < d <= R:
-                for y in range(gy - 4, gy + 9):
-                    W.set(x, y, z, W.mix(stone))
-                if d > R - 1 and (x + z) % 2 == 0:
-                    W.set(x, gy + 9, z, W.mix(stone))
-                    W.set(x, gy + 10, z, "tuff_brick_slab[type=bottom]")
-            elif d <= R - 2:
-                W.set(x, gy, z, W.mix("grass_block*5,moss_block*1,coarse_dirt*1"))
-                for y in range(gy + 1, gy + 12):
-                    W.set(x, y, z, "air")
-    # Towers on the four diagonal corners, with spruce spires and flags.
-    for i in range(4):
-        a = math.pi / 4 + i * math.pi / 2
-        tx, tz = cx + round(14 * math.cos(a)), cz + round(14 * math.sin(a))
-        for y in range(gy - 4, gy + 14):
-            W.disk(tx, y, tz, 3.6, W.mix(stone), ring=1.2)
-            W.disk(tx, y, tz, 2.4, "air")
-        W.disk(tx, gy + 13, tz, 4.4, "polished_tuff", ring=1.0)
-        W.disk(tx, gy + 13, tz, 3.4, "spruce_planks")
-        tip = W.cone(tx, gy + 14, tz, 3.4, "spruce_planks", "spruce_stairs", step=0.55, top=None)
-        W.box(tx, tip + 1, tz, tx, tip + 3, tz, "spruce_fence")
-        W.box(tx + 1, tip + 2, tz, tx + 2, tip + 3, tz, "blue_wool")
-        for y in (gy + 4, gy + 8):
-            W.set(tx + round(3.6 * math.cos(a)), y, tz + round(3.6 * math.sin(a)), "glass_pane[north=true,south=true]")
-    # Gatehouse on the south wall: twin round towers, an arched gate and a portcullis.
-    gz = cz + 15
-    for sx in (-4, 4):
-        for y in range(gy - 4, gy + 12):
-            W.disk(cx + sx, y, gz, 2.8, W.mix(stone), ring=1.2)
-            W.disk(cx + sx, y, gz, 1.6, "air")
-        for i in range(-3, 4):
-            if abs(i) <= 3 and math.hypot(i, 0) <= 3.2:
-                pass
-        W.disk(cx + sx, gy + 12, gz, 3.2, "polished_tuff")
-        W.cone(cx + sx, gy + 13, gz, 2.8, "dark_oak_planks", "dark_oak_stairs", step=0.6, top="lightning_rod")
-    for x in range(cx - 2, cx + 3):
-        for z in range(gz - 2, gz + 2):
-            for y in range(gy + 1, gy + (6 if abs(x) <= 1 else 5)):
-                W.set(x, y, z, "air")
-            W.set(x, gy, z, "tuff_bricks")
-        W.set(x, gy + 6, gz + 1, "chiseled_tuff_bricks")
-        W.set(x, gy + 5, gz, "iron_bars")
-    W.set(cx - 2, gy + 5, gz + 1, "tuff_brick_stairs[facing=east,half=top]")
-    W.set(cx + 2, gy + 5, gz + 1, "tuff_brick_stairs[facing=west,half=top]")
-    for y in range(gy + 7, gy + 10):
-        for x in range(cx - 1, cx + 2):
-            W.set(x, y, gz + 1, "blue_wool" if x != cx else "yellow_wool")
-    # The donjon: a tall square keep with corner turrets and a pyramid roof.
-    kx1, kz1, kx2, kz2, kh = cx - 6, cz - 8, cx + 6, cz + 2, gy + 18
-    for x in range(kx1, kx2 + 1):
-        for z in range(kz1, kz2 + 1):
-            edge = x in (kx1, kx2) or z in (kz1, kz2)
-            for y in range(gy, kh + 1):
-                if edge:
-                    win = (y - gy) % 6 in (3, 4) and ((x - kx1) % 4 == 2 if z in (kz1, kz2) else (z - kz1) % 4 == 2)
-                    W.set(x, y, z, ("glass_pane[east=true,west=true]" if z in (kz1, kz2) else "glass_pane[north=true,south=true]") if win and y > gy + 1 else W.mix(stone))
-                elif y in (gy, gy + 6, gy + 12):
-                    W.set(x, y, z, "spruce_planks")
-                else:
-                    W.set(x, y, z, "air")
-    for x in range(kx1 - 1, kx2 + 2):
-        for z in (kz1 - 1, kz2 + 1):
-            W.set(x, gy + 6, z, f"tuff_brick_stairs[facing={'south' if z < kz1 else 'north'},half=top]")
-            W.set(x, gy + 12, z, f"tuff_brick_stairs[facing={'south' if z < kz1 else 'north'},half=top]")
-    for z in range(kz1, kz2 + 1):
-        for x in (kx1 - 1, kx2 + 1):
-            W.set(x, gy + 6, z, f"tuff_brick_stairs[facing={'east' if x < kx1 else 'west'},half=top]")
-            W.set(x, gy + 12, z, f"tuff_brick_stairs[facing={'east' if x < kx1 else 'west'},half=top]")
-    for x in range(cx - 1, cx + 2):
-        for y in range(gy + 1, gy + 4):
-            W.set(x, y, kz2, "air")
-    W.set(cx, gy + 4, kz2, "chiseled_tuff_bricks")
-    # Pyramid roof.
-    for i in range(8):
-        for x in range(kx1 - 1 + i, kx2 + 2 - i):
-            for z in range(kz1 - 1 + i, kz2 + 2 - i):
-                edge = x in (kx1 - 1 + i, kx2 + 1 - i) or z in (kz1 - 1 + i, kz2 + 1 - i)
-                W.set(x, kh + 1 + i, z, "deepslate_tiles" if not edge else "deepslate_tiles")
-    for tx, tz in ((kx1, kz1), (kx2, kz1), (kx1, kz2), (kx2, kz2)):
-        for y in range(kh - 2, kh + 5):
-            W.disk(tx, y, tz, 1.8, W.mix(stone))
-        W.cone(tx, kh + 5, tz, 1.8, "deepslate_tiles", "deepslate_tile_stairs", step=0.5, top="lightning_rod")
-    # Courtyard: well, banners on poles, a training dummy and barrels.
-    W.walls(cx + 7, gy + 1, cz + 6, cx + 9, gy + 1, cz + 8, "mossy_cobblestone")
-    W.set(cx + 8, gy + 1, cz + 8 - 1, "water")
-    for x, z in ((cx - 8, cz + 8), (cx + 8, cz - 8), (cx - 9, cz - 6)):
-        W.set(x, gy + 1, z, "barrel[facing=up]")
-        W.set(x + 1, gy + 1, z, "hay_block")
-    # A switchback ramp down the hill towards the plaza.
-    path([(0, gz + 2), (0, gz + 8), (0, -26)], 2, "stone_bricks*4,cobblestone*1,andesite*1")
-    for z in range(gz + 2, gz + 10):
-        for x in (-3, 3):
-            if (x, z) in TOPS:
-                W.set(x, ground(x, z) + 1, z, "tuff_brick_wall")
-    label(cx, gy + 11, gz + 4, "Survival Citadel", "green")
-
-
 def lake_and_falls():
-    lx, lz = -26, -34
+    lx, lz = -58, -30
     claim_circle(lx, lz, 11)
     for x in range(lx - 10, lx + 11):
         for z in range(lz - 10, lz + 11):
@@ -693,13 +674,13 @@ def market_town():
         W.set(cx, y, cz, "ladder[facing=north]")
     layout["well"] = {"x": cx, "z": cz}
     # Houses round the square, doors facing it.
-    house(cx - 14, cz - 16, 9, 7, 2, "south", "oak")
-    house(cx - 2, cz - 17, 7, 8, 2, "south", "spruce")
-    house(cx + 7, cz - 14, 7, 7, 1, "south", "brick")
-    house(cx - 17, cz + 10, 8, 7, 2, "north", "sand")
-    house(cx - 5, cz + 11, 9, 7, 1, "north", "brick")
+    house(cx - 14, cz - 17, 9, 9, 2, "south", "oak")
+    house(cx - 2, cz - 18, 9, 9, 2, "south", "spruce")
+    house(cx + 10, cz - 16, 9, 9, 2, "south", "brick")
+    house(cx - 17, cz + 10, 9, 9, 2, "north", "sand")
+    house(cx - 5, cz + 11, 9, 9, 1, "north", "brick")
     # The tavern: a larger building on the west side with a hanging sign.
-    house(cx - 22, cz - 5, 9, 11, 2, "east", "spruce", sign="spruce_hanging_sign[rotation=4,attached=true]")
+    house(cx - 26, cz - 6, 11, 13, 2, "east", "spruce", sign="spruce_hanging_sign[rotation=4,attached=true]", tavern=True)
     label(cx - 17, Y + 9, cz, "The Wandering Pig (tavern)", "gold")
     windmill(cx - 30, cz + 18)
     market_stall(cx + 5, cz - 5, "south", "red_wool", "white_wool", ["pumpkin", "melon", "hay_block"])
@@ -1025,13 +1006,13 @@ def crystal_cave():
 
 def trees():
     n = 0
-    for gx in range(-70, 71, 6):
-        for gz in range(-70, 71, 6):
+    for gx in range(-76, 77, 6):
+        for gz in range(-110, 77, 6):
             x = gx + int(rnd(gx, gz, 1) * 5) - 2
             z = gz + int(rnd(gx, gz, 2) * 5) - 2
             if (x, z) not in TOPS or claimed(x, z):
                 continue
-            d = math.hypot(x, z) / edge_r(x, z)
+            d = island_frac(x, z)
             if d > 0.9 or rnd(x, z, 3) < 0.45:
                 continue
             g = ground(x, z)
@@ -1092,7 +1073,9 @@ def main():
     spawn_terrace()
     print("zones")
     lake_and_falls()
-    citadel()
+    claim_box(-44, -106, 44, -38)
+    castle_mod.build(W, Y, label)
+    path([(0, -40), (0, -31)], 2, "stone_bricks*4,cobblestone*1,andesite*1")
     market_town()
     racing_pits()
     airship()
@@ -1132,10 +1115,30 @@ def main():
         from mcstructure_mcp.assets import Assets
         from mcstructure_mcp.render import Renderer
         Path("/lobby/renders").mkdir(exist_ok=True)
-        for view in ("se", "nw"):
-            img = Renderer(Assets()).iso(W.s, scale=4, yaw={"se": 0, "nw": 180}[view])
-            img.save(f"/lobby/renders/island-{view}.png")
-            print("render", view, img.size)
+        r = Renderer(Assets())
+        def crop(x1, z1, x2, z2, y1=None, y2=None):
+            y1 = W.y0 if y1 is None else y1
+            y2 = W.y0 + W.s.size[1] - 1 if y2 is None else y2
+            return W.s.crop(((x1 - W.x0, y1 - W.y0, z1 - W.z0), (x2 - W.x0, y2 - W.y0, z2 - W.z0)))
+        jobs = sys.argv[2:] or ["island"]
+        if "island" in jobs:
+            for view in ("se", "nw"):
+                img = r.iso(W.s, scale=4, yaw={"se": 0, "nw": 180}[view])
+                img.save(f"/lobby/renders/island-{view}.png")
+                print("render", view, img.size)
+        if "castle" in jobs:
+            c = crop(-46, -108, 46, -36, Y - 2)
+            r.iso(c, scale=7, yaw=0).save("/lobby/renders/castle-se.png")
+            for cut, name in ((Y + 12, "ground"), (Y + 19, "floor1"), (Y + 26, "floor2")):
+                k = crop(-20, -94, 20, -64, Y + 5, cut)
+                r.iso(k, scale=12, yaw=0).save(f"/lobby/renders/keep-{name}.png")
+            print("castle renders done")
+        if "town" in jobs:
+            r.iso(crop(-82, -22, -28, 26, Y - 2), scale=8, yaw=0).save("/lobby/renders/town-se.png")
+            r.iso(crop(-63, -16, -53, -6, Y, Y + 4), scale=24, yaw=0).save("/lobby/renders/house-ground.png")
+            r.iso(crop(-63, -16, -53, -6, Y, Y + 8), scale=24, yaw=0).save("/lobby/renders/house-upper.png")
+            r.iso(crop(-75, -5, -63, 9, Y, Y + 4), scale=20, yaw=0).save("/lobby/renders/tavern-ground.png")
+            print("town renders done")
 
 
 main()
