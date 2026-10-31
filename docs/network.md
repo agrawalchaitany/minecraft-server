@@ -58,7 +58,9 @@ The lobby is built on first start, floating in an empty world, laid out the way 
 | **Parkour** (south) | About 25 jumps rising round a loop: gold plate to start, 3 emerald checkpoints, a gold finish. A timer shows on screen; falling off puts you back on your last checkpoint. Best times are saved and the top 5 are shown by the start. |
 | **Countryside** | Trees, flowers and the island's edge, with a world border so nobody wanders off. Fall into the void and you are back at spawn. |
 
-Portals are laid out again on every start, so adding or removing a game in `games.yml` moves them automatically. Ops can decorate in creative mode; that is kept across restarts. To rebuild the lobby from scratch, stop it and delete `plugins/Network/hub-built-v2` from its data.
+The castle, houses, tavern, plaza and fountain, portal arch and market stalls are detailed builds stored as structure files in [`network/lobby/structures`](../network/lobby), designed and rendered with an MCP tool running in Docker; see [network/lobby/README.md](../network/lobby/README.md) to change them.
+
+Portals are laid out again on every start, so adding or removing a game in `games.yml` moves them automatically. Ops can decorate in creative mode; that is kept across restarts. To rebuild the lobby from scratch, stop it and delete `plugins/Network/hub-built-v3` from its data.
 
 ## Kart racing
 

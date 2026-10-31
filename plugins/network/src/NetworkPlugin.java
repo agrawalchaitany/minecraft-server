@@ -85,7 +85,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     private int menuSize = 27;
 
     // Lobby: see Hub for the layout. Bump HUB_VERSION to rebuild it on the next start.
-    private static final int HUB_Y = Hub.Y, HUB_VERSION = 2;
+    private static final int HUB_Y = Hub.Y, HUB_VERSION = 3;
     private static final Material[] PAD_COLORS = {
         Material.LIME_CONCRETE, Material.RED_CONCRETE, Material.LIGHT_BLUE_CONCRETE, Material.ORANGE_CONCRETE,
         Material.YELLOW_CONCRETE, Material.PURPLE_CONCRETE, Material.MAGENTA_CONCRETE, Material.CYAN_CONCRETE,
@@ -386,7 +386,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
 
     private void setupHub() {
         hub = getServer().getWorlds().get(0);
-        builder = new Hub(hub);
+        builder = new Hub(hub, new File(System.getenv().getOrDefault("NETWORK_LOBBY_DIR", "/config/network/lobby")));
         File marker = new File(getDataFolder(), "hub-built-v" + HUB_VERSION);
         if (!marker.exists()) {
             builder.build(getLogger());
@@ -400,6 +400,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
         }
         // Keep the middle loaded so the floating labels stay even when nobody is online.
         for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) hub.setChunkForceLoaded(cx, cz, true);
+        // Chunks of an earlier, smaller layout no longer needed are left as they are.
         placePortals();
         setupParkour();
         Location s = builder.spawn();
@@ -408,9 +409,9 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
         hub.getWorldBorder().setSize(2 * Hub.R + 12);
         hub.setStorm(false);
         hub.setTime(6000);
-        label(new Location(hub, 0.5, HUB_Y + 8.2, 0.5), Component.text("Welcome!", NamedTextColor.AQUA, TextDecoration.BOLD));
-        label(new Location(hub, 0.5, HUB_Y + 7.9, 0.5), Component.text("Walk through a portal or use the compass to play", NamedTextColor.GRAY));
-        label(new Location(hub, 0.5, HUB_Y + 7.6, 0.5), Component.text("Castle to the north - villages east and west - parkour to the south", NamedTextColor.DARK_GRAY));
+        label(new Location(hub, 0.5, HUB_Y + 12.2, 0.5), Component.text("Welcome!", NamedTextColor.AQUA, TextDecoration.BOLD));
+        label(new Location(hub, 0.5, HUB_Y + 11.9, 0.5), Component.text("Walk through a portal or use the compass to play", NamedTextColor.GRAY));
+        label(new Location(hub, 0.5, HUB_Y + 11.6, 0.5), Component.text("Castle to the north - villages east and west - parkour to the south", NamedTextColor.DARK_GRAY));
         updateLabels();
     }
 
@@ -434,11 +435,11 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
         int i = 0, n = games.size();
         for (Game g : games.values()) {
             Hub.Portal portal = Hub.portal(i, n);
-            for (int[] cell : builder.buildPortal(portal, PAD_COLORS[i % PAD_COLORS.length])) pads.put(key(cell[0], cell[1]), g.id());
+            for (int[] cell : builder.buildPortal(portal, PAD_COLORS[i % PAD_COLORS.length], getLogger())) pads.put(key(cell[0], cell[1]), g.id());
             out.append("portal ").append(portal.x()).append(' ').append(portal.z()).append(' ')
                 .append(portal.ux()).append(' ').append(portal.uz()).append('\n');
-            label(builder.portalLabel(portal, 8.6), Component.text(g.name(), NamedTextColor.WHITE, TextDecoration.BOLD));
-            statusLabels.put(g.id(), label(builder.portalLabel(portal, 8.3), Component.text("...", NamedTextColor.GRAY)));
+            label(builder.portalLabel(portal, 12.9), Component.text(g.name(), NamedTextColor.WHITE, TextDecoration.BOLD));
+            statusLabels.put(g.id(), label(builder.portalLabel(portal, 12.6), Component.text("...", NamedTextColor.GRAY)));
             i++;
         }
         try {
