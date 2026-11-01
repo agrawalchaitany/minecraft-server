@@ -56,6 +56,7 @@ class Reach:
         self.cols = defaultdict(list)        # (x, z) -> [(lo, hi)] absolute heights
         self.climb = defaultdict(set)        # (x, z) -> {y} of climbable cells
         self.stairs = set()                  # (x, y, z) of stair blocks: walked up without jumping
+        self.water = set()                   # (x, y, z) of water: swim up through it, never stand on top
         x0, y0, z0 = W.x0, W.y0, W.z0
         for (x, y, z), st in W.s.blocks.items():
             st = str(st)
@@ -63,6 +64,8 @@ class Reach:
             ax, ay, az = x + x0, y + y0, z + z0
             if name.startswith(CLIMB):
                 self.climb[(ax, az)].add(ay)
+            if name == "water":
+                self.water.add((ax, ay, az))
             if name.endswith("_stairs") and "half=top" not in st:
                 self.stairs.add((ax, ay, az))
             b = _boxes(st)
@@ -84,7 +87,8 @@ class Reach:
         tops = {b for _, b in self.cols.get(key, ())}
         for y in self.climb.get(key, ()):
             tops.add(float(y))
-            tops.add(float(y + 1))
+            if (key[0], y, key[1]) not in self.water:
+                tops.add(float(y + 1))              # the top of a ladder or scaffolding (not of water)
         return sorted(t for t in tops if self.clear(key, t, t + BODY))
 
     def node_near(self, x, y, z):
@@ -111,7 +115,7 @@ class Reach:
                 if (d <= 0.6 and d >= -0.6) or (0.6 < d <= 1.0 and (nx, round(t2) - 1, nz) in self.stairs):
                     ok = self.clear(nk, t2, max(t, t2) + BODY) and self.clear(key, t, max(t, t2) + BODY)
                 elif 0.6 < d <= 1.25:
-                    ok = self.clear(key, t, t + 1.25 + BODY) and self.clear(nk, t2, t2 + BODY)
+                    ok = self.clear(key, t, t2 + BODY + 0.05) and self.clear(nk, t2, t2 + BODY)   # head room to rise to t2
                 elif -MAX_FALL <= d < -0.6:
                     ok = self.clear(nk, t2, t + BODY)
                 else:
@@ -140,6 +144,35 @@ class Reach:
         for (a, b, c) in seen:
             self.by_col[(a, b)].append(c)
         return seen
+
+    def traps(self, start, show=20):
+        """Places you can get into from spawn but cannot walk back out of (a pit, a sunken pool, a ledge).
+        Reported in clusters, biggest first."""
+        x, y, z = start
+        s0 = (x, z, self.node_near(x, y, z))
+        rev = defaultdict(list)
+        for n in self.seen:
+            for m in self.moves(*n):
+                if m in self.seen:
+                    rev[m].append(n)
+        back = {s0}
+        q = deque([s0])
+        while q:
+            cur = q.popleft()
+            for n in rev.get(cur, ()):
+                if n not in back:
+                    back.add(n)
+                    q.append(n)
+        stuck = self.seen - back
+        clusters = defaultdict(list)
+        for (a, b, t) in stuck:
+            clusters[(a // 6, b // 6, int(t) // 6)].append((a, round(t, 1), b))
+        big = sorted(clusters.values(), key=len, reverse=True)
+        print(f"reach: {len(stuck)} places you can get into but not back out of, in {len(big)} clusters")
+        for c in big[:show]:
+            c.sort()
+            print(f"  TRAP {len(c):4d} places around {c[len(c) // 2]}")
+        return big
 
     def reached(self, x, y, z, r=1):
         for dx in range(-r, r + 1):
@@ -175,7 +208,8 @@ def check(W, start, checks):
         print(f"  UNREACHABLE {name} at ({x}, {y}, {z}){'' if stand is not None else ' [no place to stand there]'}"
               f"; closest reachable {near} ({d:.1f} away)")
     print(f"reach: {len(checks) - len(fails)}/{len(checks)} checkpoints reachable")
-    return r, fails
+    traps = r.traps(start)
+    return r, fails, traps
 
 
 def routes(W, start, stops, out_path, avoid=frozenset()):

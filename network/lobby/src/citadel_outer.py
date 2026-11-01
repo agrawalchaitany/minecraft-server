@@ -20,14 +20,14 @@ def build(R):
     R.pave(-60, -166, 60, -163, G0, ROAD)                       # south road, under the glacis
     for sx in (-1, 1):
         R.pave(min(sx * 69, sx * 73), -250, max(sx * 69, sx * 73), -163, G0, ROAD)      # east / west roads
-        R.pave(min(sx * 53, sx * 73), -253, max(sx * 53, sx * 73), -250, G0, ROAD)
-        R.pave(min(sx * 53, sx * 57), -306, max(sx * 53, sx * 57), -253, G0, ROAD)      # north, by the high castle
+        R.pave(min(sx * 61, sx * 73), -253, max(sx * 61, sx * 73), -250, G0, ROAD)
+        R.pave(min(sx * 61, sx * 64), -296, max(sx * 61, sx * 64), -253, G0, ROAD)      # north, by the high castle
     for z in range(-246, -170, 8):
         for sx in (-74, 74):
             L.lamp(sx, g, z, h=4)
 
     # ---------------------------------------------------------------- the tiltyard (lists), south-west
-    lx1, lz1, lx2, lz2 = -54, -162, -16, -152
+    lx1, lz1, lx2, lz2 = -56, -162, -22, -152          # clear of the Great Stair and its statues
     R.pave(lx1, lz1, lx2, lz2, G0, "sand*3,coarse_dirt*1")
     for x in range(lx1 - 1, lx2 + 2):
         for z in (lz1 - 1, lz2 + 1):
@@ -52,17 +52,17 @@ def build(R):
             W.set(x, g + t, -151 + t, "spruce_stairs[facing=south]")
             for y in range(G0 + 1, g + t):
                 W.set(x, y, -151 + t, "spruce_planks")
-    for x in range(-38, -31):
+    for x in range(-42, -35):
         for z in range(-151, -147):
             W.set(x, g + 6, z, "purple_wool" if x % 2 else "yellow_wool")
-        W.set(x, g + 5, -151, "gold_block" if x in (-38, -32) else "air")
-    for x in (-38, -32):
+        W.set(x, g + 5, -151, "gold_block" if x in (-42, -36) else "air")
+    for x in (-42, -36):
         for z in (-151, -148):
             W.box(x, g + 3, z, x, g + 5, z, "dark_oak_fence")
-    W.set(-35, g + 3, -149, "gold_block")
-    W.set(-35, g + 4, -149, "quartz_stairs[facing=south]")
+    W.set(-39, g + 3, -149, "gold_block")
+    W.set(-39, g + 4, -149, "quartz_stairs[facing=south]")
     # Pavilions (striped tents) at both ends of the lists.
-    for cx in (-60, -10):
+    for cx in (-61, -17):
         for r in range(4):
             for dx in range(-3 + r, 4 - r):
                 for dz in range(-3 + r, 4 - r):
@@ -72,9 +72,9 @@ def build(R):
         W.set(cx, g + 7, -157, "red_wool")
         for y in (g, g + 1):
             W.set(cx + (3 if cx < 0 else -3), y, -157, "air")
-    L.label(-35, g + 9, -157, "The Tiltyard", "gold")
-    R.check("tiltyard", -30, g, -155)
-    R.check("royal box", -35, g + 3, -150)
+    L.label(-39, g + 9, -157, "The Tiltyard", "gold")
+    R.check("tiltyard", -32, g, -155)
+    R.check("royal box", -39, g + 3, -150)
 
     # ---------------------------------------------------------------- stables, south-east
     sx1, sz1, sx2, sz2 = 16, -164, 52, -151
@@ -215,21 +215,21 @@ def build(R):
     R.check("orchard", -78, g, -232)
 
     # ---------------------------------------------------------------- north corners: mews (east), herb garden (west)
-    R.building(60, -282, 76, -268, G0, 6, "spruce_planks*3,stripped_spruce_log*1", "x", roofb="spruce_planks",
+    R.building(64, -282, 80, -268, G0, 6, "spruce_planks*3,stripped_spruce_log*1", "x", roofb="spruce_planks",
                rst="spruce_stairs", ceiling="spruce_planks")
-    R.door(60, G0, -275, "west")
-    for x in range(63, 75, 3):
+    R.door(64, G0, -275, "west")
+    for x in range(67, 79, 3):
         W.box(x, g + 2, -281, x, g + 2, -270, "spruce_fence")                 # perches
         W.set(x, g, -281, "hay_block")
-    W.set(73, g, -274, "barrel[facing=up]")
-    L.label(68, g + 9, -267, "Falconry Mews", "gray")
-    R.check("mews", 64, g, -275)
-    for x in range(-76, -59):
+    W.set(77, g, -274, "barrel[facing=up]")
+    L.label(72, g + 9, -267, "Falconry Mews", "gray")
+    R.check("mews", 68, g, -275)
+    for x in range(-80, -63):
         for z in range(-282, -267):
-            if (x + z) % 3 == 0 and -75 <= x <= -61 and -281 <= z <= -269:
+            if (x + z) % 3 == 0 and -79 <= x <= -65 and -281 <= z <= -269:
                 W.set(x, G0, z, "farmland[moisture=7]")
                 W.set(x, g, z, ["wheat[age=7]", "carrots[age=7]", "potatoes[age=7]", "beetroots[age=3]"][(x * 7) % 4])
-    for x, z in ((-75, -282), (-61, -282), (-75, -268), (-61, -268)):
+    for x, z in ((-79, -282), (-65, -282), (-79, -268), (-65, -268)):
         W.set(x, g, z, "beehive[facing=south]")
-    L.label(-68, g + 5, -275, "Herb Garden", "green")
-    R.check("herb garden", -68, g, -266)
+    L.label(-72, g + 5, -275, "Herb Garden", "green")
+    R.check("herb garden", -72, g, -266)

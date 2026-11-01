@@ -13,7 +13,10 @@ import subprocess
 import sys
 import threading
 import time
+import os
 import uuid
+
+TRACE = bool(os.environ.get("TRACE"))
 
 
 class Client:
@@ -102,7 +105,7 @@ def main():
             idx, t0 = 0, time.time()
             last_progress, last_pos = time.time(), state()
             ok = False
-            while time.time() - t0 < 240:
+            while time.time() - t0 < 60 + 1.2 * len(nodes):
                 x, y, z = state()
                 # advance past nodes we have reached
                 while idx < len(nodes) - 1:
@@ -113,7 +116,7 @@ def main():
                         break
                 # re-find our place if we drifted (closest of the next few nodes)
                 best = min(range(idx, min(idx + 6, len(nodes))),
-                           key=lambda j: math.hypot(x - nodes[j][0] - 0.5, z - nodes[j][2] - 0.5) + abs(y - nodes[j][1]))
+                           key=lambda j: math.hypot(x - nodes[j][0] - 0.5, z - nodes[j][2] - 0.5) + 3 * abs(y - nodes[j][1]))
                 if best > idx:
                     idx = best
                 tx, ty, tz = nodes[idx]
@@ -128,19 +131,22 @@ def main():
                         doors[(dx_, dy_, dz_)] = (True, True)
                         time.sleep(0.3)
                 # straight and level for a few nodes: walk; otherwise sneak for precision
-                ahead = nodes[idx:idx + 4]
-                straight = len(ahead) >= 3 and all(n[1] == ahead[0][1] for n in ahead) and (
-                    len({n[0] for n in ahead}) == 1 or len({n[2] for n in ahead}) == 1)
+                ahead = nodes[max(0, idx - 1):idx + 3]
+                level = all(abs(n[1] - ahead[0][1]) < 0.01 for n in ahead) and abs(y - ty) < 0.6
                 drop = ty < y - 0.6
-                press("ksh", not straight and not drop)
+                press("ksh", not level and not drop)                # sneak on stairs and steps, for precision
                 c.call("player_look_at", target_x=tx + 0.5, target_y=ty + 1.62, target_z=tz + 0.5)
                 press("kup", True)
                 if ty - y > 0.6:
                     c.call("player_jump")
+                if TRACE and int((time.time() - t0) * 2) % 6 == 0:
+                    print(f"    t={time.time() - t0:5.1f} at {x:6.1f} {y:5.1f} {z:7.1f} step {idx}/{len(nodes)} -> {nodes[idx]}", flush=True)
                 moved = math.dist((x, y, z), last_pos)
                 if moved > 0.25:
                     last_progress, last_pos = time.time(), (x, y, z)
                 elif time.time() - last_progress > 1.5:
+                    if int(time.time() - last_progress) % 4 == 2:
+                        print(f"    stuck at {x:.1f} {y:.1f} {z:.1f}, heading for step {idx} {nodes[idx]}", flush=True)
                     c.call("player_jump")
                     if time.time() - last_progress > 12:
                         break

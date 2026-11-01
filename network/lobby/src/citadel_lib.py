@@ -91,8 +91,10 @@ class Lib:
                     W.set(x, top_y + 1, z, self.top)
                     W.set(x, top_y + 2, z, self.top)
                     W.set(x, top_y + 3, z, "stone_brick_slab[type=bottom]")
-            elif d >= thick - 1 and (x + z) % 8 == 0:
-                W.set(x, top_y + 1, z, "lantern")
+            elif d >= thick - 1:                       # a low parapet on the inner edge of the walk
+                W.set(x, top_y + 1, z, "stone_brick_wall")
+                if (x + z) % 8 == 0:
+                    W.set(x, top_y + 2, z, "lantern")
         # Machicolation slabs extend the walk outward; put the parapet on them so the walk stays safe.
         for (x, z), d in cells.items():
             if d < 0:
@@ -138,8 +140,10 @@ class Lib:
                     ox, oz = {"w": (-1, 0), "e": (1, 0), "n": (0, -1), "s": (0, 1)}[s]
                     if W.get(x + ox, top_y - 1, z + oz) is None or not W.solid(x + ox, top_y - 1, z + oz):
                         W.set(x + ox, top_y - 1, z + oz, f"stone_brick_stairs[facing={face_of(-ox, -oz)},half=top]")
-                elif d == thick - 1 and (x + z) % 8 == 0:
-                    W.set(x, top_y + 1, z, "lantern")
+                elif d == thick - 1:                   # a low parapet on the inner edge of the walk
+                    W.set(x, top_y + 1, z, "stone_brick_wall")
+                    if (x + z) % 8 == 0:
+                        W.set(x, top_y + 2, z, "lantern")
 
     # ------------------------------------------------------------------ glacis (sloping talus)
     def glacis(self, x1, z1, x2, z2, side, y_top, y_bottom, step=2, skip=None):
@@ -162,7 +166,7 @@ class Lib:
             k += 1
 
     # ------------------------------------------------------------------ stairs
-    def spiral(self, nx, nz, y0, y1, wood="spruce", newel="stripped_spruce_log"):
+    def spiral(self, nx, nz, y0, y1, wood="stone_brick", newel="polished_andesite"):
         W = self.W
         for i in range(y1 - y0 + 1):
             dx, dz = RING[i % 8]
@@ -208,8 +212,8 @@ class Lib:
                             W.set(rx, yy, rz, fill)
                     W.set(rx, y + 1, rz, rail)
 
-    def square_stair(self, x1, z1, size, band, y0, y1, wood="dark_oak", rise_per_side=4, rail="dark_oak_fence",
-                     edge_rails=None):
+    def square_stair(self, x1, z1, size, band, y0, y1, tread="quartz", landing="smooth_quartz",
+                     under="polished_andesite", rise_per_side=4, rail="polished_andesite"):
         """A grand square stair round an open well: a band `band` wide along the four sides of a size x size
         hall (x1..x1+size-1, z1..z1+size-1), landings in the corners, rise_per_side steps along each side.
         Starts at the south-west corner at floor y0 and climbs north, east, south, west... until y1.
@@ -228,7 +232,7 @@ class Lib:
             cx, cz = corners[corner]
             for x in range(cx, cx + band):
                 for z in range(cz, cz + band):
-                    W.set(x, y, z, f"{wood}_planks")
+                    W.set(x, y, z, landing)
                     filled.add((x, y, z))
                     for yy in range(y + 1, y + 4):
                         if (x, yy, z) not in filled:
@@ -256,12 +260,12 @@ class Lib:
                 step = min(r + 1, rise_per_side)
                 yy0 = y + step
                 if r < rise_per_side:
-                    W.set(x, yy0, z, f"{wood}_stairs[facing={direction}]")
+                    W.set(x, yy0, z, f"{tread}_stairs[facing={direction}]")
                 else:
-                    W.set(x, yy0, z, f"{wood}_planks")
+                    W.set(x, yy0, z, landing)
                 filled.add((x, yy0, z))
                 if (x, yy0 - 1, z) not in filled and yy0 - 1 > y0:
-                    W.set(x, yy0 - 1, z, f"{wood}_planks")
+                    W.set(x, yy0 - 1, z, under)
                 for yy in range(yy0 + 1, yy0 + 4):
                     if (x, yy, z) not in filled:
                         W.set(x, yy, z, "air")
@@ -307,7 +311,7 @@ class Lib:
             for dx in range(-n, n + 1):
                 for dz in range(-n, n + 1):
                     if inside(dx, dz, r - 1.3):
-                        W.set(cx + dx, fy, cz + dz, "spruce_planks")
+                        W.set(cx + dx, fy, cz + dz, "polished_andesite" if (dx + dz) % 2 else "stone_bricks")
         # windows first, so doorways cut through them
         for y in range(y0 + 4, t - 1, 7):
             for ox, oz in ((ri, 0), (-ri, 0), (0, ri), (0, -ri)):
@@ -354,14 +358,14 @@ class Lib:
         for dx in range(-n, n + 1):
             for dz in range(-n, n + 1):
                 if inside(dx, dz, r + 1):
-                    W.set(cx + dx, t, cz + dz, "stone_bricks" if not inside(dx, dz, r - 0.2) else "spruce_planks")
+                    W.set(cx + dx, t, cz + dz, "stone_bricks" if not inside(dx, dz, r - 0.2) else "polished_andesite")
                     if not inside(dx, dz, r + 0.2):
                         W.set(cx + dx, t - 1, cz + dz, f"stone_brick_stairs[facing={face_of(-dx, -dz)},half=top]")
                         W.set(cx + dx, t + 1, cz + dz, "stone_brick_wall")
                         if (dx + dz) % 2 == 0:
                             W.set(cx + dx, t + 2, cz + dz, "stone_brick_slab[type=bottom]")
         for ox, oz in ((ri, 0), (-ri, 0), (0, ri), (0, -ri)):
-            W.box(cx + ox, t + 1, cz + oz, cx + ox, t + 3, cz + oz, "stripped_spruce_log")
+            W.box(cx + ox, t + 1, cz + oz, cx + ox, t + 3, cz + oz, "polished_andesite_wall")
         self.spiral(cx, cz, y0 + 1, t)
         W.set(cx, t + 1, cz, "lantern")
         W.set(cx, t + 2, cz, "air")

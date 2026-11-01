@@ -639,6 +639,17 @@ def lake_and_falls():
                 W.set(x, y, z, "air")
             if rnd(x, z, 77) < 0.05:
                 W.set(x, Y + 1, z, "lily_pad")
+    # A shelving shore one block down from the meadow all round, so anyone who wades in can step out.
+    for x in range(lx - 12, lx + 13):
+        for z in range(lz - 12, lz + 13):
+            d = math.hypot(x - lx, (z - lz) * 1.2)
+            if (x, z) in TOPS and W.get(x, Y, z) != "minecraft:water" and d <= 11.5:
+                near = any(W.get(x + ox, Y, z + oz) == "minecraft:water" for ox in (-1, 0, 1) for oz in (-1, 0, 1))
+                if near and ground(x, z) > Y:
+                    for y in range(Y + 1, ground(x, z) + 1):
+                        W.set(x, y, z, "air")
+                    W.set(x, Y, z, "sand" if rnd(x, z, 78) < 0.5 else "grass_block")
+                    TOPS[(x, z)] = Y
     # The stream north to the cliff, and the waterfall off the edge.
     x = lx
     for z in range(lz - 8, -158, -1):
@@ -799,8 +810,9 @@ def airship():
     W.box(sx - 3, sy + 1, sz - 1, sx + 2, sy + 3, sz + 1, "spruce_planks")
     W.box(sx - 2, sy + 1, sz, sx + 1, sy + 2, sz, "air")
     W.set(sx + 10, sy - 1, sz, "dark_oak_fence")
-    for dy, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2)):
-        W.set(sx - 10, sy - 1 + dy, sz + dz, "oak_planks")
+    for dy in (-1, -2, -3):                                   # the rudder, under the stern (clear of the gangplank)
+        for dz in (-1, 0, 1) if dy > -3 else (0,):
+            W.set(sx - 10, sy - 1 + dy, sz + dz, "oak_planks")
     # Balloon: an ellipsoid with red and white stripes, ropes down to the hull.
     by = sy + 10
     for dx in range(-13, 14):
@@ -927,10 +939,25 @@ def bridge(a, b, width=2, wood="spruce", rail=("spruce_fence",), beam="stripped_
     line, so diagonal bridges have no corner gaps; the surface follows half-block slabs (no step higher
     than half a block), railings two blocks high above the deck on both sides, lanterns, a gentle sag."""
     (ax, az), (bx, bz) = a, b
-    ya, yb = ends or (ground(ax, az) + 1, ground(bx, bz) + 1)
     L = math.hypot(bx - ax, bz - az)
     ux, uz = (bx - ax) / L, (bz - az) / L
-    sag = min(2.0, L / 25)
+
+    def edge(t0, step):
+        """Height (feet) and position along the line of the last land before the gap, from one end."""
+        t, last = t0, None
+        while 0 <= t <= 1:
+            x, z = round(ax + (bx - ax) * t), round(az + (bz - az) * t)
+            if (x, z) in TOPS:
+                last = (ground(x, z) + 1, t)
+            elif last is not None:
+                break
+            t += step
+        return last or (ground(round(ax), round(az)) + 1, t0)
+
+    (ya, ta), (yb, tb) = edge(0.0, 0.5 / L), edge(1.0, -0.5 / L)
+    if ends:
+        ya, yb = ends
+    sag = min(2.0, (tb - ta) * L / 25)
     deck, rails = {}, {}
     for x in range(int(min(ax, bx)) - width - 3, int(max(ax, bx)) + width + 4):
         for z in range(int(min(az, bz)) - width - 3, int(max(az, bz)) + width + 4):
@@ -938,7 +965,8 @@ def bridge(a, b, width=2, wood="spruce", rail=("spruce_fence",), beam="stripped_
             if not 0 <= t <= 1:
                 continue
             d = abs((x - ax) * uz - (z - az) * ux)
-            s = round((ya + (yb - ya) * t - sag * math.sin(math.pi * t)) * 2) / 2
+            u = min(1.0, max(0.0, (t - ta) / max(tb - ta, 1e-6)))   # level with each edge, a gentle sag between
+            s = round((ya + (yb - ya) * u - sag * math.sin(math.pi * u)) * 2) / 2
             if d <= width + 0.5:
                 deck[(x, z)] = (s, t)
             elif d <= width + 1.5:
@@ -946,8 +974,12 @@ def bridge(a, b, width=2, wood="spruce", rail=("spruce_fence",), beam="stripped_
     fences = []
     top, bottom = f"{wood}_slab[type=top]", f"{wood}_slab[type=bottom]"
     for (x, z), (s, t) in deck.items():
-        if (x, z) in TOPS and ground(x, z) + 1 >= s - 0.5:
-            continue                                          # on land: walk on the ground
+        if (x, z) in TOPS:
+            g = ground(x, z)
+            if g + 1 >= s - 0.5:
+                continue                                      # on land at deck height: walk on the ground
+            for y in range(g + 1, math.floor(s)):            # land lower than the deck: an embankment, so the
+                W.set(x, y, z, "stone_bricks")               # deck never stands above the ground you step onto
         k = math.floor(s)
         if s == k:
             W.set(x, k - 1, z, top)
@@ -1280,6 +1312,8 @@ def main():
         if (x, z) in TOPS:
             lamp(x, z)
     trees()
+    from world import connect_all
+    print(f"  connected {connect_all(W)} fences, walls, panes and bars")
     print(f"blocks: {len(W.s.blocks)}")
     OUT.mkdir(parents=True, exist_ok=True)
     for f in OUT.glob("island_*.nbt"):
@@ -1310,7 +1344,10 @@ def main():
                         avoid.add((pt["x"] + k * tx + m * pt["ux"], pt["z"] + k * tz + m * pt["uz"]))
             for st in layout.get("parkour", []):
                 avoid.add((st["x"], st["z"]))
-            reach.routes(W, (0, 68, 37), [allc[w] for w in want], "/lobby/routes.json", avoid=avoid)
+            start = (0, 68, 37)
+            if "from" in sys.argv:
+                start = tuple(int(v) for v in sys.argv[sys.argv.index("from") + 1].split(","))
+            reach.routes(W, start, [allc[w] for w in want], "/lobby/routes.json", avoid=avoid)
     if "render" in sys.argv:
         from mcstructure_mcp.assets import Assets
         from mcstructure_mcp.render import Renderer

@@ -57,7 +57,7 @@
    "colour": "gold"
   },
   {
-   "x": -34.5,
+   "x": -38.5,
    "y": 76,
    "z": -156.5,
    "text": "The Tiltyard",
@@ -113,14 +113,14 @@
    "colour": "green"
   },
   {
-   "x": 68.5,
+   "x": 72.5,
    "y": 76,
    "z": -266.5,
    "text": "Falconry Mews",
    "colour": "gray"
   },
   {
-   "x": -67.5,
+   "x": -71.5,
    "y": 72,
    "z": -274.5,
    "text": "Herb Garden",
@@ -197,23 +197,30 @@
    "colour": "gold"
   },
   {
-   "x": 12.5,
+   "x": 26.5,
    "y": 91,
-   "z": -276.5,
+   "z": -283.5,
+   "text": "Grand Staircase",
+   "colour": "yellow"
+  },
+  {
+   "x": -5.5,
+   "y": 92,
+   "z": -275.5,
+   "text": "Entrance Hall",
+   "colour": "gold"
+  },
+  {
+   "x": 16.5,
+   "y": 91,
+   "z": -280.5,
    "text": "Grand Staircase",
    "colour": "yellow"
   },
   {
    "x": 0.5,
-   "y": 91,
-   "z": -289.5,
-   "text": "Entrance Hall",
-   "colour": "gold"
-  },
-  {
-   "x": 0.5,
-   "y": 109,
-   "z": -294.5,
+   "y": 106,
+   "z": -291.5,
    "text": "Throne Room",
    "colour": "gold"
   },
@@ -288,14 +295,14 @@
    "colour": "light_purple"
   },
   {
-   "x": 36.5,
+   "x": 44.5,
    "y": 102,
    "z": -291.5,
    "text": "Orangery",
    "colour": "gold"
   },
   {
-   "x": 36.5,
+   "x": 44.5,
    "y": 91,
    "z": -273.5,
    "text": "Herb Beds",

@@ -19,7 +19,7 @@ G0, G1, G2 = Y + 2, Y + 12, Y + 22              # ground blocks of the three war
 ICX, ICZ, IA, IB = 0, -222, 120, 110            # the island: an ellipse
 OUTER = [(-52, -140), (52, -140), (100, -178), (104, -262), (56, -314), (-56, -314), (-104, -262), (-100, -178)]
 MID = (-64, -248, 64, -172)                      # middle castle walls (outer faces): x1, z1, x2, z2
-HIGH = (-48, -314, 48, -249)                     # high castle plateau
+HIGH = (-56, -314, 56, -249)                     # high castle plateau
 CHECKS = []
 
 
@@ -272,7 +272,7 @@ def fortifications(W, L):
     W.set(0, G2 + 12, -248, "diamond_block")
     L.label(0, G2 + 19, -247, "High Castle", "gold")
     # Balustrade along the top of the retaining wall either side of the gatehouse.
-    for x in list(range(-47, -12)) + list(range(13, 48)):
+    for x in list(range(-55, -12)) + list(range(13, 56)):
         W.set(x, G2 + 1, -249, "stone_brick_wall")
 
 

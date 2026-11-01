@@ -176,3 +176,71 @@ class World:
                 t = Structure(size=(min(size, sx - tx), sy, min(size, sz - tz)), data_version=self.s.data_version)
                 t.blocks = blocks
                 yield tx, tz, t
+
+
+# ----------------------------------------------------------------------------- connecting blocks
+_NOT_STURDY = ("stairs", "slab", "fence", "_wall", "pane", "iron_bars", "door", "carpet", "lantern", "chain",
+               "torch", "sign", "banner", "button", "pressure_plate", "rod", "candle", "_bed", "chest", "lectern",
+               "anvil", "campfire", "cauldron", "leaves", "flower_pot", "potted_", "head", "skull", "scaffolding",
+               "ladder", "vine", "bell", "cake", "grindstone", "brewing_stand", "enchanting_table", "amethyst_cluster",
+               "_bud", "dripstone", "cobweb", "decorated_pot", "farmland", "snow", "composter", "bamboo", "lily_pad",
+               "azalea", "sapling", "rail", "beehive", "observer", "smithing_table", "jukebox", "note_block")
+_WALL_NOT = ("_wall_sign", "_wall_banner", "wall_torch", "_wall_head", "_wall_skull", "_wall_hanging_sign", "_wall_fan")
+
+
+def _base(st):
+    return st.split("[", 1)[0].split(":", 1)[-1] if st else ""
+
+
+def _kind(name):
+    if name.endswith("_fence"):
+        return "fence"
+    if name.endswith("fence_gate"):
+        return "gate"
+    if name.endswith("_wall") and not name.endswith(_WALL_NOT):
+        return "wall"
+    if name.endswith("pane") or name == "iron_bars":
+        return "pane"
+    return None
+
+
+def _sturdy(name):
+    if not name or name in ("air", "cave_air", "water", "lava") or name.endswith(("_flower", "tulip", "grass", "fern")):
+        return False
+    return not any(k in name for k in _NOT_STURDY)
+
+
+def connect_all(W):
+    """Give every fence, wall, glass pane and iron bar the connections the game would give it, as if each
+    had been placed by hand (blocks placed from a structure get no neighbour updates, so they would stay as
+    lone posts: fences you can slip between and railings that don't join up)."""
+    b = W.s.blocks
+    sides = (("north", 0, -1), ("south", 0, 1), ("east", 1, 0), ("west", -1, 0))
+    changed = 0
+    for (x, y, z), st in list(b.items()):
+        name = _base(st)
+        k = _kind(name)
+        if k is None or k == "gate":
+            continue
+        props, links = {}, []
+        for side, dx, dz in sides:
+            n = _base(b.get((x + dx, y, z + dz)))
+            nk = _kind(n)
+            if k == "fence":
+                ok = nk in ("fence", "gate") or _sturdy(n)
+            elif k == "wall":
+                ok = nk in ("wall", "pane", "gate") or _sturdy(n)
+            else:
+                ok = nk in ("pane", "wall") or _sturdy(n) or "glass" in n
+            links.append(side) if ok else None
+            if k == "wall":
+                props[side] = "low" if ok else "none"
+            else:
+                props[side] = "true" if ok else "false"
+        if k == "wall":
+            straight = links in (["north", "south"], ["east", "west"])
+            props["up"] = "false" if straight and _base(b.get((x, y + 1, z))) in ("", "air") else "true"
+        state = f"minecraft:{name}[" + ",".join(f"{p}={v}" for p, v in sorted(props.items())) + "]"
+        b[(x, y, z)] = W._state(state)
+        changed += 1
+    return changed

@@ -1,10 +1,11 @@
 """The High Castle (ground G2): the Great Keep, its front court and its gardens.
 
-The keep (39 x 39, walls two thick) has six levels joined by a grand square stair round an open well in its
-south-east corner, and four corner turrets with their own spiral stairs:
-    86  entrance hall            94  Throne Room (two storeys, apse, blue and gold, after Neuschwanstein)
-    110 royal apartments         118 library, treasury, study
-    126 council chamber          134 roof terrace; the spire's lantern room (observatory) above
+The keep (39 x 39, walls two thick). On the ground floor the portal opens into the Entrance Hall and great
+doors on the same axis open into the Throne Room (24 high, apse, blue and gold, after Neuschwanstein).
+An enclosed stone stair hall in the south-east corner (a square stair round an open well, one doorway per
+floor) climbs to the upper floors; four corner turrets have their own spiral stairs:
+    86  entrance hall and throne room      110 royal apartments      118 library, treasury, study
+    126 council chamber                    134 roof terrace; the spire's lantern room (observatory) above
 """
 from __future__ import annotations
 
@@ -14,17 +15,21 @@ from citadel import G2
 from citadel_lib import GLASS, STONE, LIGHT, face_of
 
 KX1, KZ1, KX2, KZ2 = -19, -308, 19, -270
-FLOORS = [86, 94, 110, 118, 126, 134]
+FLOORS = [86, 110, 118, 126, 134]
 SH = (6, -283, 12)                                   # stair hall: x1, z1, size (x 6..17, z -283..-272)
 
 
 def in_stair_hall(x, z):
-    return SH[0] <= x < SH[0] + SH[2] and SH[1] <= z < SH[1] + SH[2]
+    return False                                     # the grand stair is in its own tower outside the keep
+
+
+ST = (20, -290, 33, -277)                            # the stair tower against the keep's east wall (outer faces)
+DOOR_Z = (-282, -280)                                # its doorways into the keep, one per floor
 
 
 def build(R):
     keep_shell(R)
-    grand_stair(R)
+    stair_tower(R)
     entrance_hall(R)
     throne_room(R)
     apartments(R)
@@ -84,7 +89,7 @@ def keep_shell(R):
             for z, z2 in ((KZ1, KZ1 + 1), (KZ2, KZ2 - 1)):
                 if fl == 86 and z == KZ2 and abs(u) < 6:
                     continue
-                if fl == 94 and z == KZ1:
+                if fl == 86 and z == KZ1:
                     continue                                  # the wall behind the throne stays solid
                 for k in (0, 1):
                     for y in range(y0, y0 + hh):
@@ -93,8 +98,8 @@ def keep_shell(R):
                     W.set(u + k, y0 + hh, z, "chiseled_stone_bricks")
         for u in range(KZ1 + 6, KZ2 - 4, 6):
             for x, x2 in ((KX1, KX1 + 1), (KX2, KX2 - 1)):
-                if in_stair_hall(KX2 - 3, u) and x == KX2:
-                    pass
+                if x == KX2 and ST[1] - 1 <= u <= ST[3]:
+                    continue
                 for k in (0, 1):
                     for y in range(y0, y0 + hh):
                         W.set(x, y, u + k, "glass_pane[north=true,south=true]")
@@ -117,92 +122,153 @@ def keep_shell(R):
     R.L.label(0, G2 + 17, KZ2 + 2, "The Great Keep", "gold")
 
 
-def grand_stair(R):
-    W = R.W
-    x1, z1, size = SH
-    for x in range(x1, x1 + size):
-        for z in range(z1, z1 + size):
-            for y in range(FLOORS[0] + 1, FLOORS[-1] + 6):
-                W.set(x, y, z, "air")
-    R.L.square_stair(x1, z1, size, 3, FLOORS[0], FLOORS[-1], wood="dark_oak", rise_per_side=4, rail="dark_oak_fence")
-    # Rails round the stair hall on every upper floor, open where a landing meets the floor.
-    exits = {94: "ne", 110: "ne", 118: "sw", 126: "ne", 134: "sw"}
-    for fl in FLOORS[1:]:
-        for z in range(z1, z1 + size):
-            if not (exits[fl] == "sw" and z >= z1 + size - 3):
-                W.set(x1 - 1, fl + 1, z, "dark_oak_fence")
-        for x in range(x1 - 1, x1 + size):
-            if not (exits[fl] == "ne" and x >= x1 + size - 3):
-                W.set(x, fl + 1, z1 - 1, "dark_oak_fence")
-    # A glass lantern over the stair, a chandelier down the well.
-    for x in (x1, x1 + size - 1):
-        for z in (z1, z1 + size - 1):
-            W.box(x, FLOORS[-1] + 1, z, x, FLOORS[-1] + 4, z, "quartz_pillar")
-    for i in range(size // 2 + 1):
-        for x in range(x1 + i, x1 + size - i):
-            for z in range(z1 + i, z1 + size - i):
-                if x in (x1 + i, x1 + size - 1 - i) or z in (z1 + i, z1 + size - 1 - i):
-                    W.set(x, FLOORS[-1] + 5 + i, z, "gold_block" if (x + z) % 4 == 0 else "glass")
-    cx, cz = x1 + size // 2, z1 + size // 2
-    W.box(cx, FLOORS[0] + 14, cz, cx, FLOORS[-1] + 4, cz, "chain")
-    for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-        W.set(cx + dx, FLOORS[0] + 13, cz + dz, "lantern[hanging=true]" if (dx, dz) != (0, 0) else "gold_block")
-    R.L.label(x1 + 6, FLOORS[0] + 5, z1 + 6, "Grand Staircase", "yellow")
+def stair_tower(R):
+    """The Grand Staircase in its own tower: per floor two broad flights (5 wide) rising east then west
+    between solid walls, with stone landings at both ends and a doorway into the keep at every floor."""
+    W, L = R.W, R.L
+    x1, z1, x2, z2 = ST
+    top = FLOORS[-1]
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            edge = x in (x1, x2) or z in (z1, z2)
+            for y in range(G2 - 4, top + 6):
+                if edge:
+                    W.set(x, y, z, L.wall_block(y, G2, top + 5, banded=True))
+                elif y > G2:
+                    W.set(x, y, z, "air")
+                else:
+                    W.set(x, y, z, "polished_andesite")
+    ix1, iz1, ix2, iz2 = x1 + 1, z1 + 1, x2 - 1, z2 - 1             # interior x 21..32, z -289..-278
+    south = range(iz2 - 4, iz2 + 1)                                  # lane for the flight east (z -282..-278)
+    north = range(iz1, iz1 + 5)                                      # lane for the flight west (z -289..-285)
+    fx1, fx2 = ix1 + 3, ix1 + 6                                      # flights over x 24..27
+    for fl in range(G2, top, 8):
+        for x in range(ix1, fx1):                                    # west landing at fl
+            for z in range(iz1, iz2 + 1):
+                W.set(x, fl, z, "smooth_quartz" if fl > G2 else "polished_andesite")
+        for i in range(4):                                           # flight east, then the east landing
+            for z in south:
+                W.set(fx1 + i, fl + 1 + i, z, "quartz_stairs[facing=east]")
+                if i:
+                    W.set(fx1 + i, fl + i, z, "polished_andesite")
+        for x in range(fx2 + 1, ix2 + 1):
+            for z in range(iz1, iz2 + 1):
+                W.set(x, fl + 4, z, "smooth_quartz")
+        for i in range(4):                                           # flight west, up to the next west landing
+            for z in north:
+                W.set(fx2 - i, fl + 5 + i, z, "quartz_stairs[facing=west]")
+                W.set(fx2 - i, fl + 4 + i, z, "polished_andesite")
+        for x in range(fx1, fx2 + 1):                                # the solid wall between the two flights
+            for z in (iz2 - 6, iz2 - 5):
+                for y in range(fl + 1, fl + 9):
+                    W.set(x, y, z, L.stone)
+        for z in (iz1 + 1, iz1 + 4, iz2 - 1):                        # lights set into the walls
+            if not DOOR_Z[0] <= z <= DOOR_Z[1]:
+                W.set(x1, fl + 3, z, "sea_lantern")
+        for z in (iz1 + 1, (iz1 + iz2) // 2, iz2 - 1):
+            W.set(x2, fl + 3, z, "sea_lantern")
+            W.set(x2, fl + 7, z, "sea_lantern") if z != iz1 + 2 and z != iz2 - 2 else None
+        for z in (iz1 + 2, iz2 - 2):                                 # windows on the east wall at each half-landing
+            for y in range(fl + 6, fl + 9):
+                W.set(x2, y, z, "glass_pane[north=true,south=true]")
+    for x in range(ix1, fx1):                                        # the top landing, level with the roof terrace
+        for z in range(iz1, iz2 + 1):
+            W.set(x, top, z, "smooth_quartz")
+    for fl in FLOORS:                                                # doorways into the keep, one per floor
+        for z in range(DOOR_Z[0], DOOR_Z[1] + 1):
+            for x in (KX2 - 1, KX2, x1):
+                W.set(x, fl, z, "polished_andesite")
+                for y in range(fl + 1, fl + 4):
+                    W.set(x, y, z, "air")
+            W.set(x1, fl + 4, z, "chiseled_stone_bricks")
+    # The roof: a pyramid with a gold finial, over the top landing room.
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            W.set(x, top + 6, z, "stone_bricks")
+    for i in range(8):
+        for x in range(x1 - 1 + i, x2 + 2 - i):
+            for z in range(z1 - 1 + i, z2 + 2 - i):
+                if x in (x1 - 1 + i, x2 + 1 - i) or z in (z1 - 1 + i, z2 + 1 - i):
+                    W.set(x, top + 7 + i, z, "deepslate_tiles")
+    W.box((x1 + x2) // 2, top + 15, (z1 + z2) // 2, (x1 + x2) // 2, top + 17, (z1 + z2) // 2, "gold_block")
+    L.label((x1 + x2) // 2, G2 + 5, (z1 + z2) // 2, "Grand Staircase", "yellow")
+    R.check("grand staircase top", ix1 + 1, top + 1, (iz1 + iz2) // 2)
+    R.check("grand staircase half-landing", ix2 - 1, G2 + 5, (iz1 + iz2) // 2)
+
+
+TZ = -284                                         # the wall between the entrance hall and the throne room
 
 
 def entrance_hall(R):
+    """The Entrance Hall: a tall vestibule from the front portal to the throne room's great doors."""
     W, F, L = R.W, R.F, R.L
     y = FLOORS[0]
     g = y + 1
+    top = FLOORS[1] - 1
     for x in range(KX1 + 2, KX2 - 1):
-        for z in range(KZ1 + 2, KZ2 - 1):
-            if not in_stair_hall(x, z):
-                W.set(x, y, z, "polished_diorite" if (x // 3 + z // 3) % 2 else "polished_andesite")
-    F.rug(-2, -306, 2, KZ2 - 2, g, "red", "red")
-    for x in range(-2, 3):
-        W.set(x, g, KZ2 - 2, "yellow_carpet")
-    F.fireplace(KX1 + 2, g, -290, "east", height=6, stone="stone_bricks")
-    for z in (-300, -296, -284, -280):
-        L.banner(KX1 + 2, y + 7, z, ["red", "yellow", "red", "red"])
-    for x in (-14, -9, 9 - 20):
-        pass
-    for z in range(-304, -275, 6):                                    # guards' benches along the west wall
-        W.set(KX1 + 2, g, z, "dark_oak_stairs[facing=west]")
-        W.set(KX1 + 2, g, z + 1, "dark_oak_stairs[facing=west]")
-    for x, z in ((-12, -300), (-6, -300), (6, -300), (12, -300)):      # arms racks
+        for z in range(TZ + 1, KZ2 - 1):
+            W.set(x, y, z, "polished_diorite" if (x // 3 + z // 3) % 2 else "polished_andesite")
+    # The wall between the hall and the throne room, with great doors on the axis.
+    for x in range(KX1 + 2, KX2 - 1):
+        for yy in range(g, top + 1):
+            W.set(x, yy, TZ, L.stone)
+    for x in range(-3, 4):
+        for yy in range(g, g + 10 - (1 if abs(x) == 3 else 0)):
+            W.set(x, yy, TZ, "air")
+        W.set(x, g + 10, TZ, "chiseled_stone_bricks")
+    for x in (-4, 4):
+        for yy in range(g, g + 11):
+            W.set(x, yy, TZ + 1, "quartz_pillar")
+            W.set(x, yy, TZ - 1, "quartz_pillar")
+    for x in range(-4, 5):
+        W.set(x, g + 11, TZ + 1, "chiseled_quartz_block")
+        for yy in range(g + 12, g + 17):
+            W.set(x, yy, TZ + 1, "red_wool" if abs(x) < 4 else "gold_block")
+    W.set(0, g + 14, TZ + 1, "diamond_block")
+    F.rug(-2, TZ + 1, 2, KZ2 - 2, g, "yellow", "red")
+    F.fireplace(KX1 + 2, g, -278, "east", height=8, stone="stone_bricks")
+    for z in (-282, -274):
+        L.banner(KX1 + 2, g + 12, z, ["red", "red", "yellow", "red", "red"])
+    for z in range(-282, -272, 3):                                     # guards' benches
+        if abs(z + 278) > 1:
+            W.set(KX1 + 3, g, z, "dark_oak_stairs[facing=west]")
+    L.statue(-9, g, -281, facing="east", metal="iron_block", trim="gold_block")      # a knight beside the great doors
+    for x, z in ((-12, -282), (-6, -282)):
         W.set(x, g, z, "barrel[facing=up]")
         W.set(x, g + 1, z, "lightning_rod")
-    R.lights(KX1 + 1, KZ1 + 1, KX2 - 1, KZ2 - 1, FLOORS[1], step=6)
-    L.label(0, g + 4, -290, "Entrance Hall", "gold")
-    R.check("keep entrance hall", 0, g, -285)
+    F.chandelier(-6, FLOORS[1], -278, drop=8)
+    L.label(-6, g + 5, -276, "Entrance Hall", "gold")
+    L.label(KX2 - 3, g + 4, -281, "Grand Staircase", "yellow")
+    R.check("keep entrance hall", 0, g, -276)
 
 
 def throne_room(R):
+    """The Throne Room: 35 x 22 and 24 high, through the great doors from the entrance hall."""
     W, F, L = R.W, R.F, R.L
-    y = FLOORS[1]
+    y = FLOORS[0]
     g = y + 1
-    top = FLOORS[2] - 1
-    cz = -306
-    # Mosaic floor in rings round the room's centre.
-    for x in range(KX1 + 2, KX2 - 1):
-        for z in range(KZ1 + 2, KZ2 - 1):
-            if in_stair_hall(x, z):
-                continue
-            d = math.hypot(x, z + 289)
+    top = FLOORS[1] - 1
+    cz = KZ1 + 2
+    c = -296
+    for x in range(KX1 + 2, KX2 - 1):                                 # mosaic floor in rings
+        for z in range(KZ1 + 2, TZ):
+            d = math.hypot(x, z - c)
             ring = int(d) % 6
             W.set(x, y, z, ["polished_diorite", "lapis_block", "polished_diorite", "gold_block", "polished_diorite", "quartz_block"][ring]
-                  if d < 14 else "polished_diorite" if (x + z) % 2 else "polished_andesite")
-    # Wall lining: lapis with gold bands and quartz pilasters (Byzantine), keeping the windows.
+                  if d < 11 else "polished_diorite" if (x + z) % 2 else "polished_andesite")
+    # Lining: lapis with gold bands and quartz pilasters, keeping the windows.
     for x in range(KX1 + 1, KX2):
-        for z in range(KZ1 + 1, KZ2):
-            if kd(x, z) != 1:
+        for z in range(KZ1 + 1, TZ + 1):
+            if not (kd(x, z) == 1 or (z == TZ and abs(x) > 4)):
                 continue
             for yy in range(g, top + 1):
                 cur = W.get(x, yy, z) or ""
-                if "glass" in cur or cur == "minecraft:air":
+                if "glass" in cur or cur == "minecraft:air" and z != TZ:
                     continue
-                pil = (x + z) % 4 == 0
-                W.set(x, yy, z, "quartz_pillar" if pil else "gold_block" if (yy - g) % 5 == 4 else "lapis_block")
+                if z == TZ and cur in ("minecraft:air",):
+                    continue
+                pil = (x + z) % 5 == 0
+                W.set(x, yy, z if z != TZ else z, "quartz_pillar" if pil else "gold_block" if (yy - g) % 6 == 5 else "lapis_block")
     # The apse: a dais of three rings of steps against the north wall, the throne, a gold sunburst behind.
     for step, r in enumerate((9, 6.5, 4)):
         for x in range(-10, 11):
@@ -213,8 +279,6 @@ def throne_room(R):
                         W.set(x, g + step, z, f"quartz_stairs[facing={face_of(-x, cz - z) if (x, z) != (0, cz) else 'north'}]")
                     else:
                         W.set(x, g + step, z, "gold_block" if step == 2 else "polished_diorite")
-    for z in range(cz, cz + 4):                                           # a runner up the steps
-        pass
     W.set(0, g + 3, cz + 1, "quartz_stairs[facing=north]")              # the throne
     for x in (-1, 1):
         W.set(x, g + 3, cz + 1, "gold_block")
@@ -222,36 +286,37 @@ def throne_room(R):
     for yy in range(g + 3, g + 10):
         W.set(0, yy, cz, "gold_block" if yy > g + 7 else "red_wool")
     W.set(0, g + 9, cz, "diamond_block")
-    for dx in range(-7, 8):                                               # sunburst on the north wall
-        for dy in range(-7, 8):
+    for dx in range(-8, 9):                                               # sunburst on the north wall
+        for dy in range(-8, 9):
             d = math.hypot(dx, dy)
-            if 4 <= d <= 7.3 and W.get(dx, g + 9 + dy, KZ1 + 1) is not None:
+            if 4 <= d <= 8.3:
                 a = math.degrees(math.atan2(dy, dx)) % 30
-                W.set(dx, g + 9 + dy, KZ1 + 1, "gold_block" if a < 15 else "yellow_concrete" if d < 6 else "orange_concrete")
+                W.set(dx, g + 11 + dy, KZ1 + 1, "gold_block" if a < 15 else "yellow_concrete" if d < 6.5 else "orange_concrete")
     for x in range(-4, 5):                                                # canopy of state, hung from the wall
         for z in (cz, cz + 1, cz + 2):
-            W.set(x, g + 12, z, "blue_wool" if abs(x) < 4 and z < cz + 2 else "gold_block")
-    # Benches for the court along both side walls, a great crown chandelier, carpets.
-    for z in range(-302, -287, 2):
+            W.set(x, g + 14, z, "blue_wool" if abs(x) < 4 and z < cz + 2 else "gold_block")
+    for z in range(-302, -287, 2):                                        # the court's benches
         W.set(KX1 + 3, g, z, "dark_oak_stairs[facing=west]")
         W.set(KX2 - 3, g, z, "dark_oak_stairs[facing=east]")
-    F.rug(-1, cz + 9, 1, KZ2 - 2, g, "yellow", "red")
-    c = -289
-    W.box(0, g + 9, c, 0, top, c, "chain")
+    F.rug(-1, cz + 9, 1, TZ - 1, g, "yellow", "red")
+    W.box(0, g + 14, c, 0, top, c, "chain")                              # a great crown chandelier
     for a in range(0, 360, 30):
         x, z = round(4 * math.cos(math.radians(a))), c + round(4 * math.sin(math.radians(a)))
-        W.box(x, g + 10, z, x, top, z, "chain")
-        W.set(x, g + 9, z, "lantern[hanging=true]")
-    W.disk(0, g + 10, c, 4.3, "gold_block", ring=0.8)
-    W.set(0, g + 8, c, "lantern[hanging=true]")
-    # Starry ceiling: the floor above, seen from below, set with lights.
-    for x in range(KX1 + 2, KX2 - 1):
-        for z in range(KZ1 + 2, KZ2 - 1):
-            if not in_stair_hall(x, z):
-                n = (x * 37 + z * 17) % 29
-                W.set(x, FLOORS[2], z, "sea_lantern" if n == 0 else "gold_block" if n == 7 else "lapis_block")
-    L.label(0, g + 14, -295, "Throne Room", "gold")
-    R.check("throne room", -8, g, -290)
+        W.box(x, g + 15, z, x, top, z, "chain")
+        W.set(x, g + 14, z, "lantern[hanging=true]")
+    W.disk(0, g + 15, c, 4.3, "gold_block", ring=0.8)
+    W.set(0, g + 13, c, "lantern[hanging=true]")
+    for x in range(KX1 + 2, KX2 - 1):                                     # starry ceiling
+        for z in range(KZ1 + 2, TZ):
+            n = (x * 37 + z * 17) % 29
+            W.set(x, FLOORS[1], z, "sea_lantern" if n in (0, 9, 18) else "gold_block" if n in (7, 22) else "lapis_block")
+    for z in range(KZ1 + 4, TZ - 2, 4):                                    # wall lights, low and high
+        for x in (KX1 + 1, KX2 - 1):
+            for yy in (g + 5, g + 12, g + 18):
+                if "glass" not in (W.get(x, yy, z) or ""):
+                    W.set(x, yy, z, "sea_lantern")
+    L.label(0, g + 19, -292, "Throne Room", "gold")
+    R.check("throne room", -8, g, -292)
     R.check("throne dais", 2, g + 3, cz + 2)
 
 
@@ -264,9 +329,9 @@ def partition(W, x1, z1, x2, z2, y, h, mat="stone_bricks"):
 
 def apartments(R):
     W, F, L = R.W, R.F, R.L
-    y = FLOORS[2]
+    y = FLOORS[1]
     g = y + 1
-    h = FLOORS[3] - y - 1
+    h = FLOORS[2] - y - 1
     for x in range(KX1 + 2, KX2 - 1):                                     # carpets over the starry ceiling
         for z in range(KZ1 + 2, KZ2 - 1):
             if not in_stair_hall(x, z):
@@ -277,6 +342,7 @@ def apartments(R):
     partition(W, 3, KZ1 + 2, 3, -287, y, h, wall)
     partition(W, 3, -287, KX2 - 2, -287, y, h, wall)
     partition(W, KX1 + 2, -283, 5, -283, y, h, wall)                      # bath, north wall
+    partition(W, 5, -283, 5, KZ2 - 2, y, h, wall)                         # bath, east wall
     for (dx, dz) in ((-3, -296), (3, -296)):
         R.door(dx, y, dz, "east" if dx < 0 else "west", wood="dark_oak")
     R.door(-8, y, -283, "south", wood="dark_oak")
@@ -330,14 +396,14 @@ def apartments(R):
     W.set(-16, g, -276, "white_wool")
     L.label(-8, g + 5, -277, "Royal Bath", "aqua")
     R.check("royal bath", 0, g, -278)
-    R.lights(KX1 + 1, KZ1 + 1, KX2 - 1, KZ2 - 1, FLOORS[3], step=5)
+    R.lights(KX1 + 1, KZ1 + 1, KX2 - 1, KZ2 - 1, FLOORS[2], step=5)
 
 
 def library_floor(R):
     W, F, L = R.W, R.F, R.L
-    y = FLOORS[3]
+    y = FLOORS[2]
     g = y + 1
-    h = FLOORS[4] - y - 1
+    h = FLOORS[3] - y - 1
     # Library: the whole north half, shelves on every wall, stacks, reading desks, an enchanting nook.
     F.bookcase(KX1 + 2, g, KZ1 + 2, KX2 - 2, g + h - 2, KZ1 + 2)
     F.bookcase(KX1 + 2, g, KZ1 + 3, KX1 + 2, g + h - 2, -286)
@@ -379,12 +445,12 @@ def library_floor(R):
     W.set(-3, g, -281, "chest[facing=south]")
     L.label(0, g + 4, -278, "Study", "gray")
     R.check("study", 2, g, -274)
-    R.lights(KX1 + 1, KZ1 + 1, KX2 - 1, KZ2 - 1, FLOORS[4], step=5)
+    R.lights(KX1 + 1, KZ1 + 1, KX2 - 1, KZ2 - 1, FLOORS[3], step=5)
 
 
 def council_floor(R):
     W, F, L = R.W, R.F, R.L
-    y = FLOORS[4]
+    y = FLOORS[3]
     g = y + 1
     cx, cz = 0, -296
     for x in range(-7, 8):                                                 # the round table
@@ -401,7 +467,7 @@ def council_floor(R):
     for z in range(-304, -286, 4):
         W.set(KX1 + 2, g, z, "cartography_table")
         W.set(KX2 - 2, g, z, "lectern[facing=west]")
-    F.chandelier(cx, FLOORS[5], cz, drop=2)
+    F.chandelier(cx, FLOORS[4], cz, drop=2)
     L.label(0, g + 5, -296, "Council Chamber", "blue")
     R.check("council chamber", 0, g, -287)
     for x in range(KX1 + 3, 5, 4):                                          # the map room, south-west
@@ -409,12 +475,12 @@ def council_floor(R):
         W.set(x, g, -274, "barrel[facing=up]")
     L.label(-8, g + 4, -278, "Map Room", "gray")
     R.check("map room", -8, g, -277)
-    R.lights(KX1 + 1, KZ1 + 1, KX2 - 1, KZ2 - 1, FLOORS[5], step=5)
+    R.lights(KX1 + 1, KZ1 + 1, KX2 - 1, KZ2 - 1, FLOORS[4], step=5)
 
 
 def roof_and_spire(R):
     W, F, L = R.W, R.F, R.L
-    y = FLOORS[5]
+    y = FLOORS[4]
     g = y + 1
     for x in range(KX1 + 1, KX2):
         for z in range(KZ1 + 1, KZ2):
@@ -468,7 +534,7 @@ def roof_and_spire(R):
 def turrets(R):
     L = R.L
     for (cx, cz, door) in ((-22, -267, (0, 1)), (22, -267, (0, 1)), (-22, -309, (-1, 0)), (22, -309, (1, 0))):
-        L.tower(cx, cz, 5, G2, 64, "purple", walks=(FLOORS[5],), door=door, floors_extra=tuple(FLOORS[1:5]),
+        L.tower(cx, cz, 5, G2, 64, "purple", walks=(FLOORS[4],), door=door, floors_extra=tuple(FLOORS[1:4]),
                 banded=True, foot=G2 - 6, name=f"keep turret ({cx}, {cz})")
 
 
@@ -476,15 +542,15 @@ def grounds(R):
     W, F, L = R.W, R.F, R.L
     g = G2 + 1
     grass = W.mix("grass_block*10,moss_block*1")
-    for x in range(-44, 45):
+    for x in range(-52, 53):
         for z in range(-310, -252):
             if W.get(x, G2, z) == "minecraft:stone":
                 W.set(x, G2, z, grass)
-    R.pave(-44, -269, 44, -261, G2, "polished_andesite*2,stone_bricks*2,smooth_stone*1")      # front court
+    R.pave(-52, -269, 52, -261, G2, "polished_andesite*2,stone_bricks*2,smooth_stone*1")      # front court
     R.pave(-3, -261, 3, -260, G2, "polished_andesite")
     for sx in (-8, 8):
         L.statue(sx, g, -265, facing="south", metal="gold_block", trim="diamond_block")
-    for x in range(-40, 41, 8):
+    for x in range(-48, 49, 8):
         if abs(x) > 10:
             L.lamp(x, g, -262, h=4)
     # The Queen's Garden (west): a hedged parterre round a domed pavilion, rose beds.
@@ -520,7 +586,7 @@ def grounds(R):
     L.label(px, g + 11, pz, "Queen's Garden", "light_purple")
     R.check("queen's pavilion", px + 2, g, pz)
     # The Orangery (east): a glasshouse with orange trees in tubs; herb beds in front.
-    ox1, oz1, ox2, oz2 = 28, -304, 44, -280
+    ox1, oz1, ox2, oz2 = 36, -304, 52, -280
     for x in range(ox1, ox2 + 1):
         for z in range(oz1, oz2 + 1):
             edge = x in (ox1, ox2) or z in (oz1, oz2)
@@ -556,11 +622,11 @@ def grounds(R):
             W.set(x, g + 1, z, "flowering_azalea")
             W.disk(x, g + 3, z, 1.4, "flowering_azalea_leaves[persistent=true]")
             W.set(x, g + 2, z, "oak_log")
-    L.label(36, g + 15, -292, "Orangery", "gold")
-    R.check("orangery", 31, g, -292)
-    for x in range(28, 45):                                                # herb beds
+    L.label(44, g + 15, -292, "Orangery", "gold")
+    R.check("orangery", 39, g, -292)
+    for x in range(36, 53):                                                # herb beds
         for z in range(-277, -271):
-            if (x + z) % 2 == 0 and 29 <= x <= 43:
+            if (x + z) % 2 == 0 and 37 <= x <= 51:
                 W.set(x, G2, z, "farmland[moisture=7]")
                 W.set(x, g, z, ["wheat[age=7]", "carrots[age=7]", "beetroots[age=3]", "potatoes[age=7]"][(x // 3) % 4])
-    L.label(36, g + 4, -274, "Herb Beds", "green")
+    L.label(44, g + 4, -274, "Herb Beds", "green")

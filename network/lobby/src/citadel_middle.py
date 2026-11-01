@@ -234,7 +234,7 @@ def privy_stair(R):
             for y in (G2 + 1, G2 + 2, G2 + 3):
                 W.set(x, y, z, "air")
     for x in range(cx - 2, cx + 2):
-        W.set(x, G2 + 1, -249, "air")
+        W.set(x, G2 + 1, -249, "air")                  # a gap in the balustrade where the stair comes out
     R.check("privy stair top", cx, G2 + 1, cz - 3)
 
 
@@ -424,10 +424,12 @@ def courtyard(R):
                 W.set(fx + dx, G1, fz + dz, "polished_andesite" if d > 7.3 else "stone_bricks")
                 for y in range(g, G1 + 6):
                     W.set(fx + dx, y, fz + dz, "air")
+            # The basin's water sits on the ground, level with a one-block rim, so you can step out.
             if 6.3 < d <= 7.3:
                 W.set(fx + dx, g, fz + dz, "chiseled_stone_bricks")
             elif d <= 6.3:
-                W.set(fx + dx, G1, fz + dz, "water")
+                W.set(fx + dx, G1, fz + dz, "stone_bricks")
+                W.set(fx + dx, g, fz + dz, "water")
     W.box(fx, g, fz, fx, G1 + 3, fz, "quartz_pillar")
     W.disk(fx, G1 + 3, fz, 2.3, "smooth_quartz")
     W.disk(fx, G1 + 4, fz, 2.3, "water", ring=0.9)
