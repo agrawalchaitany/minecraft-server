@@ -5,6 +5,7 @@
 
 Each call is a tools/call; image results are saved to --shot (numbered if several).
 """
+import os
 import base64, json, subprocess, sys, threading, time, uuid
 
 target = sys.argv[1]
@@ -48,7 +49,7 @@ for i, a in enumerate(args, start=1):
             open(out, "wb").write(base64.b64decode(c["data"])); n += 1
             print(f"[{i}] image -> {out}")
         elif c.get("type") == "text":
-            print(f"[{i}]", c["text"][:600])
+            print(f"[{i}]", c["text"] if os.environ.get("FULL") else c["text"][:600])
     if not r:
         print(f"[{i}] no reply")
 subprocess.run(["docker", "stop", name], capture_output=True)
