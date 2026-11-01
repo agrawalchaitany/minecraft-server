@@ -86,9 +86,9 @@
   },
   {
    "x": 84.5,
-   "y": 83,
-   "z": -230.5,
-   "text": "Granary",
+   "y": 90,
+   "z": -244.5,
+   "text": "Great Tithe Barn",
    "colour": "yellow"
   },
   {
@@ -167,6 +167,13 @@
    "z": -178.5,
    "text": "Knights' Refectory",
    "colour": "gold"
+  },
+  {
+   "x": 30.5,
+   "y": 90,
+   "z": -224.5,
+   "text": "Royal Chapel",
+   "colour": "light_purple"
   },
   {
    "x": -28.5,
@@ -307,6 +314,62 @@
    "z": -273.5,
    "text": "Herb Beds",
    "colour": "green"
+  },
+  {
+   "x": -48.5,
+   "y": 70,
+   "z": -220.5,
+   "text": "Undercroft",
+   "colour": "gold"
+  },
+  {
+   "x": -56.5,
+   "y": 80,
+   "z": -193.5,
+   "text": "Stair to the Undercroft",
+   "colour": "gray"
+  },
+  {
+   "x": 0.5,
+   "y": 70,
+   "z": -212.5,
+   "text": "Cistern",
+   "colour": "aqua"
+  },
+  {
+   "x": 12.5,
+   "y": 79,
+   "z": -282.5,
+   "text": "Oubliette",
+   "colour": "dark_red"
+  },
+  {
+   "x": -13.5,
+   "y": 92,
+   "z": -275.5,
+   "text": "Down to the Dungeon",
+   "colour": "dark_red"
+  },
+  {
+   "x": 0.5,
+   "y": 80,
+   "z": -289.5,
+   "text": "Dungeon",
+   "colour": "dark_red"
+  },
+  {
+   "x": 18.5,
+   "y": 73,
+   "z": -323.5,
+   "text": "Hermit's Cell",
+   "colour": "gray"
+  },
+  {
+   "x": 7.5,
+   "y": 64,
+   "z": -323.5,
+   "text": "Escape Tunnel",
+   "colour": "dark_red"
   },
   {
    "x": -64.5,

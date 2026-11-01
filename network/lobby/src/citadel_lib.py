@@ -354,18 +354,22 @@ class Lib:
             W.set(cx + 3, g + 1, cz - 2, "barrel[facing=up]")
             W.set(cx + 3, g + 1, cz + 2, "barrel[facing=up]")
             W.set(cx - 3, g + 1, cz - 2, "crafting_table")
-        # lookout: floor, solid parapet with merlons, posts, roof
+        # Lookout: the tower wall carries straight on for three courses above the top floor, glazed on four
+        # sides, and the roof sits on it (nothing floats). A projecting cornice on corbels marks the floor.
         for dx in range(-n, n + 1):
             for dz in range(-n, n + 1):
                 if inside(dx, dz, r + 1):
-                    W.set(cx + dx, t, cz + dz, "stone_bricks" if not inside(dx, dz, r - 0.2) else "polished_andesite")
-                    if not inside(dx, dz, r + 0.2):
+                    if not inside(dx, dz, r):
+                        W.set(cx + dx, t, cz + dz, "stone_bricks")                  # cornice
                         W.set(cx + dx, t - 1, cz + dz, f"stone_brick_stairs[facing={face_of(-dx, -dz)},half=top]")
-                        W.set(cx + dx, t + 1, cz + dz, "stone_brick_wall")
-                        if (dx + dz) % 2 == 0:
-                            W.set(cx + dx, t + 2, cz + dz, "stone_brick_slab[type=bottom]")
-        for ox, oz in ((ri, 0), (-ri, 0), (0, ri), (0, -ri)):
-            W.box(cx + ox, t + 1, cz + oz, cx + ox, t + 3, cz + oz, "polished_andesite_wall")
+                    elif inside(dx, dz, r - 1.3):
+                        W.set(cx + dx, t, cz + dz, "polished_andesite")             # lookout floor
+                    else:
+                        W.set(cx + dx, t, cz + dz, "stone_bricks")
+                        a = math.degrees(math.atan2(dz, dx)) % 90
+                        for yy in range(t + 1, t + 4):
+                            glazed = (a < 18 or a > 72) and yy < t + 3
+                            W.set(cx + dx, yy, cz + dz, "glass_pane" if glazed else self.top)
         self.spiral(cx, cz, y0 + 1, t)
         W.set(cx, t + 1, cz, "lantern")
         W.set(cx, t + 2, cz, "air")

@@ -36,6 +36,22 @@ and the **Bridge Gate** barbican: twin drum towers, a passage with three portcul
    two-storey **Throne Room**, royal apartments, treasury, library, council chamber, roof terrace.
    Gardens either side of the keep.
 
+## Underground
+
+| Precedent | What it teaches | Used for |
+|---|---|---|
+| **Undercrofts** (Windsor under St George's Hall; Durham's Norman undercroft below the Great Hall; Norham; Leicester's "John of Gaunt's cellar") | Vaulted cellars of several bays under a hall, the castle's main store of ale and wine, reached from the service end and leading to other cellars | The Undercroft: 19 x 43 m under the Great Hall, rib vault on two rows of piers, casks; a spiral stair up to the buttery |
+| **Cisterns** (Château de Miglos, about 30 m3 with waterproof mortar; Santa Maria a Monte, a cistern beside a secret passage) | A sealed underground water store, vaulted, beside the castle's other underground works | The Cistern: a pillared, water-filled hall under the Court of Honour with stone walkways, joined to the undercroft |
+| **Dungeons and oubliettes** (Pembroke's oubliette, Warwick's Caesar's Tower with an iron grille over its hatch) | A bottle-shaped pit reached through a hatch in the floor, cells and a guard room low in the keep | The Dungeon under the keep: cells behind bars off a passage, a guard room, an oubliette under an iron grille; a stair turret down from the entrance hall |
+| **Sally ports and posterns** (Pevensey's hidden posterns; posterns built underground opening into a ditch or ravine out of sight of the approach; Nottingham's passage of 1330) | A discreet way out for escape or to harass besiegers | The Escape Tunnel: from the dungeon under the high castle and the curtain to a hermit's cell outside the walls on the north cliff |
+
+## The Great Tithe Barn
+
+After **Great Coxwell** (about 46 x 13 m, 15 m to the ridge, aisled, stone walls, timber posts and roof frame,
+a porch barn): stone walls with stepped buttresses and slit vents, two rows of aisle posts with braces and
+tie beams under an open roof, wagon porches on both sides of a threshing floor, bays of hay and grain bins,
+a hay cart, a hoist and a hayloft up a stair.
+
 ## Rules for the build
 
 - Real sizes: doors 2-3 m, halls 8-22 m high, stairs 1:1 with three blocks of head room.

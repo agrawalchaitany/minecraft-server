@@ -226,34 +226,25 @@ def fortifications(W, L):
         for x in (-8, 8):
             W.set(x, G0 + 2 + (-z - 158) + 1, z, "lantern")
 
-    # ---------------------------------------------------------------- High Gate and twin flights, G1 -> G2
-    # Landing x -12..12, z -248..-243 at G2; flights 3 wide along z -248..-246 from x -/+22 inwards.
-    for x in range(-12, 13):
-        for z in range(-248, -242):
+    # ---------------------------------------------------------------- the Royal Stair, G1 -> G2
+    # One broad flight (11 wide) up the courtyard's axis to a wide landing before the High Gate.
+    for x in range(-8, 9):                                   # the landing, z -248..-241
+        for z in range(-248, -240):
             for y in range(G0, G2 + 1):
                 W.set(x, y, z, L.stone if y < G2 else "polished_andesite" if (x + z) % 2 else "stone_bricks")
-            for y in range(G2 + 1, G2 + 6):
+            for y in range(G2 + 1, G2 + 7):
                 W.set(x, y, z, "air")
-        W.set(x, G2 + 1, -242, "stone_brick_wall") if abs(x) > 2 else None
-    L.flight(-22, -248, -22, -246, G1, "east", 10, rail="stone_brick_wall")
-    L.flight(22, -248, 22, -246, G1, "west", 10, rail="stone_brick_wall")
-    for z in range(-248, -245):                          # the rail on the wall side is the retaining wall
-        pass
-    # A grotto under the landing: an arched niche with a basin and gold lion masks.
-    for x in range(-5, 6):
-        for z in range(-247, -242):
-            for y in range(G1 + 1, G1 + 7 - (1 if abs(x) == 5 else 0)):
-                W.set(x, y, z, "air")
-    for x in range(-4, 5):
-        W.set(x, G1, -244, "water")
-        W.set(x, G1, -245, "water")
-        W.set(x, G1 + 1, -243, "chiseled_stone_bricks") if abs(x) == 4 else None
-    for x in (-3, 0, 3):
-        W.set(x, G1 + 4, -247, "gold_block")
-        W.set(x, G1 + 3, -247, "water")
-    for x in range(-5, 6):
-        W.set(x, G1, -243, "stone_bricks")
-        W.set(x, G1 + 1, -242, "stone_brick_wall") if abs(x) < 5 else None
+    for x in range(-8, 9):                                   # balustrade round the landing's open edges
+        if abs(x) > 5:
+            W.set(x, G2 + 1, -241, "stone_brick_wall")
+    for z in range(-248, -240):
+        W.set(-9, G2 + 1, z, "stone_brick_wall")
+        W.set(9, G2 + 1, z, "stone_brick_wall")
+    L.flight(-5, -231, 5, -231, G1, "north", 10, mat="stone_brick", rail="stone_brick_wall")
+    for sx in (-7, 7):                                       # statues at the head of the stair
+        L.statue(sx, G2 + 1, -245, facing="south")
+    for sx in (-7, 7):                                       # lamps at its foot
+        L.lamp(sx, G1 + 1, -229, h=5)
     # The gatehouse at the top, its passage on the axis.
     for x in range(-8, 9):
         for z in range(-258, -248):

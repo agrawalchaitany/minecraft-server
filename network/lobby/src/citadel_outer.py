@@ -142,24 +142,7 @@ def build(R):
     L.label(83, g + 10, -217, "Smithy", "gold")
     R.check("smithy", 83, g, -214)
 
-    R.building(76, -254, 92, -232, G0 + 2, 12, "spruce_planks*3,stripped_spruce_log*1", "z", roofb="spruce_planks",
-               rst="spruce_stairs", ceiling="spruce_planks")              # granary, raised on staddle stones
-    for x in range(76, 93, 4):
-        for z in range(-254, -231, 4):
-            W.box(x, G0 + 1, z, x, G0 + 1, z, "mossy_cobblestone")
-    W.set(73, g, -243, "spruce_stairs[facing=east]")                 # two steps up to the raised floor
-    W.set(74, G0 + 1, -243, "spruce_planks")
-    W.set(74, G0 + 2, -243, "spruce_stairs[facing=east]")
-    W.set(75, G0 + 1, -243, "spruce_planks")
-    W.set(75, G0 + 2, -243, "spruce_planks")
-    R.door(76, G0 + 2, -243, "west")
-    for z in range(-252, -233, 2):
-        for x in (78, 90):
-            W.box(x, G0 + 3, z, x, G0 + 5, z, "hay_block")
-        W.set(84, G0 + 3, z, "barrel[facing=up]" if z % 4 else "composter")
-    R.lights(76, -254, 92, -232, G0 + 15, step=4)
-    L.label(84, G0 + 17, -231, "Granary", "yellow")
-    R.check("granary", 80, G0 + 3, -243)
+    great_barn(R)
 
     # ---------------------------------------------------------------- west strip: bakehouse and brewhouse, dovecote, orchard
     R.building(-92, -202, -74, -182, G0, 7, "white_terracotta*3,stripped_oak_log*1", "z", roofb="dark_oak_planks",
@@ -233,3 +216,115 @@ def build(R):
         W.set(x, g, z, "beehive[facing=south]")
     L.label(-72, g + 5, -275, "Herb Garden", "green")
     R.check("herb garden", -72, g, -266)
+
+
+def great_barn(R):
+    """The Great Tithe Barn (after Great Coxwell: about 46 x 13 m, aisled, stone walls, timber posts and roof
+    frame, wagon porches): bays of grain and hay either side of a threshing floor between two wagon doors,
+    a hay cart, a hoist, a hayloft reached by a stair."""
+    W, F, L = R.W, R.F, R.L
+    x1, z1, x2, z2 = 74, -262, 94, -228                     # 21 x 35 outside
+    h = 9
+    stone = W.mix("stone_bricks*5,andesite*2,cobblestone*1,mossy_stone_bricks*1")
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            edge = x in (x1, x2) or z in (z1, z2)
+            W.set(x, G0, z, "stone_bricks" if edge else "coarse_dirt" if (x + z) % 3 else "dirt")
+            for y in range(G0 + 1, G0 + h + 1):
+                W.set(x, y, z, stone if edge else "air")
+            W.set(x, G0 + h + 1, z, stone if edge else "air")
+    # Ventilation slits in the long walls, stepped buttresses outside.
+    for z in range(z1 + 2, z2 - 1, 4):
+        for x in (x1, x2):
+            for y in (G0 + 4, G0 + 5, G0 + 6):
+                W.set(x, y, z, "air")
+        for x, o in ((x1 - 1, -1), (x2 + 1, 1)):
+            for y in range(G0 + 1, G0 + h):
+                W.set(x, y, z + 2, stone)
+                if y < G0 + 5:
+                    W.set(x + o, y, z + 2, stone)
+            W.set(x + o, G0 + 5, z + 2, f"stone_brick_stairs[facing={'east' if o < 0 else 'west'}]")
+            W.set(x, G0 + h, z + 2, f"stone_brick_stairs[facing={'east' if o < 0 else 'west'}]")
+    # Open timber roof: aisle posts with braces, tie beams across, a steep stone-slate roof.
+    ridge = W.gable(x1, z1, x2, z2, G0 + h + 1, "z", "deepslate_tile_stairs", "deepslate_tiles", overhang=1, wall="stone_bricks")
+    for z in range(z1 + 4, z2 - 2, 4):
+        for x in (x1 + 5, x2 - 5):
+            W.box(x, G0 + 1, z, x, G0 + h + 3, z, "stripped_spruce_log")
+            W.set(x - 1, G0 + h - 1, z, "spruce_stairs[facing=east,half=top]")
+            W.set(x + 1, G0 + h - 1, z, "spruce_stairs[facing=west,half=top]")
+        W.box(x1 + 1, G0 + h, z, x2 - 1, G0 + h, z, "stripped_spruce_log[axis=x]")
+        W.box(x1 + 5, G0 + h + 4, z, x2 - 5, G0 + h + 4, z, "stripped_spruce_log[axis=x]")
+        W.box((x1 + x2) // 2, G0 + h + 5, z, (x1 + x2) // 2, ridge - 1, z, "stripped_spruce_log")
+    # Two wagon porches facing each other across the threshing floor (middle bay).
+    tz1, tz2 = -248, -242
+    for x in range(x1 + 1, x2):
+        for z in range(tz1, tz2 + 1):
+            W.set(x, G0, z, "oak_planks")
+    for xp, o in ((x1, -1), (x2, 1)):
+        for k in range(1, 5):                                   # porch walls and roof
+            for z in (tz1 - 1, tz2 + 1):
+                for y in range(G0 + 1, G0 + h):
+                    W.set(xp + o * k, y, z, stone)
+            for z in range(tz1 - 1, tz2 + 2):
+                W.set(xp + o * k, G0, z, "oak_planks" if tz1 <= z <= tz2 else "stone_bricks")
+                W.set(xp + o * k, G0 + h, z, "deepslate_tile_slab[type=bottom]")
+        for z in range(tz1, tz2 + 1):                           # the great doorway, 7 wide, 7 high
+            for y in range(G0 + 1, G0 + 8):
+                W.set(xp, y, z, "air")
+            W.set(xp, G0 + 8, z, "stripped_spruce_log[axis=z]")
+        for z in (tz1, tz2):                                    # the doors, folded back
+            for y in range(G0 + 1, G0 + 7):
+                W.set(xp + o * 4, y, z, "spruce_trapdoor[facing=" + ("south" if z == tz1 else "north") + ",open=true]")
+    # The bays: hay stacked high, grain bins and sacks, along both aisles.
+    for z in range(z1 + 1, z2):
+        if tz1 - 1 <= z <= tz2 + 1:
+            continue
+        for x in list(range(x1 + 1, x1 + 5)) + list(range(x2 - 4, x2)):
+            hgt = 3 + (x * 7 + z * 3) % 3
+            for y in range(G0 + 1, G0 + 1 + hgt):
+                W.set(x, y, z, "hay_block" if (z // 4) % 2 else "composter" if y == G0 + 1 else "hay_block")
+    for z in range(z1 + 2, tz1 - 2, 3):                         # grain bins (barrels) and sacks along the nave
+        W.set(x1 + 6, G0 + 1, z, "barrel[facing=up]")
+        W.set(x2 - 6, G0 + 1, z, "barrel[facing=up]")
+        W.set(x1 + 6, G0 + 2, z, "brown_wool" if z % 2 else "barrel[facing=up]")
+    # A hay cart on the threshing floor, a hoist hanging from the tie beam, a scale.
+    cx, cz = (x1 + x2) // 2, -245
+    W.box(cx - 2, G0 + 2, cz - 1, cx + 2, G0 + 2, cz + 1, "spruce_slab[type=bottom]")
+    for dx in (-2, 2):
+        for dz in (-1, 1):
+            W.set(cx + dx, G0 + 1, cz + dz * 2, "dark_oak_trapdoor[facing=" + ("north" if dz < 0 else "south") + ",open=true]")
+    W.box(cx - 1, G0 + 3, cz, cx + 1, G0 + 3, cz, "hay_block")
+    W.set(cx + 3, G0 + 2, cz, "oak_fence")
+    W.set(cx + 4, G0 + 2, cz, "oak_fence")
+    W.box(cx, G0 + 6, cz - 3, cx, G0 + h - 1, cz - 3, "chain")
+    W.set(cx, G0 + 5, cz - 3, "hay_block")
+    W.set(x1 + 2, G0 + 1, -243, "lectern[facing=east]")
+    W.set(x1 + 2, G0 + 1, -247, "grindstone[face=floor,facing=east]")
+    # The hayloft over the north end, up a stair along the east wall.
+    lz1, lz2 = z1 + 1, z1 + 7
+    for x in range(x1 + 1, x2):
+        for z in range(lz1, lz2 + 1):
+            W.set(x, G0 + 5, z, "spruce_planks")
+            for y in range(G0 + 6, G0 + 9):
+                W.set(x, y, z, "air")
+            if (x + z) % 3 == 0:
+                W.set(x, G0 + 6, z, "hay_block")
+    for x in range(x1 + 1, x2):
+        W.set(x, G0 + 6, lz2, "spruce_fence")
+    L.flight(x2 - 3, lz2 + 5, x2 - 1, lz2 + 5, G0, "north", 5, mat="spruce", fill="spruce_planks", rail="spruce_fence")
+    for x in range(x2 - 3, x2):
+        W.set(x, G0 + 6, lz2, "air")
+        for z in range(lz2 + 1, lz2 + 7):
+            for y in range(G0 + 1, G0 + 5):
+                if W.get(x, y, z) == "minecraft:hay_block" or (W.get(x, y, z) or "").startswith("minecraft:composter"):
+                    W.set(x, y, z, "air")
+    for z in range(z1 + 4, z2 - 2, 4):                          # lights along the wall tops and on the posts
+        for x in (x1, x2):
+            W.set(x, G0 + h - 1, z + 2, "sea_lantern")
+    for z in range(z1 + 8, z2 - 2, 8):                          # lanterns hung from the tie beams
+        for x in (x1 + 8, x2 - 8):
+            W.set(x, G0 + h - 1, z, "chain")
+            W.set(x, G0 + h - 2, z, "lantern[hanging=true]")
+    L.label((x1 + x2) // 2, ridge + 3, (z1 + z2) // 2, "Great Tithe Barn", "yellow")
+    R.check("tithe barn threshing floor", cx, G0 + 1, -243)
+    R.check("hayloft", (x1 + x2) // 2, G0 + 6, lz1 + 2)

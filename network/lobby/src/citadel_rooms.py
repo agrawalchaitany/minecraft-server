@@ -121,3 +121,5 @@ def build(W, F, L):
     citadel_outer.build(R)
     citadel_middle.build(R)
     citadel_high.build(R)
+    import citadel_below
+    citadel_below.build(R)

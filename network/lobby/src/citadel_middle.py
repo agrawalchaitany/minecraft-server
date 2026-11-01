@@ -17,6 +17,7 @@ def build(R):
     chapel(R)
     refectory(R)
     arcade(R)
+    chapel_porch(R)
     guardrooms(R)
     courtyard(R)
 
@@ -293,8 +294,6 @@ def chapel(R):
     for x in (46, 52):
         for y in range(g, g + 7):
             W.set(x, y, CZ2, "quartz_pillar")
-    # A side portal from the arcade.
-    R.opening(CX1, G1, -225, "z", 3, 5)
     # Nave: pews either side of the aisle, all facing the altar (north).
     for z in range(CZ1 + 8, CZ2 - 3, 2):
         for x in list(range(CX1 + 2, 48)) + list(range(51, CX2 - 1)):
@@ -382,6 +381,63 @@ def arcade(R):
     R.check("arcade", 38, g, -212)
 
 
+def chapel_porch(R):
+    """The chapel's main entrance from the court: a gabled porch through the arcade, a tall pointed arch
+    with quartz shafts and a gold tympanum, and a 5-wide pointed portal with double doors into the nave."""
+    W, L = R.W, R.L
+    px1, px2, pz1, pz2, cz = 31, 39, -230, -220, -225
+    h = 11
+    for x in range(px1, px2 + 1):
+        for z in range(pz1, pz2 + 1):
+            edge = x == px1 or z in (pz1, pz2)
+            W.set(x, G1, z, "polished_diorite" if (x + z) % 2 else "polished_andesite")
+            for y in range(g, G1 + h + 1):
+                W.set(x, y, z, W.P(LIGHT) if edge else "air")
+            W.set(x, G1 + h + 1, z, "smooth_quartz")
+    W.gable(px1, pz1, px2, pz2, G1 + h + 2, "x", "deepslate_tile_stairs", "deepslate_tiles", overhang=1, wall=LIGHT)
+    for z in range(cz - 2, cz + 3):                                     # the outer arch, 5 wide, pointed
+        top = G1 + 9 - abs(z - cz) // 2 - (1 if abs(z - cz) == 2 else 0)
+        for y in range(g, top + 1):
+            W.set(px1, y, z, "air")
+    for z in (cz - 3, cz + 3):
+        for y in range(g, G1 + 9):
+            W.set(px1, y, z, "quartz_pillar")
+        W.set(px1, G1 + 9, z, "chiseled_quartz_block")
+    for z in range(cz - 2, cz + 3):                                     # tympanum
+        W.set(px1, G1 + 10, z, "gold_block")
+    W.set(px1, G1 + 11, cz, "gold_block")
+    W.set(px1 - 1, G1 + 10, cz, "end_rod[facing=west]")
+    for z in (pz1, pz2):                                               # the arcade passes through the porch
+        for x in range(36, 40):
+            for y in range(g, G1 + 6):
+                W.set(x, y, z, "air")
+    for x in range(px1 - 1, px1 + 1):                                   # pinnacles at the front corners
+        pass
+    for z in (pz1, pz2):
+        W.box(px1, G1 + h + 1, z, px1, G1 + h + 4, z, "quartz_bricks")
+        W.set(px1, G1 + h + 5, z, "lightning_rod")
+    # The inner portal into the nave: 5 wide, 8 high, double doors under a gold arch.
+    for z in range(cz - 2, cz + 3):
+        top = G1 + 8 - (1 if abs(z - cz) == 2 else 0)
+        for y in range(g, top + 1):
+            W.set(CX1, y, z, "air")
+        W.set(CX1, top + 1, z, "gold_block")
+    for z in range(cz - 2, cz + 3):
+        hinge = "left" if z <= cz else "right"
+        W.set(CX1, g, z, f"dark_oak_door[half=lower,facing=west,hinge={hinge}]")
+        W.set(CX1, g + 1, z, f"dark_oak_door[half=upper,facing=west,hinge={hinge}]")
+    for z in (cz - 3, cz + 3):
+        for y in range(g, G1 + 9):
+            W.set(CX1 - 1, y, z, "quartz_pillar")
+    for y in range(G1 + 3, G1 + 8):                                    # candles and banners in the porch
+        W.set(px2 - 1, y, pz1 + 1, "purple_wool" if y < G1 + 7 else "gold_block")
+        W.set(px2 - 1, y, pz2 - 1, "purple_wool" if y < G1 + 7 else "gold_block")
+    W.set(34, G1 + h, cz, "chain")
+    W.set(34, G1 + h - 1, cz, "lantern[hanging=true]")
+    L.label(px1 - 1, G1 + h + 3, cz, "Royal Chapel", "light_purple")
+    R.check("chapel porch", 35, g, cz)
+
+
 def guardrooms(R):
     W, F, L = R.W, R.F, R.L
     for sx in (-1, 1):
@@ -440,7 +496,7 @@ def courtyard(R):
         L.statue(fx + dx, g, fz + dz, facing=f, metal="quartz_block", trim="gold_block")
     # Four parterres with box hedges, flower knots and a clipped tree.
     flowers = ["poppy", "allium", "cornflower", "oxeye_daisy", "pink_tulip", "lily_of_the_valley", "blue_orchid"]
-    for (x1, z1, x2, z2) in ((-33, -240, -6, -228), (6, -240, 33, -228), (-33, -222, -12, -204), (12, -222, 33, -204),
+    for (x1, z1, x2, z2) in ((-33, -240, -9, -228), (9, -240, 33, -228), (-33, -222, -12, -204), (12, -222, 33, -204),
                              (-31, -198, -6, -187), (6, -198, 33, -187)):
         gaps = {((x1 + x2) // 2, z1), ((x1 + x2) // 2, z2), (x1, (z1 + z2) // 2), (x2, (z1 + z2) // 2)}
         R.hedge(x1, z1, x2, z2, g, gaps=gaps)
@@ -452,7 +508,7 @@ def courtyard(R):
         R.tree(cx, g, cz, "birch", h=4, r=2.0)
         for x, z in ((x1, z1), (x2, z1), (x1, z2), (x2, z2)):
             L.lamp(x, g, z, h=4)
-    for z in range(-240, -186, 6):                                      # lamps along the axis
+    for z in range(-228, -186, 6):                                      # lamps along the axis
         if abs(z - fz) > 11:
             L.lamp(-4, g, z, h=4)
             L.lamp(4, g, z, h=4)
