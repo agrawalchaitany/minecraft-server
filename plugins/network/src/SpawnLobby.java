@@ -109,14 +109,47 @@ final class SpawnLobby implements Listener {
         Npcs npcs = new Npcs(world, hub.mobs(), log);
         plugin.getServer().getPluginManager().registerEvents(npcs, plugin);
         npcs.start();
-        log.info("Spawn lobby ready: " + hub.name() + " (" + gate.size() + " Wild Gate cells)");
+        if (hub.hasMine()) {
+            resetMine();
+            plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
+                resetMine();
+                plugin.getServer().broadcast(Component.text("| Mine has been reset, new level - Normal.\n| Teleport - /warp mine", NamedTextColor.YELLOW));
+            }, 15 * 60 * 20L, 15 * 60 * 20L);
+        }
+        log.info("Spawn lobby ready: " + hub.name() + " (" + gate.size() + " Wild Gate cells" + (hub.hasMine() ? ", a mine" : "") + ")");
     }
 
     Location spawn() { return hub.spawn(); }
 
+    /** Refill the mine with ore; anyone inside is lifted to its floor first so nobody is buried. */
+    private void resetMine() {
+        java.util.List<Material> pool = new java.util.ArrayList<>();
+        for (String part : hub.mineOres().split(",")) {
+            String[] kv = part.trim().split("\\*");
+            Material m = Material.matchMaterial(kv[0]);
+            int w = kv.length > 1 ? (int) Math.round(Double.parseDouble(kv[1])) : 1;
+            if (m != null) for (int i = 0; i < w; i++) pool.add(m);
+        }
+        if (pool.isEmpty()) return;
+        for (Player p : world.getPlayers()) {
+            Location l = p.getLocation();
+            if (l.getX() >= hub.mine("x1") && l.getX() <= hub.mine("x2") + 1 && l.getZ() >= hub.mine("z1") && l.getZ() <= hub.mine("z2") + 1
+                    && l.getY() < hub.mine("y2") + 2) p.teleport(hub.mineWarp());
+        }
+        for (int x = hub.mine("x1"); x <= hub.mine("x2"); x++)
+            for (int y = hub.mine("y1"); y <= hub.mine("y2"); y++)
+                for (int z = hub.mine("z1"); z <= hub.mine("z2"); z++)
+                    world.getBlockAt(x, y, z).setType(pool.get(random.nextInt(pool.size())), false);
+    }
+
     private boolean guarded(Player p) { return !p.hasPermission("network.build"); }
 
     private boolean inLobby(Location l) { return l.getWorld() == world; }
+
+    private boolean inMine(Location l) {
+        return hub.hasMine() && l.getWorld() == world && l.getBlockX() >= hub.mine("x1") && l.getBlockX() <= hub.mine("x2")
+            && l.getBlockY() >= hub.mine("y1") && l.getBlockY() <= hub.mine("y2") && l.getBlockZ() >= hub.mine("z1") && l.getBlockZ() <= hub.mine("z2");
+    }
 
     // ---- arriving ----
 
@@ -191,6 +224,13 @@ final class SpawnLobby implements Listener {
         if (m.equals("/spawn") || m.equals("/lobbyspawn")) {
             e.setCancelled(true);
             e.getPlayer().teleport(hub.spawn());
+        } else if ((m.equals("/warp mine") || m.equals("/mine")) && hub.hasMine()) {
+            e.setCancelled(true);
+            e.getPlayer().teleport(hub.mineWarp());
+        } else if (m.equals("/wild") || m.equals("/rtp")) {
+            e.setCancelled(true);
+            Location t = randomSpot();
+            if (t != null) e.getPlayer().teleport(t);
         }
     }
 
@@ -198,6 +238,7 @@ final class SpawnLobby implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onBreak(BlockBreakEvent e) {
+        if (inMine(e.getBlock().getLocation())) return;
         if (guarded(e.getPlayer()) && inLobby(e.getBlock().getLocation())) e.setCancelled(true);
     }
 

@@ -2,121 +2,128 @@
  "labels": [
   {
    "x": 1.0,
-   "y": 91.1,
-   "z": 6.0,
+   "y": 91.7,
+   "z": 5.0,
    "text": "Survival Server",
    "colour": "aqua"
   },
   {
    "x": 1.0,
-   "y": 90.82,
-   "z": 6.0,
+   "y": 91.42,
+   "z": 5.0,
    "text": " ",
    "colour": "white"
   },
   {
    "x": 1.0,
-   "y": 90.53999999999999,
-   "z": 6.0,
+   "y": 91.14,
+   "z": 5.0,
    "text": "World borders",
    "colour": "gray"
   },
   {
    "x": 1.0,
-   "y": 90.25999999999999,
-   "z": 6.0,
+   "y": 90.86,
+   "z": 5.0,
    "text": "Overworld - 30,000 x 30,000 blocks.",
    "colour": "gray"
   },
   {
    "x": 1.0,
-   "y": 89.97999999999999,
-   "z": 6.0,
+   "y": 90.58,
+   "z": 5.0,
    "text": "Nether - 30,000 x 30,000 blocks.",
    "colour": "gray"
   },
   {
    "x": 1.0,
-   "y": 89.69999999999999,
-   "z": 6.0,
+   "y": 90.3,
+   "z": 5.0,
    "text": "End - 30,000 x 30,000 blocks.",
    "colour": "gray"
   },
   {
    "x": 1.0,
-   "y": 89.41999999999999,
-   "z": 6.0,
+   "y": 90.02,
+   "z": 5.0,
    "text": " ",
    "colour": "white"
   },
   {
    "x": 1.0,
-   "y": 89.14,
-   "z": 6.0,
+   "y": 89.74000000000001,
+   "z": 5.0,
    "text": "PvP: Enabled",
    "colour": "green"
   },
   {
    "x": 1.0,
-   "y": 88.86,
-   "z": 6.0,
+   "y": 89.46000000000001,
+   "z": 5.0,
    "text": "Griefing: Not allowed",
    "colour": "red"
   },
   {
    "x": 1.0,
-   "y": 88.58,
-   "z": 6.0,
+   "y": 89.18,
+   "z": 5.0,
    "text": " ",
    "colour": "white"
   },
   {
    "x": 1.0,
-   "y": 88.3,
-   "z": 6.0,
+   "y": 88.9,
+   "z": 5.0,
    "text": "Server version: 26.1.2",
    "colour": "yellow"
   },
   {
    "x": -4.0,
-   "y": 94.0,
+   "y": 92.9,
    "z": -4.0,
    "text": "Tutorial",
    "colour": "green"
   },
   {
    "x": -4.0,
-   "y": 93.72,
+   "y": 92.62,
    "z": -4.0,
    "text": "The survival world can be quite confusing",
    "colour": "gray"
   },
   {
    "x": -4.0,
-   "y": 93.44,
+   "y": 92.34,
    "z": -4.0,
    "text": "at first. You can view a full guide",
    "colour": "gray"
   },
   {
    "x": -4.0,
-   "y": 93.16,
+   "y": 92.06,
    "z": -4.0,
    "text": "about anything from the survival server here.",
    "colour": "gray"
   },
   {
    "x": -4.0,
-   "y": 92.88,
+   "y": 91.78,
    "z": -4.0,
    "text": " ",
    "colour": "white"
   },
   {
    "x": -4.0,
-   "y": 92.6,
+   "y": 91.5,
    "z": -4.0,
    "text": "To view tutorial type /guide or",
+   "colour": "gray"
+  },
+  {
+   "x": -4.0,
+   "y": 91.22,
+   "z": -4.0,
+   "text": "Click to open this NPC",
    "colour": "gray"
   },
   {
@@ -164,28 +171,28 @@
   {
    "x": 18.0,
    "y": 90.9,
-   "z": -5.0,
-   "text": "VOTE CRATE",
-   "colour": "light_purple"
+   "z": -6.0,
+   "text": "LIMITED BREEZE CRATE",
+   "colour": "aqua"
   },
   {
    "x": 18.0,
    "y": 90.62,
-   "z": -5.0,
-   "text": "Get keys with /vote",
+   "z": -6.0,
+   "text": "Get keys with /buy",
    "colour": "gray"
   },
   {
    "x": 18.0,
    "y": 90.34,
-   "z": -5.0,
+   "z": -6.0,
    "text": "Left click to view",
    "colour": "green"
   },
   {
    "x": 18.0,
    "y": 90.06,
-   "z": -5.0,
+   "z": -6.0,
    "text": "Right click to open",
    "colour": "green"
   },
@@ -193,14 +200,14 @@
    "x": 22.0,
    "y": 90.9,
    "z": -5.0,
-   "text": "COMMON CRATE",
-   "colour": "white"
+   "text": "MEGA CRATE",
+   "colour": "gold"
   },
   {
    "x": 22.0,
    "y": 90.62,
    "z": -5.0,
-   "text": "Get keys with /vote",
+   "text": "Get keys with /buy",
    "colour": "gray"
   },
   {
@@ -221,8 +228,8 @@
    "x": 26.0,
    "y": 90.9,
    "z": -5.0,
-   "text": "RARE CRATE",
-   "colour": "aqua"
+   "text": "VOTE CRATE",
+   "colour": "light_purple"
   },
   {
    "x": 26.0,
@@ -256,7 +263,7 @@
    "x": 30.0,
    "y": 90.62,
    "z": -5.0,
-   "text": "Get keys with /vote",
+   "text": "Get keys with /buy",
    "colour": "gray"
   },
   {
@@ -276,77 +283,105 @@
   {
    "x": 34.0,
    "y": 90.9,
-   "z": -5.0,
-   "text": "LEGENDARY CRATE",
-   "colour": "gold"
+   "z": -6.0,
+   "text": "RARE CRATE",
+   "colour": "blue"
   },
   {
    "x": 34.0,
    "y": 90.62,
-   "z": -5.0,
-   "text": "Get keys with /vote",
+   "z": -6.0,
+   "text": "Get keys with /buy",
    "colour": "gray"
   },
   {
    "x": 34.0,
    "y": 90.34,
-   "z": -5.0,
+   "z": -6.0,
    "text": "Left click to view",
    "colour": "green"
   },
   {
    "x": 34.0,
    "y": 90.06,
-   "z": -5.0,
+   "z": -6.0,
    "text": "Right click to open",
    "colour": "green"
   },
   {
    "x": -15.0,
-   "y": 91.2,
-   "z": -36.0,
+   "y": 89.9,
+   "z": -33.0,
    "text": "Start Your Adventure",
    "colour": "green"
   },
   {
    "x": -15.0,
-   "y": 90.92,
-   "z": -36.0,
-   "text": "Walk through the portal",
-   "colour": "gray"
+   "y": 89.62,
+   "z": -33.0,
+   "text": " ",
+   "colour": "white"
   },
   {
    "x": -15.0,
-   "y": 90.64,
-   "z": -36.0,
-   "text": "to be teleported to a random",
-   "colour": "gray"
+   "y": 89.34,
+   "z": -33.0,
+   "text": "Jump down to get randomly teleported",
+   "colour": "aqua"
   },
   {
    "x": -15.0,
-   "y": 90.36,
-   "z": -36.0,
-   "text": "place in the survival world.",
-   "colour": "gray"
+   "y": 89.06,
+   "z": -33.0,
+   "text": "to wilderness in survival world",
+   "colour": "aqua"
   },
   {
    "x": -15.0,
-   "y": 90.08,
-   "z": -36.0,
+   "y": 88.78,
+   "z": -33.0,
+   "text": " ",
+   "colour": "white"
+  },
+  {
+   "x": -15.0,
+   "y": 88.5,
+   "z": -33.0,
    "text": "You can also type /wild",
-   "colour": "yellow"
+   "colour": "gray"
+  },
+  {
+   "x": 16.0,
+   "y": 95.0,
+   "z": 18.0,
+   "text": "Mine",
+   "colour": "gold"
+  },
+  {
+   "x": 16.0,
+   "y": 94.72,
+   "z": 18.0,
+   "text": "Climb down, or type /warp mine",
+   "colour": "gray"
+  },
+  {
+   "x": 16.0,
+   "y": 94.44,
+   "z": 18.0,
+   "text": "Resets every 15 minutes",
+   "colour": "gray"
   },
   {
    "x": 1.0,
-   "y": 95.0,
-   "z": 28.0,
-   "text": "The South Gate",
+   "y": 89.1,
+   "z": 36.0,
+   "text": "South Gate",
    "colour": "gold"
   },
   {
    "x": 1.0,
-   "y": 94.72,
-   "z": 28.0,
+   "y": 88.82,
+   "z": 36.0,
    "text": "Closed for now",
    "colour": "gray"
   }
@@ -372,7 +407,7 @@
    "yaw": 270,
    "name": "Coin Market",
    "profession": "cartographer",
-   "greeting": "Spend coins from voting and events here. Opening soon!",
+   "greeting": "Spend coins from voting and events here.",
    "still": true,
    "desc": "Click to open this NPC"
   },
@@ -427,24 +462,24 @@
   {
    "type": "villager",
    "x": 9.5,
-   "y": 88,
-   "z": -22.5,
+   "y": 87,
+   "z": -23.5,
    "yaw": 0,
    "name": "Donator Perks",
    "profession": "merchant",
-   "greeting": "Ranks unlock more commands, homes and kits. Type /buy to see them.",
+   "greeting": "Ranks unlock more commands, homes and kits. Type /buy.",
    "still": true,
    "desc": "Click to open this NPC"
   },
   {
    "type": "villager",
-   "x": -15.5,
+   "x": -13.5,
    "y": 87,
-   "z": -36.5,
-   "yaw": 0,
+   "z": -33.5,
+   "yaw": 270,
    "name": "Start Your Adventure",
    "profession": "farmer",
-   "greeting": "Walk through the gate beside me and you'll land somewhere wild. Good luck!",
+   "greeting": "Jump down and you'll land somewhere wild. Good luck!",
    "still": true,
    "desc": "Click to open this NPC"
   },
@@ -471,192 +506,491 @@
  },
  "rtp": [
   {
+   "x": -26,
+   "y": 78,
+   "z": -38
+  },
+  {
+   "x": -26,
+   "y": 78,
+   "z": -37
+  },
+  {
+   "x": -26,
+   "y": 78,
+   "z": -36
+  },
+  {
+   "x": -26,
+   "y": 78,
+   "z": -35
+  },
+  {
+   "x": -26,
+   "y": 78,
+   "z": -34
+  },
+  {
+   "x": -26,
+   "y": 78,
+   "z": -33
+  },
+  {
+   "x": -26,
+   "y": 78,
+   "z": -32
+  },
+  {
+   "x": -26,
+   "y": 78,
+   "z": -31
+  },
+  {
+   "x": -26,
+   "y": 78,
+   "z": -30
+  },
+  {
+   "x": -25,
+   "y": 78,
+   "z": -38
+  },
+  {
+   "x": -25,
+   "y": 78,
+   "z": -37
+  },
+  {
+   "x": -25,
+   "y": 78,
+   "z": -36
+  },
+  {
+   "x": -25,
+   "y": 78,
+   "z": -35
+  },
+  {
+   "x": -25,
+   "y": 78,
+   "z": -34
+  },
+  {
+   "x": -25,
+   "y": 78,
+   "z": -33
+  },
+  {
+   "x": -25,
+   "y": 78,
+   "z": -32
+  },
+  {
+   "x": -25,
+   "y": 78,
+   "z": -31
+  },
+  {
+   "x": -25,
+   "y": 78,
+   "z": -30
+  },
+  {
+   "x": -24,
+   "y": 78,
+   "z": -38
+  },
+  {
+   "x": -24,
+   "y": 78,
+   "z": -37
+  },
+  {
+   "x": -24,
+   "y": 78,
+   "z": -36
+  },
+  {
+   "x": -24,
+   "y": 78,
+   "z": -35
+  },
+  {
+   "x": -24,
+   "y": 78,
+   "z": -34
+  },
+  {
+   "x": -24,
+   "y": 78,
+   "z": -33
+  },
+  {
+   "x": -24,
+   "y": 78,
+   "z": -32
+  },
+  {
+   "x": -24,
+   "y": 78,
+   "z": -31
+  },
+  {
+   "x": -24,
+   "y": 78,
+   "z": -30
+  },
+  {
+   "x": -23,
+   "y": 78,
+   "z": -38
+  },
+  {
+   "x": -23,
+   "y": 78,
+   "z": -37
+  },
+  {
+   "x": -23,
+   "y": 78,
+   "z": -36
+  },
+  {
+   "x": -23,
+   "y": 78,
+   "z": -35
+  },
+  {
+   "x": -23,
+   "y": 78,
+   "z": -34
+  },
+  {
+   "x": -23,
+   "y": 78,
+   "z": -33
+  },
+  {
+   "x": -23,
+   "y": 78,
+   "z": -32
+  },
+  {
+   "x": -23,
+   "y": 78,
+   "z": -31
+  },
+  {
+   "x": -23,
+   "y": 78,
+   "z": -30
+  },
+  {
+   "x": -22,
+   "y": 78,
+   "z": -38
+  },
+  {
+   "x": -22,
+   "y": 78,
+   "z": -37
+  },
+  {
+   "x": -22,
+   "y": 78,
+   "z": -36
+  },
+  {
+   "x": -22,
+   "y": 78,
+   "z": -35
+  },
+  {
+   "x": -22,
+   "y": 78,
+   "z": -34
+  },
+  {
+   "x": -22,
+   "y": 78,
+   "z": -33
+  },
+  {
+   "x": -22,
+   "y": 78,
+   "z": -32
+  },
+  {
+   "x": -22,
+   "y": 78,
+   "z": -31
+  },
+  {
+   "x": -22,
+   "y": 78,
+   "z": -30
+  },
+  {
+   "x": -21,
+   "y": 78,
+   "z": -38
+  },
+  {
+   "x": -21,
+   "y": 78,
+   "z": -37
+  },
+  {
+   "x": -21,
+   "y": 78,
+   "z": -36
+  },
+  {
+   "x": -21,
+   "y": 78,
+   "z": -35
+  },
+  {
+   "x": -21,
+   "y": 78,
+   "z": -34
+  },
+  {
+   "x": -21,
+   "y": 78,
+   "z": -33
+  },
+  {
+   "x": -21,
+   "y": 78,
+   "z": -32
+  },
+  {
+   "x": -21,
+   "y": 78,
+   "z": -31
+  },
+  {
+   "x": -21,
+   "y": 78,
+   "z": -30
+  },
+  {
+   "x": -20,
+   "y": 78,
+   "z": -38
+  },
+  {
+   "x": -20,
+   "y": 78,
+   "z": -37
+  },
+  {
+   "x": -20,
+   "y": 78,
+   "z": -36
+  },
+  {
+   "x": -20,
+   "y": 78,
+   "z": -35
+  },
+  {
+   "x": -20,
+   "y": 78,
+   "z": -34
+  },
+  {
+   "x": -20,
+   "y": 78,
+   "z": -33
+  },
+  {
+   "x": -20,
+   "y": 78,
+   "z": -32
+  },
+  {
+   "x": -20,
+   "y": 78,
+   "z": -31
+  },
+  {
+   "x": -20,
+   "y": 78,
+   "z": -30
+  },
+  {
    "x": -19,
-   "y": 87,
+   "y": 78,
+   "z": -38
+  },
+  {
+   "x": -19,
+   "y": 78,
+   "z": -37
+  },
+  {
+   "x": -19,
+   "y": 78,
+   "z": -36
+  },
+  {
+   "x": -19,
+   "y": 78,
+   "z": -35
+  },
+  {
+   "x": -19,
+   "y": 78,
+   "z": -34
+  },
+  {
+   "x": -19,
+   "y": 78,
+   "z": -33
+  },
+  {
+   "x": -19,
+   "y": 78,
    "z": -32
   },
   {
    "x": -19,
-   "y": 87,
+   "y": 78,
    "z": -31
   },
   {
    "x": -19,
-   "y": 87,
+   "y": 78,
    "z": -30
   },
   {
    "x": -18,
-   "y": 87,
+   "y": 78,
+   "z": -38
+  },
+  {
+   "x": -18,
+   "y": 78,
+   "z": -37
+  },
+  {
+   "x": -18,
+   "y": 78,
+   "z": -36
+  },
+  {
+   "x": -18,
+   "y": 78,
+   "z": -35
+  },
+  {
+   "x": -18,
+   "y": 78,
+   "z": -34
+  },
+  {
+   "x": -18,
+   "y": 78,
+   "z": -33
+  },
+  {
+   "x": -18,
+   "y": 78,
    "z": -32
   },
   {
    "x": -18,
-   "y": 87,
+   "y": 78,
    "z": -31
   },
   {
    "x": -18,
-   "y": 87,
-   "z": -30
-  },
-  {
-   "x": -17,
-   "y": 87,
-   "z": -32
-  },
-  {
-   "x": -17,
-   "y": 87,
-   "z": -31
-  },
-  {
-   "x": -17,
-   "y": 87,
-   "z": -30
-  },
-  {
-   "x": -16,
-   "y": 87,
-   "z": -32
-  },
-  {
-   "x": -16,
-   "y": 87,
-   "z": -31
-  },
-  {
-   "x": -16,
-   "y": 87,
-   "z": -30
-  },
-  {
-   "x": -15,
-   "y": 87,
-   "z": -32
-  },
-  {
-   "x": -15,
-   "y": 87,
-   "z": -31
-  },
-  {
-   "x": -15,
-   "y": 87,
-   "z": -30
-  },
-  {
-   "x": -14,
-   "y": 87,
-   "z": -32
-  },
-  {
-   "x": -14,
-   "y": 87,
-   "z": -31
-  },
-  {
-   "x": -14,
-   "y": 87,
-   "z": -30
-  },
-  {
-   "x": -13,
-   "y": 87,
-   "z": -32
-  },
-  {
-   "x": -13,
-   "y": 87,
-   "z": -31
-  },
-  {
-   "x": -13,
-   "y": 87,
-   "z": -30
-  },
-  {
-   "x": -12,
-   "y": 87,
-   "z": -32
-  },
-  {
-   "x": -12,
-   "y": 87,
-   "z": -31
-  },
-  {
-   "x": -12,
-   "y": 87,
+   "y": 78,
    "z": -30
   }
  ],
+ "mine": {
+  "x1": 3,
+  "y1": 66,
+  "z1": 20,
+  "x2": 27,
+  "y2": 74,
+  "z2": 39,
+  "ores": "stone*40,coal_ore*10,iron_ore*8,copper_ore*6,gold_ore*3,redstone_ore*3,lapis_ore*2,diamond_ore*1,emerald_ore*1"
+ },
+ "mine_warp": {
+  "x": 15.5,
+  "y": 66,
+  "z": 18.5
+ },
  "rtp_radius": 4000,
  "name": "EMBERVALE",
  "theme": "harvest",
  "tiles": [
   {
    "file": "tile_0_0",
-   "x": -80,
+   "x": -72,
    "y": 30,
-   "z": -84
+   "z": -72
   },
   {
    "file": "tile_0_1",
-   "x": -80,
+   "x": -72,
    "y": 30,
-   "z": -28
+   "z": -16
   },
   {
    "file": "tile_0_2",
-   "x": -80,
+   "x": -72,
    "y": 30,
-   "z": 28
+   "z": 40
   },
   {
    "file": "tile_1_0",
-   "x": -24,
+   "x": -16,
    "y": 30,
-   "z": -84
+   "z": -72
   },
   {
    "file": "tile_1_1",
-   "x": -24,
+   "x": -16,
    "y": 30,
-   "z": -28
+   "z": -16
   },
   {
    "file": "tile_1_2",
-   "x": -24,
+   "x": -16,
    "y": 30,
-   "z": 28
+   "z": 40
   },
   {
    "file": "tile_2_0",
-   "x": 32,
+   "x": 40,
    "y": 30,
-   "z": -84
+   "z": -72
   },
   {
    "file": "tile_2_1",
-   "x": 32,
+   "x": 40,
    "y": 30,
-   "z": -28
+   "z": -16
   },
   {
    "file": "tile_2_2",
-   "x": 32,
+   "x": 40,
    "y": 30,
-   "z": 28
+   "z": 40
   }
  ],
  "bounds": {
-  "x1": -80,
+  "x1": -72,
   "y1": 30,
-  "z1": -84,
-  "x2": 80,
-  "y2": 139,
-  "z2": 83
+  "z1": -72,
+  "x2": 72,
+  "y2": 129,
+  "z2": 72
  },
- "version": "8f186df21a8f"
+ "version": "4fc0f4056895"
 }

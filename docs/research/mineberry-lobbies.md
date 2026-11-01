@@ -105,3 +105,16 @@ Surveyed layout (hologram anchors from the entity list):
 - **Start Your Adventure** NPC and the wild portal (-15.5, 87, -33.5), north-west
 - a stone gatehouse with a portcullis to the south (0.5, 87, 35.5)
 - always dusk; spruce forest, red- and purple-roofed half-timbered houses, pumpkins, hay
+
+## Third visit: the survival lobby surveyed as a floor plan (2026-11-02)
+
+`network/lobby/data/survival1-plan.json`: top surface height and block for every second column in
+x, z -56..56 of the lobby world (read from the client's loaded chunks; the server moves idle players to an
+AFK server after a few minutes, so the survey nudges the player). What it showed:
+- ground at 86, the spawn platform at 89 (a raised cross round 0,0), streets of packed mud and mud brick
+- the **jump-in pit** at x -26..-18, z -38..-30: a dark oak framed hole, barrier floor at y 77; its board
+  reads "Jump down to get randomly teleported to wilderness in survival world / You can also type /wild"
+- a **public mine** ("Mine has been reset, new level - Normal. Teleport - /warp mine")
+- the mineshaft head (ladders, stone) south-east of the spawn, about (15, 17)
+- giant trees with canopies at 95-110 (green wool and lime terracotta), red and dark oak roofs, lakes south
+- crates along the east street at x 17.5..33.5: Limited Breeze and Mega (keys from /buy), Vote (/vote)

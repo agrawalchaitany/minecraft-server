@@ -85,6 +85,12 @@ final class Hub {
 
     int rtpRadius() { return layout.getInt("rtp_radius", 3000); }
 
+    /** The public mine: a box to refill with ore, and its weighted ores ("stone*40,coal_ore*10,..."). */
+    boolean hasMine() { return layout.contains("mine.x1"); }
+    int mine(String k) { return layout.getInt("mine." + k); }
+    String mineOres() { return layout.getString("mine.ores", "stone"); }
+    Location mineWarp() { return point("mine_warp"); }
+
     static long cell(int x, int y, int z) { return (((long) x) & 0x3FFFFFL) << 42 | (((long) z) & 0x3FFFFFL) << 20 | (y & 0xFFFFF); }
 
     int boundsY1() { return layout.getInt("bounds.y1"); }
