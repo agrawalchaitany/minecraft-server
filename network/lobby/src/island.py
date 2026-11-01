@@ -12,15 +12,16 @@ from pathlib import Path
 sys.path.insert(0, "/lobby/src")
 from world import World, fbm, rnd, FACE  # noqa: E402
 from furniture import Furnisher, DIRS, OPP  # noqa: E402
-import castle as castle_mod  # noqa: E402
+import citadel  # noqa: E402
 
 Y = 64
-W = World(-112, 20, -112, 224, 124, 224)
+W = World(-160, 20, -350, 320, 180, 510)
 OUT = Path("/lobby/island")
 SPIRE = (0, -4)
 claims = []          # (kind, a, b, c, d): areas trees and rocks stay out of
 labels = []          # floating text: x, y, z, text, colour
 layout = {"labels": labels}
+CHECKS = []          # (name, x, feet y, z): places a player must be able to walk to from spawn
 
 
 def claim_circle(x, z, r):
@@ -48,7 +49,7 @@ def label(x, y, z, text, colour="white"):
 
 def edge_r(x, z):
     t = math.atan2(z, x)
-    return 70 + 5 * math.sin(3 * t + 0.7) + 3 * math.sin(5 * t + 2.1) + 2.5 * math.sin(9 * t + 0.3) + 2 * fbm(x, z, 14, 5)
+    return 84 + 5 * math.sin(3 * t + 0.7) + 3 * math.sin(5 * t + 2.1) + 2.5 * math.sin(9 * t + 0.3) + 2 * fbm(x, z, 14, 5)
 
 
 def smooth(t):
@@ -68,7 +69,7 @@ FLATS = [  # x, z, radius, blend, level
 
 # Rectangular flats: x1, z1, x2, z2, blend, level. The castle plateau matches the castle's footprint
 # (moat included), so the ground between it and the Spire plaza slopes down to the plaza naturally.
-BOX_FLATS = [(-46, -108, 46, -40, 6, Y + 6)]
+BOX_FLATS = []
 
 
 def top_y(x, z):
@@ -93,15 +94,13 @@ TOPS = {}
 
 
 def island_frac(x, z):
-    """0 at the middle, 1 at the edge: the round main island joined to a northern lobe for the castle."""
-    main = math.hypot(x, z) / edge_r(x, z)
-    lobe = math.hypot(x / 62, (z + 72) / 42) + 0.04 * fbm(x, z, 8, 9)
-    return min(main, lobe)
+    """0 at the middle, 1 at the edge of the round main island (the Citadel has its own island to the north)."""
+    return math.hypot(x, z) / edge_r(x, z)
 
 
 def land(cx, cz, rfun, depth_max, seed, top_fn, grass="grass_block"):
     """A floating landmass: columns down from the top, teardrop underside, banded rock."""
-    R = 120
+    R = 150
     b1, b2, b3 = W.mix(UNDER_1), W.mix(UNDER_2), W.mix(UNDER_3)
     dirt = W.mix("dirt*6,coarse_dirt*1,rooted_dirt*1")
     for x in range(cx - R, cx + R + 1):
@@ -138,8 +137,8 @@ def mini_island(cx, cz, ty, r, seed, grass="grass_block"):
 
 def land_small(cx, cz, rfun, depth_max, seed, top_fn, grass):
     b1, b2 = W.mix(UNDER_1), W.mix(UNDER_2)
-    for x in range(cx - 20, cx + 21):
-        for z in range(cz - 20, cz + 21):
+    for x in range(cx - 30, cx + 31):
+        for z in range(cz - 30, cz + 31):
             e = rfun(x - cx, z - cz)
             d = math.hypot(x - cx, z - cz)
             if d > e:
@@ -642,7 +641,7 @@ def lake_and_falls():
                 W.set(x, Y + 1, z, "lily_pad")
     # The stream north to the cliff, and the waterfall off the edge.
     x = lx
-    for z in range(lz - 8, -110, -1):
+    for z in range(lz - 8, -158, -1):
         if (x, z) not in TOPS:
             break
         for dx in (0, 1):
@@ -766,14 +765,22 @@ def racing_pits():
 
 def airship():
     """Moored off the east cliff: a striped balloon, a wooden hull, a mooring tower and a gangplank."""
-    mx, mz = 72, 4                      # mooring tower on the cliff
-    sx, sy, sz = 90, Y + 14, 4          # ship centre (deck height)
+    mx, mz = head(1, 0.06, inset=3)     # mooring tower on the east cliff
+    mz = 4
+    sx, sy, sz = mx + 18, Y + 14, 4     # ship centre (deck height)
     gy = ground(mx, mz) if (mx, mz) in TOPS else Y
     for y in range(gy + 1, sy + 1):
         W.disk(mx, y, mz, 1.6, "spruce_planks" if y % 4 else "stripped_spruce_log", ring=0.8)
         W.set(mx, y, mz, "ladder[facing=west]" if False else "air")
     W.disk(mx, sy, mz, 2.6, "spruce_planks")
-    W.box(mx, gy + 1, mz, mx, sy - 1, mz, "scaffolding")
+    W.box(mx, gy + 1, mz, mx, sy, mz, "scaffolding")          # climb it; the top is level with the deck
+    for y in (gy + 1, gy + 2):                                # a doorway on the island side
+        W.set(mx - 1, y, mz, "air")
+    for dz in (-1, 0, 1):                                     # a railing round the platform
+        W.set(mx - 2, sy + 1, mz + dz, "spruce_fence")
+    for dx in (-1, 0, 1):
+        W.set(mx + dx, sy + 1, mz - 2, "spruce_fence")
+        W.set(mx + dx, sy + 1, mz + 2, "spruce_fence")
     for x in range(mx + 1, sx - 4):
         W.set(x, sy, mz, "spruce_slab[type=top]")
         W.set(x, sy + 1, mz - 1, "spruce_fence")
@@ -807,6 +814,7 @@ def airship():
             for y in range(sy + 2, by - 4):
                 W.set(sx + dx, y, sz + dz, "chain")
     label(sx, by + 8, sz, "Airship (racing)", "yellow")
+    CHECKS.append(("airship deck", sx + 5, sy + 1, sz))
 
 
 def colosseum():
@@ -843,7 +851,7 @@ def colosseum():
     # Gates at both ends, banners on poles.
     for ex in (-a, a):
         for dz in (-1, 0, 1):
-            for dx in range(-3, 4):
+            for dx in range(-3, 11):                  # through the wall and the tiers to the arena floor
                 x = cx + ex + (dx if ex < 0 else -dx)
                 for y in range(Y + 1, Y + 5):
                     W.set(x, y, cz + dz, "air")
@@ -859,114 +867,243 @@ def colosseum():
     label(cx, Y + 14, cz, "KitPvP Colosseum", "red")
 
 
-def bridge(a, b, width=1, deck="spruce_slab[type=top]", rail="spruce_fence", gaps=False):
-    (ax, ay, az), (bx, by, bz) = a, b
-    n = int(max(abs(bx - ax), abs(bz - az))) + 1
-    for i in range(n + 1):
-        t = i / n
-        x = round(ax + (bx - ax) * t)
-        z = round(az + (bz - az) * t)
-        sag = -2 * math.sin(math.pi * t)
-        y = round(ay + (by - ay) * t + sag)
-        if gaps and 0.3 < t < 0.45:
+def royal_avenue():
+    """From the Spire plaza north to the Citadel's viaduct: a broad paved avenue lined with lamps and trees."""
+    hx, hz = head(0, -1, inset=3)
+    for z in range(-31, hz - 1, -1):
+        for x in range(-4, 5):
+            if (x, z) in TOPS:
+                surface(x, z, "polished_andesite" if abs(x) < 4 and (x + z) % 2 else "stone_bricks" if abs(x) < 4 else "polished_andesite")
+                for y in range(ground(x, z) + 1, ground(x, z) + 6):
+                    W.set(x, y, z, "air")
+        claim_box(-7, z, 7, z)
+        if z % 8 == 0 and z > hz + 3:
+            for x in (-6, 6):
+                if (x, z) in TOPS:
+                    g = ground(x, z)
+                    W.box(x, g + 1, z, x, g + 3, z, "polished_andesite_wall")
+                    W.set(x, g + 4, z, "lantern")
+        elif z % 8 == 4 and z > hz + 3:
+            for x in (-7, 7):
+                if (x, z) in TOPS:
+                    g = ground(x, z)
+                    for y in range(g + 1, g + 5):
+                        W.set(x, y, z, "spruce_log")
+                    for dy in range(3, 8):
+                        W.disk(x, g + dy, z, max(0.6, 2.4 - abs(dy - 4.5) * 0.6), "spruce_leaves[persistent=true]")
+    label(0, Y + 6, -40, "To the Citadel", "gold")
+    citadel.build(W, Y, label, (hx, hz), ground(hx, hz))
+
+
+def head(dx, dz, inset=6):
+    """A bridgehead on the main island: walk out from the middle along (dx, dz) to the last land, back off inset."""
+    n = math.hypot(dx, dz)
+    last = None
+    for r in range(20, 140):
+        x, z = round(dx / n * r), round(dz / n * r)
+        if (x, z) in TOPS and island_frac(x, z) <= 1:      # the main island only, not a satellite
+            last = r
+    r = last - inset
+    return round(dx / n * r), round(dz / n * r)
+
+
+def connect_fences(cells):
+    """Fences placed in a structure don't connect by themselves; set their sides so rails have no gaps."""
+    for (x, y, z) in cells:
+        st = W.get(x, y, z)
+        if not st or not st.endswith("_fence"):
             continue
-        horiz = abs(bx - ax) >= abs(bz - az)
-        for k in range(-width, width + 1):
-            xx, zz = (x, z + k) if horiz else (x + k, z)
-            W.set(xx, y, zz, deck)
-            for yy in range(y + 1, y + 3):
-                if W.get(xx, yy, zz) is None:
-                    W.set(xx, yy, zz, "air")
-        for k in (-width - 1, width + 1):
-            xx, zz = (x, z + k) if horiz else (x + k, z)
-            W.set(xx, y + 1, zz, rail)
-            if i % 4 == 0:
-                W.set(xx, y + 2, zz, "lantern")
+        sides = []
+        for d, (ox, oz) in (("north", (0, -1)), ("south", (0, 1)), ("east", (1, 0)), ("west", (-1, 0))):
+            n = W.get(x + ox, y, z + oz)
+            if n and (n.endswith("_fence") or (W.solid(x + ox, y, z + oz) and "slab" not in n and "stairs" not in n)):
+                sides.append(f"{d}=true")
+        if sides:
+            W.set(x, y, z, f"{st}[{','.join(sides)}]")
+
+
+def bridge(a, b, width=2, wood="spruce", rail=("spruce_fence",), beam="stripped_spruce_log", ends=None):
+    """A continuous deck from land point a to land point b (x, z): every cell within `width` of the centre
+    line, so diagonal bridges have no corner gaps; the surface follows half-block slabs (no step higher
+    than half a block), railings two blocks high above the deck on both sides, lanterns, a gentle sag."""
+    (ax, az), (bx, bz) = a, b
+    ya, yb = ends or (ground(ax, az) + 1, ground(bx, bz) + 1)
+    L = math.hypot(bx - ax, bz - az)
+    ux, uz = (bx - ax) / L, (bz - az) / L
+    sag = min(2.0, L / 25)
+    deck, rails = {}, {}
+    for x in range(int(min(ax, bx)) - width - 3, int(max(ax, bx)) + width + 4):
+        for z in range(int(min(az, bz)) - width - 3, int(max(az, bz)) + width + 4):
+            t = ((x - ax) * ux + (z - az) * uz) / L
+            if not 0 <= t <= 1:
+                continue
+            d = abs((x - ax) * uz - (z - az) * ux)
+            s = round((ya + (yb - ya) * t - sag * math.sin(math.pi * t)) * 2) / 2
+            if d <= width + 0.5:
+                deck[(x, z)] = (s, t)
+            elif d <= width + 1.5:
+                rails[(x, z)] = (s, t)
+    fences = []
+    top, bottom = f"{wood}_slab[type=top]", f"{wood}_slab[type=bottom]"
+    for (x, z), (s, t) in deck.items():
+        if (x, z) in TOPS and ground(x, z) + 1 >= s - 0.5:
+            continue                                          # on land: walk on the ground
+        k = math.floor(s)
+        if s == k:
+            W.set(x, k - 1, z, top)
+        else:
+            W.set(x, k, z, bottom)
+        for y in range(k + (1 if s > k else 0), k + 4):
+            if not W.solid(x, y, z):
+                W.set(x, y, z, "air")
+    for (x, z), (s, t) in rails.items():
+        if (x, z) in deck or (x, z) in TOPS:
+            continue
+        y = math.ceil(s)
+        W.set(x, y - 1, z, beam)
+        for i, r in enumerate(rail):
+            W.set(x, y + i, z, r)
+            fences.append((x, y + i, z))
+        step = int(t * L)
+        if step % 7 == 3 and abs(((x - ax) * uz - (z - az) * ux)) > 0:
+            W.set(x, y + len(rail), z, "lantern")
+    connect_fences(fences)
+    return deck
+
+
+SKY_HEAD = BED_HEAD = ANARCHY_HEAD = None
+
+
+def plaza_disk(cx, cz, r, mat):
+    for x in range(cx - r, cx + r + 1):
+        for z in range(cz - r, cz + r + 1):
+            if math.hypot(x - cx, z - cz) <= r + 0.3 and (x, z) in TOPS:
+                surface(x, z, mat)
 
 
 def skywars():
-    isles = [(76, -60, Y + 2, 6), (93, -46, Y + 6, 5), (92, -76, Y - 1, 5), (72, -84, Y + 4, 4)]
+    """A hub island off the north-east cliff, with four cage islands round it, all joined by bridges."""
+    global SKY_HEAD
+    hx, hz, hy = 114, -86, Y + 2
+    mini_island(hx, hz, hy, 13, 39)
+    claim_circle(hx, hz, 15)
+    plaza_disk(hx, hz, 5, W.mix("polished_andesite*3,stone_bricks*2"))
+    W.box(hx, ground(hx, hz) + 1, hz, hx, ground(hx, hz) + 4, hz, "quartz_pillar")
+    W.set(hx, ground(hx, hz) + 5, hz, "sea_lantern")
+    isles = [(146, -86, Y + 3, 9), (114, -118, Y + 5, 9), (88, -110, Y + 1, 9), (140, -112, Y + 4, 8)]
     for i, (x, z, y, r) in enumerate(isles):
         mini_island(x, z, y, r, 40 + i)
-        claim_circle(x, z, r + 1)
+        claim_circle(x, z, r + 2)
         gy = ground(x, z)
         # Glass cage on a pedestal, a loot chest, and a small tree.
         W.set(x, gy + 1, z, "polished_andesite")
         W.walls(x - 1, gy + 2, z - 1, x + 1, gy + 5, z + 1, "glass")
         W.box(x - 1, gy + 6, z - 1, x + 1, gy + 6, z + 1, "glass")
-        W.set(x + 2, gy + 1, z + 2, "chest[facing=south]")
-        tx, tz = x - 2, z + 2
+        W.set(x + 3, gy + 1, z + 3, "chest[facing=south]")
+        tx, tz = x - 4, z + 3
         if (tx, tz) in TOPS:
-            for yy in range(gy + 1, gy + 5):
+            g = ground(tx, tz)
+            for yy in range(g + 1, g + 5):
                 W.set(tx, yy, tz, "oak_log")
             for dx in range(-2, 3):
                 for dz in range(-2, 3):
                     for dy in range(3, 6):
                         if abs(dx) + abs(dz) + abs(dy - 4) <= 3 and not (dx == 0 and dz == 0 and dy < 5):
-                            W.set(tx + dx, gy + dy, tz + dz, "oak_leaves[persistent=true]")
-    edge = (54, -44)
-    bridge((edge[0], Y + 1, edge[1]), (isles[0][0] - 5, isles[0][2], isles[0][1] + 3))
-    for j in (1, 2):
-        bridge((isles[0][0] + 3, isles[0][2], isles[0][1]), (isles[j][0] - 3, isles[j][2], isles[j][1]))
-    bridge((isles[2][0] - 3, isles[2][2], isles[2][1] - 2), (isles[3][0] + 3, isles[3][2], isles[3][1]))
-    label(isles[0][0], isles[0][2] + 9, isles[0][1], "SkyWars Archipelago", "aqua")
+                            W.set(tx + dx, g + dy, tz + dz, "oak_leaves[persistent=true]")
+        # Bridge from the hub to this island, landing a few blocks inside each shore.
+        n = math.hypot(x - hx, z - hz)
+        ux, uz = (x - hx) / n, (z - hz) / n
+        bridge((round(hx + ux * 8), round(hz + uz * 8)), (round(x - ux * (r - 3)), round(z - uz * (r - 3))))
+    SKY_HEAD = head(hx, hz)
+    n = math.hypot(hx - SKY_HEAD[0], hz - SKY_HEAD[1])
+    ux, uz = (hx - SKY_HEAD[0]) / n, (hz - SKY_HEAD[1]) / n
+    bridge(SKY_HEAD, (round(hx - ux * 9), round(hz - uz * 9)), width=2)
+    label(hx, ground(hx, hz) + 9, hz, "SkyWars Archipelago", "aqua")
+    CHECKS.append(("skywars hub", hx + 6, ground(hx + 6, hz) + 1, hz))
+    for i, (x, z, y, r) in enumerate(isles):
+        CHECKS.append((f"skywars isle {i}", x + 2, ground(x + 2, z) + 1, z))
 
 
 def bedwars():
-    teams = [("red", 98, 62), ("blue", 84, 48), ("lime", 70, 66), ("yellow", 86, 80)]
+    """A centre island off the south-east cliff with a diamond generator, four team islands round it."""
+    global BED_HEAD
+    cx, cz = 110, 96
+    mini_island(cx, cz, Y + 2, 11, 70)
+    claim_circle(cx, cz, 13)
+    plaza_disk(cx, cz, 4, "polished_diorite")
+    gy = ground(cx, cz)
+    W.box(cx - 1, gy + 1, cz - 1, cx + 1, gy + 1, cz + 1, "diamond_block")
+    W.set(cx, gy + 2, cz, "end_rod[facing=up]")
+    teams = [("red", 140, 96), ("blue", 110, 66), ("lime", 82, 112), ("yellow", 116, 126)]
     for i, (c, x, z) in enumerate(teams):
-        mini_island(x, z, Y + 1, 5, 60 + i)
-        claim_circle(x, z, 6)
-        gy = ground(x, z)
-        for dx in range(-2, 3):
-            for dz in range(-2, 3):
-                W.set(x + dx, gy, z + dz, f"{c}_concrete" if abs(dx) == 2 or abs(dz) == 2 else f"{c}_wool")
-        # Bed facing the middle, an iron generator, a tent.
-        W.set(x, gy + 1, z, f"{c}_bed[part=foot,facing=north]")
-        W.set(x, gy + 1, z - 1, f"{c}_bed[part=head,facing=north]")
-        W.set(x + 2, gy + 1, z + 2, "iron_block")
-        W.set(x + 2, gy + 2, z + 2, "heavy_weighted_pressure_plate")
-        for k in range(-2, 3):
-            W.set(x - 3, gy + 1, z + k, f"{c}_wool")
-            W.set(x - 3, gy + 2, z + k, f"{c}_wool")
-            W.set(x - 2, gy + 3, z + k, f"{c}_wool")
-    mini_island(84, 64, Y + 2, 3, 70)
-    W.set(84, ground(84, 64) + 1, 64, "diamond_block")
-    W.set(84, ground(84, 64) + 2, 64, "beacon" if False else "end_rod[facing=up]")
-    bridge((52, Y + 1, 46), (66, Y + 1, 64), deck="white_wool", rail="white_stained_glass_pane")
+        mini_island(x, z, Y + 1, 9, 60 + i)
+        claim_circle(x, z, 11)
+        g = ground(x, z)
+        for dx in range(-3, 4):
+            for dz in range(-3, 4):
+                if (x + dx, z + dz) in TOPS:
+                    W.set(x + dx, ground(x + dx, z + dz), z + dz, f"{c}_concrete" if max(abs(dx), abs(dz)) == 3 else f"{c}_wool")
+        W.set(x, g + 1, z, f"{c}_bed[part=foot,facing=north]")
+        W.set(x, g + 1, z - 1, f"{c}_bed[part=head,facing=north]")
+        W.set(x + 2, g + 1, z + 2, "iron_block")
+        W.set(x + 2, g + 2, z + 2, "heavy_weighted_pressure_plate")
+        for k in range(-2, 3):                     # a tent behind the bed
+            W.set(x - 4, g + 1, z + k, f"{c}_wool")
+            W.set(x - 4, g + 2, z + k, f"{c}_wool")
+            W.set(x - 3, g + 3, z + k, f"{c}_wool")
+        n = math.hypot(x - cx, z - cz)
+        ux, uz = (x - cx) / n, (z - cz) / n
+        bridge((round(cx + ux * 7), round(cz + uz * 7)), (round(x - ux * 6), round(z - uz * 6)), width=1,
+               wood="smooth_quartz", rail=(f"{c}_stained_glass", f"{c}_stained_glass"), beam=f"{c}_concrete")
+    BED_HEAD = head(cx, cz)
+    n = math.hypot(cx - BED_HEAD[0], cz - BED_HEAD[1])
+    ux, uz = (cx - BED_HEAD[0]) / n, (cz - BED_HEAD[1]) / n
+    bridge(BED_HEAD, (round(cx - ux * 7), round(cz - uz * 7)), width=2, wood="smooth_quartz",
+           rail=("white_stained_glass", "white_stained_glass"), beam="white_concrete")
+    label(cx, gy + 8, cz, "BedWars Sky Camp", "red")
+    CHECKS.append(("bedwars centre", cx + 3, ground(cx + 3, cz) + 1, cz))
     for c, x, z in teams:
-        bridge((x, Y + 1, z), (84, Y + 2, 64), width=0, deck=f"{c}_wool", rail=f"{c}_stained_glass_pane")
-    label(84, Y + 8, 64, "BedWars Sky Camp", "red")
+        CHECKS.append((f"bedwars {c}", x + 1, ground(x + 1, z + 1) + 1, z + 1))
 
 
 def anarchy():
-    cx, cz = -80, -62
-    rf = lambda dx, dz: 9 + 2 * math.sin(4 * math.atan2(dz, dx)) + 2 * fbm(dx, dz, 4, 90)
-    tf = lambda x, z: Y - 2 + int(2 * fbm(x, z, 5, 91)) + (x - cx) // 5
-    land_small(cx, cz, rf, 16, 92, tf, "netherrack")
-    for x in range(cx - 12, cx + 13):
-        for z in range(cz - 12, cz + 13):
+    """Ruins on a scorched island off the north-west cliff, reached by an old stone bridge."""
+    global ANARCHY_HEAD
+    cx, cz = -116, -98
+    rf = lambda dx, dz: 18 + 2 * math.sin(4 * math.atan2(dz, dx)) + 2 * fbm(dx, dz, 4, 90)
+    tf = lambda x, z: Y - 1 + int(2 * fbm(x, z, 5, 91))
+    land_small(cx, cz, rf, 22, 92, tf, "netherrack")
+    claim_circle(cx, cz, 20)
+    for x in range(cx - 22, cx + 23):
+        for z in range(cz - 22, cz + 23):
             if (x, z) in TOPS:
                 n = rnd(x, z, 93)
                 surface(x, z, "blackstone" if n < 0.25 else "basalt[axis=y]" if n < 0.4 else "soul_sand" if n < 0.48 else "magma_block" if n < 0.53 else "netherrack")
                 g = ground(x, z)
                 if n < 0.03:
                     W.set(x, g + 1, z, "soul_campfire[lit=true]")
-                elif n < 0.08:
-                    W.set(x, g + 1, z, "cobweb")
-    # A ruined tower, broken off at different heights.
-    for y in range(Y - 2, Y + 14):
-        for dx in range(-4, 5):
-            for dz in range(-4, 5):
+    # A ruined tower, broken off at different heights, with a way in.
+    for y in range(Y - 2, Y + 16):
+        for dx in range(-5, 6):
+            for dz in range(-5, 6):
                 d = math.hypot(dx, dz)
-                if 3 < d <= 4.2:
+                if 4 < d <= 5.2:
                     a = math.atan2(dz, dx)
-                    broken_at = Y + 4 + int(10 * (0.5 + 0.5 * math.sin(2 * a + 1)) * rnd(dx, dz, 94) ** 0.3)
+                    broken_at = Y + 4 + int(12 * (0.5 + 0.5 * math.sin(2 * a + 1)) * rnd(dx, dz, 94) ** 0.3)
                     if y <= broken_at and rnd(dx, y, dz) > 0.08:
                         W.set(cx + dx, y, cz + dz, W.mix("cracked_stone_bricks*3,mossy_stone_bricks*2,blackstone*2,cracked_polished_blackstone_bricks*2"))
-    # A broken bridge from the main island.
-    bridge((-56, Y + 1, -48), (cx + 8, Y, cz + 6), deck="cracked_stone_bricks", rail="cobblestone_wall", gaps=True)
-    label(cx, Y + 16, cz, "Anarchy Ruins", "dark_red")
+    g = ground(cx + 5, cz)
+    for dz in (-1, 0, 1):
+        for y in range(g + 1, g + 4):
+            W.set(cx + 4, y, cz + dz, "air")
+            W.set(cx + 5, y, cz + dz, "air")
+    ANARCHY_HEAD = head(cx, cz)
+    n = math.hypot(cx - ANARCHY_HEAD[0], cz - ANARCHY_HEAD[1])
+    ux, uz = (cx - ANARCHY_HEAD[0]) / n, (cz - ANARCHY_HEAD[1]) / n
+    bridge(ANARCHY_HEAD, (round(cx - ux * 14), round(cz - uz * 14)), width=2, wood="cobblestone",
+           rail=("cobblestone_wall", "cobblestone_wall"), beam="cracked_stone_bricks")
+    label(cx, Y + 18, cz, "Anarchy Ruins", "dark_red")
+    CHECKS.append(("anarchy ruins", cx + 2, ground(cx + 2, cz) + 1, cz))
 
 
 def crystal_cave():
@@ -1001,12 +1138,23 @@ def crystal_cave():
                     elif math.hypot(dx + 8, dz) < 4:
                         W.set(x, y, z, "water")
                     break
+    # The well's shaft comes down through the cave's roof: continue its ladder down a stone pillar to the floor.
+    wx, wz = layout["well"]["x"], layout["well"]["z"]
+    top = max((y for y in range(Y - 30, Y + 1) if (W.get(wx, y, wz) or "").startswith("minecraft:ladder")), default=Y - 14)
+    lowest = min(y for y in range(Y - 30, top + 1) if (W.get(wx, y, wz) or "").startswith("minecraft:ladder"))
+    floor_y = next((y for y in range(lowest - 1, Y - 40, -1) if W.solid(wx, y, wz) and not W.solid(wx, y + 1, wz)
+                    and y < cy), None)
+    if floor_y is not None:
+        for y in range(floor_y + 1, top + 1):
+            W.set(wx, y, wz, "ladder[facing=north]")
+            W.set(wx, y, wz + 1, "mossy_cobblestone")
     hx, hz = cx + a - 3, cz
     W.box(hx - 1, cy - 2, hz - 1, hx + 1, cy - 2, hz + 1, "gold_block")
     W.set(hx, cy - 1, hz, "enchanting_table")
     W.set(hx + 1, cy - 1, hz + 1, "chest[facing=west]")
     W.set(hx - 1, cy - 1, hz - 1, "bookshelf")
     layout["secret"] = {"x": hx + 0.5, "y": cy + 1, "z": hz + 0.5}
+    CHECKS.append(("crystal cave chamber", hx - 1, cy - 1, hz + 1))
     print(f"  cave: {lights} lights")
 
 
@@ -1042,8 +1190,8 @@ def castle_grounds():
 
 def trees():
     n = 0
-    for gx in range(-76, 77, 6):
-        for gz in range(-110, 77, 6):
+    for gx in range(-100, 101, 6):
+        for gz in range(-150, 101, 6):
             x = gx + int(rnd(gx, gz, 1) * 5) - 2
             z = gz + int(rnd(gx, gz, 2) * 5) - 2
             if (x, z) not in TOPS or claimed(x, z):
@@ -1109,8 +1257,7 @@ def main():
     spawn_terrace()
     print("zones")
     lake_and_falls()
-    claim_box(-44, -106, 44, -38)
-    castle_mod.build(W, Y, label)
+    royal_avenue()
     market_town()
     racing_pits()
     airship()
@@ -1124,11 +1271,10 @@ def main():
     path([(-25, -4), (-40, 0)], 2, stone)            # plaza to the town
     path([(25, -4), (30, 2)], 2, stone)              # plaza to the pits
     path([(-14, 16), (-26, 34)], 2, stone)           # plaza to the colosseum
-    path([(16, -18), (40, -36), (54, -44)], 1, stone)   # to the SkyWars bridge
-    path([(16, 12), (36, 32), (52, 46)], 1, stone)     # to the BedWars bridge
-    path([(-16, -18), (-40, -40), (-56, -48)], 1, stone)  # to the anarchy bridge
+    path([(16, -18), (40, -32)] + [SKY_HEAD], 2, stone)        # to the SkyWars bridge
+    path([(16, 12), (36, 32)] + [BED_HEAD], 2, stone)          # to the BedWars bridge
+    path([(-16, -18), (-40, -40)] + [ANARCHY_HEAD], 2, stone)  # to the anarchy bridge
     path([(0, 22), (0, 27)], 2, "polished_andesite")    # spawn steps to the plaza
-    path([(-44, -60), (-45, -44), (-45, -22), (-48, -12)], 1, stone)   # castle postern to the town
     castle_grounds()
     for x, z in ((-30, -2), (-38, 2), (28, -2), (36, 4), (-18, 22), (-24, 30), (24, -24), (34, -32), (24, 20), (32, 28), (-24, -26), (-34, -34)):
         if (x, z) in TOPS:
@@ -1145,9 +1291,26 @@ def main():
         tiles.append({"file": name, "x": W.x0 + tx, "y": W.y0, "z": W.z0 + tz})
     layout["tiles"] = tiles
     layout["bounds"] = {"x1": W.x0, "y1": W.y0, "z1": W.z0, "x2": W.x0 + W.s.size[0] - 1, "y2": W.y0 + W.s.size[1] - 1, "z2": W.z0 + W.s.size[2] - 1}
-    layout["border"] = 230
+    layout["border"] = 720
     (OUT / "layout.json").write_text(json.dumps(layout, indent=1))
     print(f"wrote {len(tiles)} tiles and layout.json")
+    if "noreach" not in sys.argv:
+        import reach
+        for name, (x, z) in (("market town", (-48, 2)), ("racing pits", (50, 4)), ("colosseum", (-36, 44))):
+            CHECKS.append((name, x, ground(x, z) + 1, z))
+        reach.check(W, (0, 68, 37), CHECKS + citadel.CHECKS)
+        if "routes" in sys.argv:
+            want = sys.argv[sys.argv.index("routes") + 1].split(";")
+            allc = {c[0]: c for c in CHECKS + citadel.CHECKS}
+            avoid = set()
+            for pt in SLOTS:                          # game portal pads (stepping on one sends you to a game)
+                tx, tz = -pt["uz"], pt["ux"]
+                for k in range(-3, 4):
+                    for m in range(-1, 2):
+                        avoid.add((pt["x"] + k * tx + m * pt["ux"], pt["z"] + k * tz + m * pt["uz"]))
+            for st in layout.get("parkour", []):
+                avoid.add((st["x"], st["z"]))
+            reach.routes(W, (0, 68, 37), [allc[w] for w in want], "/lobby/routes.json", avoid=avoid)
     if "render" in sys.argv:
         from mcstructure_mcp.assets import Assets
         from mcstructure_mcp.render import Renderer
@@ -1164,15 +1327,14 @@ def main():
                 img.save(f"/lobby/renders/island-{view}.png")
                 print("render", view, img.size)
         if "castle" in jobs:
-            c = crop(-46, -108, 46, -36, Y - 2)
+            c = crop(-112, -336, 112, -110, Y - 2)
             r.iso(c, scale=7, yaw=0).save("/lobby/renders/castle-se.png")
             # Plan cut-aways of the whole castle at ground level, then the upper ward and tower floors.
-            r.iso(crop(-36, -98, 36, -46, Y + 5, Y + 10), scale=8, yaw=0).save("/lobby/renders/castle-plan.png")
-            r.iso(crop(-33, -97, 33, -72, Y + 5, Y + 16), scale=9, yaw=0).save("/lobby/renders/castle-upper.png")
-            r.iso(crop(-33, -72, 33, -46, Y + 5, Y + 12), scale=9, yaw=0).save("/lobby/renders/castle-lower.png")
-            for cut, name in ((Y + 26, "treasury"), (Y + 33, "warroom"), (Y + 40, "study")):
-                r.iso(crop(-8, -98, 8, -83, cut - 7, cut), scale=16, yaw=0).save(f"/lobby/renders/tower-{name}.png")
-            r.iso(crop(-30, -60, 30, -24, Y - 4, Y + 30), scale=9, yaw=0).save("/lobby/renders/castle-approach.png")
+            r.iso(crop(-66, -250, 66, -170, Y + 11, Y + 19), scale=6, yaw=0).save("/lobby/renders/citadel-middle-plan.png")
+            r.iso(crop(-106, -316, 106, -138, Y + 1, Y + 9), scale=4, yaw=0).save("/lobby/renders/citadel-outer-plan.png")
+            for fl, name in ((86, "keep-0"), (94, "keep-1-throne"), (110, "keep-2"), (118, "keep-3"), (126, "keep-4")):
+                r.iso(crop(-20, -309, 20, -269, fl, fl + 6), scale=12, yaw=0).save(f"/lobby/renders/{name}.png")
+            r.iso(crop(-20, -175, 20, -110, Y - 30, Y + 40), scale=6, yaw=0).save("/lobby/renders/citadel-approach.png")
             r.iso(c, scale=7, yaw=180).save("/lobby/renders/castle-nw.png")
             print("castle renders done")
         if "town" in jobs:

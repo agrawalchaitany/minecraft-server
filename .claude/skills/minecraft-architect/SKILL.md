@@ -35,6 +35,13 @@ Network plugin places in the lobby. Everything runs in Docker; never install too
 8. **Deploy and test in game.** Back up the lobby, check the backup succeeded, rebuild, then walk it
    with the test bot (stairs climbed, doors passed, portals triggered).
 
+## Research first, build at full scale
+
+Before designing a building, look up real examples (dimensions, plan, how people move through it, what each
+room holds) and write the brief with them, as in `docs/citadel-design.md`. Build at real size: a great hall
+is 40-70 m long and 15-25 m high, a keep 30-40 m square, curtain walls 15-20 m. Small, generic versions
+read as toys.
+
 ## Scale (1 block = 1 m)
 
 | Element | Size |
@@ -92,9 +99,19 @@ docker run --rm -v "$PWD/network/lobby:/lobby" --entrypoint python local/lobby-d
 - Deploy: bump `HUB_VERSION` in `plugins/network/src/NetworkPlugin.java`, `docker compose build lobby`,
   back up (`docker compose exec -T lobby entrypoint backup-now`, check it succeeded), then
   `docker compose up -d --no-build --force-recreate --wait lobby`.
+- **Reachability.** Generating the island runs `src/reach.py` from spawn: register every room, walk and tower
+  top with `check(name, x, feet_y, z)` (towers register themselves) and fix every UNREACHABLE line. It moves
+  like a player (half-block steps, 1-block jumps, drops, ladders, water, doors) with no diagonal corner hops.
+- **Walk it for real.** `island.py routes "a;b;c"` writes `routes.json`; `network/mcp/drive.py` steers the
+  camera client along them with its movement keys (no teleport), opening doors, a screenshot per stop.
 - **Look in game** with the headless camera client (`network/camera`, see `network/mcp/README.md`): put it
   in spectator, `tp` it to each room and take screenshots with `network/mcp/call.py`. Renders miss lighting
   and walking problems; dark rooms, blocked doorways and cramped paths show up here.
 - Lobby players hold the menu compass: right-clicking an interactable block (door, chest, bell) uses the
-  block, so doors work; test them with the bot (it must open doors itself).
+  block, so doors work.
+- Bridges: build them with `bridge()` in `island.py` (a continuous deck, half-slab steps, railings two high).
+  A line of single blocks drawn diagonally only touches at corners and players fall through.
+- The Citadel lives in `src/citadel*.py`: `citadel_lib.py` has walls along polygons, towers (spiral stairs,
+  doorways onto any wall that meets them), gates, glacis, lancets, rose windows, palm vaults, a grand square
+  stair and statues.
 - Never `forceload remove` areas in the lobby: the plugin force-loads the chunks that hold labels.

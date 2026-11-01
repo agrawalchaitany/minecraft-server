@@ -62,6 +62,10 @@ docker compose -f network/compose.yaml exec -T lobby rcon-cli "tp Tester1204 0.5
 python3 network/mcp/call.py fabric --shot shot.png '{"name":"take_screenshot","arguments":{}}'
 ```
 
+`network/mcp/drive.py routes.json shots/` walks the camera along routes exported by the island generator
+(`island.py routes "courtyard;throne dais;..."`), pressing its movement keys through the mod's reflection
+tools, so the walk uses the real game's physics.
+
 The camera is disconnected whenever the lobby restarts; `docker compose restart camera` and log in again.
 
 ## Known limits
