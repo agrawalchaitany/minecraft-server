@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 
-from world import FACE
+from world import FACE, rnd
 
 Y = 64
 CX, CZ, A, B = -195, 230, 45, 37
@@ -96,6 +96,54 @@ def build(I):
         top = Y + H + (12 if 2.2 < math.atan2(math.sin(a), math.cos(a)) < 2.8 else 0)
         W.set(x, top + 1, z, "campfire[lit=true]")
     print(f"  arena: {W.cobwebs(CX - A, Y + 1, CZ - B, CX + A, Y + H + 12, CZ + B, chance=0.3, seed=21)} cobwebs")
+    # The emperor's box (the pulvinar), midway up the north side: a canopy, a throne, guards.
+    bz = CZ - round(B * 0.74)
+    tier_y = Y + 1 + int((0.74 - 0.55) / 0.38 * (H - 2))
+    for x in range(CX - 5, CX + 6):
+        for z in range(bz - 2, bz + 3):
+            for y in range(Y, tier_y + 1):
+                W.set(x, y, z, stone)
+            W.set(x, tier_y + 1, z, "purple_carpet" if abs(x - CX) < 4 else "air")
+            for y in range(tier_y + 2, tier_y + 6):
+                W.set(x, y, z, "air")
+            W.set(x, tier_y + 6, z, "purple_wool" if (x + z) % 2 else "yellow_wool")
+        W.set(x, tier_y + 1, bz + 2, "sandstone_wall")
+    for x in (CX - 5, CX + 5):
+        for z in (bz - 2, bz + 2):
+            W.box(x, tier_y + 1, z, x, tier_y + 5, z, "quartz_pillar")
+    W.set(CX, tier_y + 1, bz - 1, "quartz_stairs[facing=north]")
+    W.set(CX - 1, tier_y + 1, bz - 1, "gold_block")
+    W.set(CX + 1, tier_y + 1, bz - 1, "gold_block")
+    I.label(CX, tier_y + 8, bz, "The Emperor's Box", "light_purple")
+    I.mob("villager", CX, tier_y + 1, bz - 1, yaw=0, job="emperor", seated=True)
+    # Kit racks inside each gate: weapons and armour on display, chests of kits.
+    for (ux, uz) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        k = int((A if ux else B) * 0.62)
+        for w in (-3, 3):
+            x = CX + ux * k + (w if uz else 0)
+            z = CZ + uz * k + (w if ux else 0)
+            W.set(x, Y + 1, z, "chest[facing=" + ("east" if ux < 0 else "west" if ux > 0 else "south" if uz < 0 else "north") + "]")
+            W.set(x, Y + 2, z, "barrel[facing=up]")
+            x2 = CX + ux * (k + 2) + (w if uz else 0)
+            z2 = CZ + uz * (k + 2) + (w if ux else 0)
+            W.set(x2, Y + 1, z2, "anvil[facing=north]" if ux else "anvil[facing=east]")
+            W.set(x2, Y + 2, z2, "grindstone[face=floor,facing=north]")
+    # The crowd: a spectator on roughly one seat in twenty-five, facing the arena floor.
+    n = 0
+    for dx in range(-A, A + 1):
+        for dz in range(-B, B + 1):
+            e = math.hypot(dx / A, dz / B)
+            if not 0.58 < e < 0.92 or rnd(dx, dz, 47) > 0.04:
+                continue
+            x, z = CX + dx, CZ + dz
+            for y in range(Y + 1, Y + H + 1):
+                st = W.get(x, y, z) or ""
+                if st.startswith("minecraft:smooth_sandstone_stairs") and W.get(x, y + 1, z) in (None, "minecraft:air"):
+                    yaw = math.degrees(math.atan2(-(CX - x), CZ - z))
+                    I.mob("villager", x, y, z, yaw=round(yaw), job="crowd", seated=True)
+                    n += 1
+                    break
+    print(f"  arena: {n} spectators")
     for dx, dz in ((-10, -5), (10, 5), (0, 8), (-4, -8)):
         W.set(CX + dx, Y + 1, CZ + dz, "target")
         W.set(CX + dx, Y + 2, CZ + dz, "carved_pumpkin[facing=south]")

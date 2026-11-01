@@ -1052,6 +1052,13 @@
   },
   {
    "x": -194.5,
+   "y": 79,
+   "z": 203.5,
+   "text": "The Emperor's Box",
+   "colour": "light_purple"
+  },
+  {
+   "x": -194.5,
    "y": 98,
    "z": 230.5,
    "text": "KitPvP Arena",
@@ -1248,7 +1255,7 @@
   },
   {
    "type": "villager",
-   "x": -167.5,
+   "x": -175.5,
    "y": 66,
    "z": 61.5,
    "yaw": 0,
@@ -1259,7 +1266,7 @@
   },
   {
    "type": "villager",
-   "x": -150.5,
+   "x": -157.5,
    "y": 66,
    "z": 61.5,
    "yaw": 0,
@@ -1310,35 +1317,35 @@
   },
   {
    "type": "cat",
-   "x": -229.5,
+   "x": -230.5,
    "y": 66,
-   "z": 61.5,
+   "z": 59.5,
    "yaw": 0
   },
   {
    "type": "cat",
-   "x": -169.5,
+   "x": -170.5,
+   "y": 66,
+   "z": 69.5,
+   "yaw": 0
+  },
+  {
+   "type": "cat",
+   "x": -214.5,
    "y": 67,
-   "z": 70.5,
-   "yaw": 0
-  },
-  {
-   "type": "cat",
-   "x": -215.5,
-   "y": 66,
    "z": 30.5,
    "yaw": 0
   },
   {
    "type": "cat",
-   "x": -140.5,
-   "y": 66,
-   "z": -20.5,
+   "x": -139.5,
+   "y": 67,
+   "z": -19.5,
    "yaw": 0
   },
   {
    "type": "villager",
-   "x": 144.5,
+   "x": 141.5,
    "y": 65,
    "z": -16.5,
    "yaw": 0,
@@ -1348,9 +1355,9 @@
   },
   {
    "type": "villager",
-   "x": 158.5,
+   "x": 155.5,
    "y": 65,
-   "z": -23.5,
+   "z": -24.5,
    "yaw": 0,
    "name": "Mechanic",
    "profession": "toolsmith",
@@ -1358,9 +1365,9 @@
   },
   {
    "type": "villager",
-   "x": 168.5,
+   "x": 166.5,
    "y": 65,
-   "z": -26.5,
+   "z": -27.5,
    "yaw": 0,
    "name": "Mechanic",
    "profession": "toolsmith",
@@ -1368,9 +1375,9 @@
   },
   {
    "type": "villager",
-   "x": 178.5,
+   "x": 176.5,
    "y": 65,
-   "z": -28.5,
+   "z": -30.5,
    "yaw": 0,
    "name": "Mechanic",
    "profession": "toolsmith",
@@ -1378,9 +1385,9 @@
   },
   {
    "type": "villager",
-   "x": 188.5,
+   "x": 186.5,
    "y": 65,
-   "z": -31.5,
+   "z": -32.5,
    "yaw": 0,
    "name": "Mechanic",
    "profession": "toolsmith",
@@ -1388,9 +1395,9 @@
   },
   {
    "type": "villager",
-   "x": 198.5,
+   "x": 195.5,
    "y": 65,
-   "z": -33.5,
+   "z": -35.5,
    "yaw": 0,
    "name": "Mechanic",
    "profession": "toolsmith",
@@ -1398,9 +1405,9 @@
   },
   {
    "type": "villager",
-   "x": 207.5,
+   "x": 205.5,
    "y": 65,
-   "z": -36.5,
+   "z": -37.5,
    "yaw": 0,
    "name": "Mechanic",
    "profession": "toolsmith",
@@ -1408,9 +1415,9 @@
   },
   {
    "type": "villager",
-   "x": 217.5,
+   "x": 215.5,
    "y": 65,
-   "z": -38.5,
+   "z": -39.5,
    "yaw": 0,
    "name": "Mechanic",
    "profession": "toolsmith",
@@ -1418,7 +1425,17 @@
   },
   {
    "type": "villager",
-   "x": 230.5,
+   "x": 226.5,
+   "y": 65,
+   "z": -42.5,
+   "yaw": 0,
+   "name": "Mechanic",
+   "profession": "toolsmith",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 246.5,
    "y": 65,
    "z": -40.5,
    "yaw": 0,
@@ -1428,13 +1445,724 @@
   },
   {
    "type": "villager",
-   "x": 250.5,
-   "y": 65,
-   "z": -35.5,
+   "x": 146.5,
+   "y": 77,
+   "z": -17.5,
    "yaw": 0,
-   "name": "Mechanic",
-   "profession": "toolsmith",
+   "name": "Hospitality Host",
+   "profession": "merchant",
+   "greeting": "Lunch is served on the top floor. Best view of the start!",
    "still": true
+  },
+  {
+   "type": "villager",
+   "x": 186.5,
+   "y": 70.5,
+   "z": 5.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 186.5,
+   "y": 65.5,
+   "z": 0.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 188.5,
+   "y": 65.5,
+   "z": 0.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 190.5,
+   "y": 69.5,
+   "z": 3.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 198.5,
+   "y": 66.5,
+   "z": -1.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 199.5,
+   "y": 69.5,
+   "z": 1.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 202.5,
+   "y": 67.5,
+   "z": -1.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 211.5,
+   "y": 66.5,
+   "z": -4.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 214.5,
+   "y": 70.5,
+   "z": -1.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 214.5,
+   "y": 65.5,
+   "z": -6.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 216.5,
+   "y": 67.5,
+   "z": -4.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 217.5,
+   "y": 69.5,
+   "z": -2.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 217.5,
+   "y": 70.5,
+   "z": -1.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 218.5,
+   "y": 67.5,
+   "z": -5.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 220.5,
+   "y": 66.5,
+   "z": -6.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 220.5,
+   "y": 67.5,
+   "z": -5.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 224.5,
+   "y": 68.5,
+   "z": -5.5,
+   "yaw": 167,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 197.5,
+   "y": 70.5,
+   "z": 224.5,
+   "yaw": 41,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 195.5,
+   "y": 68.5,
+   "z": 225.5,
+   "yaw": 40,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 188.5,
+   "y": 65.5,
+   "z": 224.5,
+   "yaw": 37,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 190.5,
+   "y": 69.5,
+   "z": 220.5,
+   "yaw": 37,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 188.5,
+   "y": 67.5,
+   "z": 221.5,
+   "yaw": 37,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 187.5,
+   "y": 67.5,
+   "z": 220.5,
+   "yaw": 37,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 186.5,
+   "y": 67.5,
+   "z": 219.5,
+   "yaw": 37,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 185.5,
+   "y": 69.5,
+   "z": 216.5,
+   "yaw": 39,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 180.5,
+   "y": 66.5,
+   "z": 216.5,
+   "yaw": 40,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 179.5,
+   "y": 69.5,
+   "z": 211.5,
+   "yaw": 41,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 177.5,
+   "y": 68.5,
+   "z": 211.5,
+   "yaw": 41,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 174.5,
+   "y": 65.5,
+   "z": 212.5,
+   "yaw": 41,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 177.5,
+   "y": 70.5,
+   "z": 208.5,
+   "yaw": 41,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 128.5,
+   "y": 70.5,
+   "z": 161.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 133.5,
+   "y": 65.5,
+   "z": 163.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 136.5,
+   "y": 66.5,
+   "z": 156.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 137.5,
+   "y": 65.5,
+   "z": 156.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 135.5,
+   "y": 68.5,
+   "z": 153.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 136.5,
+   "y": 68.5,
+   "z": 152.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 135.5,
+   "y": 69.5,
+   "z": 151.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 139.5,
+   "y": 66.5,
+   "z": 150.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 138.5,
+   "y": 68.5,
+   "z": 148.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 139.5,
+   "y": 70.5,
+   "z": 142.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 141.5,
+   "y": 68.5,
+   "z": 142.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 144.5,
+   "y": 65.5,
+   "z": 142.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 230.5,
+   "y": 65.5,
+   "z": 124.5,
+   "yaw": 133,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 234.5,
+   "y": 70.5,
+   "z": 126.5,
+   "yaw": 133,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 233.5,
+   "y": 68.5,
+   "z": 124.5,
+   "yaw": 133,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 192.5,
+   "y": 69.5,
+   "z": 61.5,
+   "yaw": -147,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 190.5,
+   "y": 69.5,
+   "z": 60.5,
+   "yaw": -147,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 187.5,
+   "y": 70.5,
+   "z": 59.5,
+   "yaw": -147,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 189.5,
+   "y": 65.5,
+   "z": 54.5,
+   "yaw": -147,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 182.5,
+   "y": 70.5,
+   "z": 56.5,
+   "yaw": -147,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 184.5,
+   "y": 65.5,
+   "z": 51.5,
+   "yaw": -147,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 179.5,
+   "y": 70.5,
+   "z": 53.5,
+   "yaw": -147,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 177.5,
+   "y": 67.5,
+   "z": 49.5,
+   "yaw": -147,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 268.5,
+   "y": 66.5,
+   "z": 194.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 271.5,
+   "y": 70.5,
+   "z": 199.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 270.5,
+   "y": 70.5,
+   "z": 202.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 268.5,
+   "y": 69.5,
+   "z": 204.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 269.5,
+   "y": 70.5,
+   "z": 204.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 265.5,
+   "y": 66.5,
+   "z": 204.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 264.5,
+   "y": 66.5,
+   "z": 205.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 266.5,
+   "y": 68.5,
+   "z": 207.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 264.5,
+   "y": 66.5,
+   "z": 207.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 263.5,
+   "y": 67.5,
+   "z": 211.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 261.5,
+   "y": 65.5,
+   "z": 212.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 262.5,
+   "y": 67.5,
+   "z": 214.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 263.5,
+   "y": 68.5,
+   "z": 215.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 262.5,
+   "y": 67.5,
+   "z": 215.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 261.5,
+   "y": 67.5,
+   "z": 216.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 263.5,
+   "y": 70.5,
+   "z": 221.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 259.5,
+   "y": 66.5,
+   "z": 220.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 262.5,
+   "y": 69.5,
+   "z": 221.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
   },
   {
    "type": "villager",
@@ -1679,6 +2407,1116 @@
    "y": 66,
    "z": 327.5,
    "yaw": 0
+  },
+  {
+   "type": "villager",
+   "x": -194.5,
+   "y": 72.5,
+   "z": 202.5,
+   "yaw": 0,
+   "still": true,
+   "seated": true,
+   "profession": "emperor"
+  },
+  {
+   "type": "villager",
+   "x": -235.5,
+   "y": 78.5,
+   "z": 229.5,
+   "yaw": -89,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -235.5,
+   "y": 78.5,
+   "z": 232.5,
+   "yaw": -93,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -234.5,
+   "y": 77.5,
+   "z": 230.5,
+   "yaw": -90,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -233.5,
+   "y": 76.5,
+   "z": 232.5,
+   "yaw": -93,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -231.5,
+   "y": 75.5,
+   "z": 232.5,
+   "yaw": -93,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -231.5,
+   "y": 76.5,
+   "z": 241.5,
+   "yaw": -107,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -230.5,
+   "y": 74.5,
+   "z": 228.5,
+   "yaw": -87,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -229.5,
+   "y": 73.5,
+   "z": 229.5,
+   "yaw": -88,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -229.5,
+   "y": 73.5,
+   "z": 233.5,
+   "yaw": -95,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -229.5,
+   "y": 74.5,
+   "z": 236.5,
+   "yaw": -100,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -229.5,
+   "y": 74.5,
+   "z": 239.5,
+   "yaw": -104,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -228.5,
+   "y": 72.5,
+   "z": 226.5,
+   "yaw": -83,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -228.5,
+   "y": 75.5,
+   "z": 244.5,
+   "yaw": -112,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -227.5,
+   "y": 75.5,
+   "z": 216.5,
+   "yaw": -67,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -227.5,
+   "y": 72.5,
+   "z": 224.5,
+   "yaw": -80,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -225.5,
+   "y": 71.5,
+   "z": 238.5,
+   "yaw": -104,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -224.5,
+   "y": 74.5,
+   "z": 247.5,
+   "yaw": -120,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -222.5,
+   "y": 72.5,
+   "z": 214.5,
+   "yaw": -60,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -222.5,
+   "y": 71.5,
+   "z": 216.5,
+   "yaw": -63,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -222.5,
+   "y": 78.5,
+   "z": 255.5,
+   "yaw": -132,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -221.5,
+   "y": 71.5,
+   "z": 214.5,
+   "yaw": -59,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -221.5,
+   "y": 67.5,
+   "z": 233.5,
+   "yaw": -96,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -221.5,
+   "y": 74.5,
+   "z": 250.5,
+   "yaw": -127,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -219.5,
+   "y": 68.5,
+   "z": 218.5,
+   "yaw": -64,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -219.5,
+   "y": 67.5,
+   "z": 220.5,
+   "yaw": -68,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -219.5,
+   "y": 70.5,
+   "z": 245.5,
+   "yaw": -121,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -219.5,
+   "y": 71.5,
+   "z": 248.5,
+   "yaw": -126,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -219.5,
+   "y": 74.5,
+   "z": 252.5,
+   "yaw": -131,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -217.5,
+   "y": 70.5,
+   "z": 247.5,
+   "yaw": -126,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -217.5,
+   "y": 72.5,
+   "z": 249.5,
+   "yaw": -130,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -217.5,
+   "y": 78.5,
+   "z": 258.5,
+   "yaw": -141,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -216.5,
+   "y": 73.5,
+   "z": 207.5,
+   "yaw": -44,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -216.5,
+   "y": 66.5,
+   "z": 243.5,
+   "yaw": -121,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -213.5,
+   "y": 66.5,
+   "z": 215.5,
+   "yaw": -52,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -211.5,
+   "y": 69.5,
+   "z": 209.5,
+   "yaw": -39,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -210.5,
+   "y": 78.5,
+   "z": 261.5,
+   "yaw": -153,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -209.5,
+   "y": 73.5,
+   "z": 204.5,
+   "yaw": -30,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -209.5,
+   "y": 68.5,
+   "z": 210.5,
+   "yaw": -37,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -209.5,
+   "y": 77.5,
+   "z": 261.5,
+   "yaw": -154,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -208.5,
+   "y": 78.5,
+   "z": 262.5,
+   "yaw": -156,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -207.5,
+   "y": 76.5,
+   "z": 200.5,
+   "yaw": -23,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -207.5,
+   "y": 73.5,
+   "z": 203.5,
+   "yaw": -26,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -207.5,
+   "y": 66.5,
+   "z": 249.5,
+   "yaw": -146,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -206.5,
+   "y": 72.5,
+   "z": 256.5,
+   "yaw": -155,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -205.5,
+   "y": 69.5,
+   "z": 207.5,
+   "yaw": -26,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -205.5,
+   "y": 67.5,
+   "z": 209.5,
+   "yaw": -28,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -203.5,
+   "y": 75.5,
+   "z": 200.5,
+   "yaw": -17,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -203.5,
+   "y": 70.5,
+   "z": 255.5,
+   "yaw": -160,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -202.5,
+   "y": 68.5,
+   "z": 253.5,
+   "yaw": -161,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -202.5,
+   "y": 70.5,
+   "z": 255.5,
+   "yaw": -162,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -201.5,
+   "y": 67.5,
+   "z": 208.5,
+   "yaw": -18,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -200.5,
+   "y": 71.5,
+   "z": 256.5,
+   "yaw": -167,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -199.5,
+   "y": 72.5,
+   "z": 258.5,
+   "yaw": -170,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -198.5,
+   "y": 76.5,
+   "z": 198.5,
+   "yaw": -7,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -198.5,
+   "y": 72.5,
+   "z": 258.5,
+   "yaw": -172,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -193.5,
+   "y": 76.5,
+   "z": 198.5,
+   "yaw": 2,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -193.5,
+   "y": 74.5,
+   "z": 260.5,
+   "yaw": 178,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -192.5,
+   "y": 74.5,
+   "z": 260.5,
+   "yaw": 176,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -191.5,
+   "y": 76.5,
+   "z": 198.5,
+   "yaw": 5,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -191.5,
+   "y": 75.5,
+   "z": 199.5,
+   "yaw": 6,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -190.5,
+   "y": 68.5,
+   "z": 206.5,
+   "yaw": 9,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -188.5,
+   "y": 66.5,
+   "z": 251.5,
+   "yaw": 164,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -186.5,
+   "y": 68.5,
+   "z": 253.5,
+   "yaw": 161,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -184.5,
+   "y": 75.5,
+   "z": 260.5,
+   "yaw": 162,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -183.5,
+   "y": 77.5,
+   "z": 262.5,
+   "yaw": 161,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -182.5,
+   "y": 75.5,
+   "z": 201.5,
+   "yaw": 22,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -181.5,
+   "y": 77.5,
+   "z": 261.5,
+   "yaw": 157,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -180.5,
+   "y": 71.5,
+   "z": 254.5,
+   "yaw": 150,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -178.5,
+   "y": 73.5,
+   "z": 204.5,
+   "yaw": 32,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -178.5,
+   "y": 68.5,
+   "z": 250.5,
+   "yaw": 141,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -177.5,
+   "y": 70.5,
+   "z": 208.5,
+   "yaw": 38,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -177.5,
+   "y": 75.5,
+   "z": 258.5,
+   "yaw": 149,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -173.5,
+   "y": 74.5,
+   "z": 206.5,
+   "yaw": 41,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -173.5,
+   "y": 75.5,
+   "z": 256.5,
+   "yaw": 141,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -172.5,
+   "y": 70.5,
+   "z": 248.5,
+   "yaw": 129,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -172.5,
+   "y": 73.5,
+   "z": 252.5,
+   "yaw": 135,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -171.5,
+   "y": 78.5,
+   "z": 202.5,
+   "yaw": 39,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -171.5,
+   "y": 73.5,
+   "z": 208.5,
+   "yaw": 46,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -171.5,
+   "y": 74.5,
+   "z": 253.5,
+   "yaw": 135,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -170.5,
+   "y": 68.5,
+   "z": 216.5,
+   "yaw": 60,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -170.5,
+   "y": 70.5,
+   "z": 246.5,
+   "yaw": 124,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -169.5,
+   "y": 68.5,
+   "z": 218.5,
+   "yaw": 64,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -169.5,
+   "y": 70.5,
+   "z": 246.5,
+   "yaw": 123,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -169.5,
+   "y": 72.5,
+   "z": 249.5,
+   "yaw": 127,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -168.5,
+   "y": 77.5,
+   "z": 205.5,
+   "yaw": 46,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -168.5,
+   "y": 71.5,
+   "z": 247.5,
+   "yaw": 123,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -168.5,
+   "y": 76.5,
+   "z": 254.5,
+   "yaw": 133,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -167.5,
+   "y": 68.5,
+   "z": 220.5,
+   "yaw": 70,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -166.5,
+   "y": 75.5,
+   "z": 251.5,
+   "yaw": 127,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -166.5,
+   "y": 78.5,
+   "z": 253.5,
+   "yaw": 129,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -165.5,
+   "y": 72.5,
+   "z": 215.5,
+   "yaw": 63,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -165.5,
+   "y": 68.5,
+   "z": 227.5,
+   "yaw": 84,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -165.5,
+   "y": 69.5,
+   "z": 236.5,
+   "yaw": 102,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -164.5,
+   "y": 70.5,
+   "z": 236.5,
+   "yaw": 101,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -163.5,
+   "y": 72.5,
+   "z": 219.5,
+   "yaw": 70,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -163.5,
+   "y": 70.5,
+   "z": 235.5,
+   "yaw": 99,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -163.5,
+   "y": 74.5,
+   "z": 246.5,
+   "yaw": 117,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -163.5,
+   "y": 76.5,
+   "z": 249.5,
+   "yaw": 122,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -162.5,
+   "y": 72.5,
+   "z": 239.5,
+   "yaw": 106,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -162.5,
+   "y": 77.5,
+   "z": 249.5,
+   "yaw": 121,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -161.5,
+   "y": 75.5,
+   "z": 215.5,
+   "yaw": 66,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -161.5,
+   "y": 73.5,
+   "z": 221.5,
+   "yaw": 75,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -161.5,
+   "y": 72.5,
+   "z": 225.5,
+   "yaw": 81,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -159.5,
+   "y": 74.5,
+   "z": 223.5,
+   "yaw": 79,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -159.5,
+   "y": 78.5,
+   "z": 248.5,
+   "yaw": 117,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -157.5,
+   "y": 78.5,
+   "z": 216.5,
+   "yaw": 69,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -157.5,
+   "y": 77.5,
+   "z": 217.5,
+   "yaw": 71,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -156.5,
+   "y": 78.5,
+   "z": 218.5,
+   "yaw": 72,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -156.5,
+   "y": 76.5,
+   "z": 238.5,
+   "yaw": 102,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
+  },
+  {
+   "type": "villager",
+   "x": -154.5,
+   "y": 77.5,
+   "z": 232.5,
+   "yaw": 93,
+   "still": true,
+   "seated": true,
+   "profession": "crowd"
   },
   {
    "type": "villager",

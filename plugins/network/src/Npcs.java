@@ -38,7 +38,7 @@ final class Npcs implements Listener {
     static final String TAG = "lobby_npc";
 
     private record Spec(EntityType type, Location at, String name, String profession, boolean still, boolean baby,
-                        String greeting, boolean person) {}
+                        String greeting, boolean person, boolean seated) {}
 
     private final World world;
     private final Logger log;
@@ -60,7 +60,7 @@ final class Npcs implements Listener {
             }
             Location at = new Location(world, d(m, "x"), d(m, "y"), d(m, "z"), (float) d(m, "yaw"), 0f);
             specs.add(new Spec(type, at, s(m, "name"), s(m, "profession"), Boolean.TRUE.equals(m.get("still")),
-                    Boolean.TRUE.equals(m.get("baby")), s(m, "greeting"), person));
+                    Boolean.TRUE.equals(m.get("baby")), s(m, "greeting"), person, Boolean.TRUE.equals(m.get("seated"))));
             byChunk.computeIfAbsent(key(at.getBlockX() >> 4, at.getBlockZ() >> 4), k -> new ArrayList<>()).add(specs.size() - 1);
         }
         alive = new UUID[specs.size()];
@@ -131,10 +131,12 @@ final class Npcs implements Listener {
 
     private Entity spawnPerson(Spec s) {
         String who = s.name() == null ? s.profession() == null ? "folk" : s.profession() : s.name();
-        int h = Math.abs(who.hashCode());
+        boolean crowd = s.name() == null && s.seated();
+        // a crowd member's look comes from its seat, so neighbours differ
+        int h = Math.abs((crowd ? who + s.at().getBlockX() + "," + s.at().getBlockZ() : who).hashCode());
         String skin = SKINS[h % SKINS.length];
         boolean slim = (h / SKINS.length) % 2 == 1;
-        return world.spawn(s.at(), org.bukkit.entity.Mannequin.class, mq -> {
+        org.bukkit.entity.Mannequin person = world.spawn(s.at(), org.bukkit.entity.Mannequin.class, mq -> {
             mq.addScoreboardTag(TAG);
             mq.setPersistent(false);
             mq.setInvulnerable(true);
@@ -147,18 +149,48 @@ final class Npcs implements Listener {
                             .model(slim ? org.bukkit.profile.PlayerTextures.SkinModel.SLIM
                                     : org.bukkit.profile.PlayerTextures.SkinModel.CLASSIC))
                     .build());
-            Role r = Role.of(who, s.profession());
-            mq.setDescription(Component.text(r.title, NamedTextColor.GRAY));
+            Role r = crowd ? Role.crowd(s.profession(), h) : Role.of(who, s.profession());
+            mq.setDescription(crowd ? null : Component.text(r.title, NamedTextColor.GRAY));
             if (s.name() != null) {
                 mq.customName(Component.text(s.name(), NamedTextColor.GOLD));
                 mq.setCustomNameVisible(true);
             }
             r.dress(mq.getEquipment());
         });
+        if (s.seated()) {
+            // Sit them down: ride an invisible marker stand placed in the seat.
+            org.bukkit.entity.ArmorStand seat = world.spawn(s.at().clone().add(0, -0.05, 0), org.bukkit.entity.ArmorStand.class, st -> {
+                st.addScoreboardTag(TAG);
+                st.setPersistent(false);
+                st.setInvisible(true);
+                st.setMarker(true);
+                st.setGravity(false);
+                st.setInvulnerable(true);
+                st.setSilent(true);
+                st.setRotation(s.at().getYaw(), 0);
+            });
+            seat.addPassenger(person);
+        }
+        return person;
     }
+
+
 
     /** What a townsperson wears and carries, from their name or trade. */
     private record Role(String title, String hand, String head, String chest, int colour, String offhand) {
+        static Role crowd(String job, int h) {
+            int[] colours = {0xB02E26, 0x3C44AA, 0xFED83D, 0x5E7C16, 0xF9801D, 0x8932B8, 0x169C9C, 0xF9FFFE, 0x1D1D21, 0xC74EBD};
+            int col = colours[(h / 7) % colours.length];
+            if ("emperor".equals(job))
+                return new Role("The Emperor", "golden_sword", "golden_helmet", "leather_chestplate", 0x8932B8, null);
+            if ("fan".equals(job)) {
+                String[] flags = {"red_banner", "orange_banner", "light_blue_banner", "blue_banner", "lime_banner", "yellow_banner", null, null, null};
+                return new Role("Fan", flags[(h / 3) % flags.length], (h % 5 == 0) ? "leather_helmet" : null, "leather_chestplate", col, null);
+            }
+            String[] snacks = {null, null, "bread", "apple", null, "cookie", null};
+            return new Role("Spectator", snacks[(h / 3) % snacks.length], null, "leather_chestplate", col, null);
+        }
+
         static Role of(String name, String job) {
             String n = name.toLowerCase();
             if (n.contains("christmas")) return new Role("Father Christmas", "cake", "leather_helmet", "leather_chestplate", 0xB02E26, null);

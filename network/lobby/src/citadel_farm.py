@@ -496,6 +496,9 @@ def settle(W, mobs):
 
     kept, lost = [], []
     for m in mobs:
+        if m.get("seated"):
+            kept.append(m)                     # sits exactly on its seat
+            continue
         x, y, z = int(m["x"] // 1), int(round(m["y"])), int(m["z"] // 1)
         if m["type"] in WATER_KINDS:
             y = int(m["y"] // 1)

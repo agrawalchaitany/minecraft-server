@@ -18,6 +18,8 @@ import json
 import math
 from pathlib import Path
 
+from world import rnd
+
 Y = 64
 SCALE, ROT, CX, CZ = 6.0, 351, 206, 112          # chosen to fit the island best (see the design doc)
 HALF = 4.5                                        # half the track width
@@ -153,11 +155,15 @@ def build(I):
     for jj in range(-2 * per, 2 * per):
         for d10 in range(-45, 46, 5):
             paint(jj, d10 / 10, "black_concrete" if (jj // per + int(d10 / 10 + 10)) % 2 else "white_concrete")
-    for slot in range(10):                                # grid boxes, staggered
-        j = -(8 + slot * 6) * per
+    grid_colours = ["red", "orange", "light_blue", "blue", "lime", "magenta", "yellow", "purple"]
+    for slot in range(8):                                 # grid boxes, staggered, a car on each
+        j = -(10 + slot * 9) * per
         dd = 2.5 if slot % 2 else -2.5
         for dk in range(-1, 2):
-            paint(j, dd + dk, "white_concrete")
+            paint(j + per, dd + dk, "white_concrete")
+        car(W, at, per, j - 7 * per, dd, "s", 1, grid_colours[slot])
+    for frac, c in ((0.31, "cyan"), (0.52, "white"), (0.74, "green")):     # out on the lap
+        car(W, at, per, int(m * frac), 0, "s", 1, c)
     # The start gantry: two pylons and a beam with five lights.
     gx = []
     for side in (-1, 1):
@@ -264,17 +270,53 @@ def build(I):
         frame_box(a, b, d0, d0, Y + 1, Y + 4, "air")
         frame_box(a, b, d0 + wing * 1, d0 + wing * 6, Y, Y, f"{c}_concrete")
         frame_box(a, a, d0 + wing * 1, d0 + wing * 9, Y + 1, Y + 5, "white_concrete")    # garages 9 deep; a corridor behind
-        x, z = at((a + b) // 2, d0 + wing * 4)
-        x, z = round(x), round(z)
-        W.set(x, Y + 1, z, "anvil[facing=north]")
-        W.set(x + 1, Y + 1, z, "smithing_table")
-        W.set(x - 1, Y + 1, z, "barrel[facing=up]")
-        I.mob("villager", x, Y + 1, z + 1, name=f"Mechanic", job="toolsmith", still=True)
+        # the team's car, nose to the pit lane; tyre stacks, a tool bench and the team's colours round it
+        car(W, at, per, (a + b) // 2, d0 + wing * 9, "d", -wing, c)
+        for jj, dd in ((a + per, d0 + wing * 8), (a + per, d0 + wing * 7), (b - per, d0 + wing * 8)):
+            x, z = at(jj, dd)
+            W.box(round(x), Y + 1, round(z), round(x), Y + 3, round(z), "black_concrete")     # tyres, stacked
+        for k, blk in enumerate(("smithing_table", "anvil[facing=north]", "grindstone[face=floor,facing=north]")):
+            x, z = at(b - per, d0 + wing * (2 + k))
+            W.set(round(x), Y + 1, round(z), blk)
+        x, z = at(a + per, d0 + wing * 3)
+        W.set(round(x), Y + 1, round(z), "barrel[facing=up]")
+        W.set(round(x), Y + 2, round(z), f"{c}_banner")
+        x, z = at(a + 2 * per, d0 + wing * 5)
+        I.mob("villager", round(x), Y + 1, round(z), name="Mechanic", job="toolsmith", still=True)
     frame_box(WJ1, WJ2, d0, d0, Y + 7, Y + 11, "light_blue_stained_glass")
     frame_box(WJ1, WJ2, d0, d0, Y + 13, Y + 17, "light_blue_stained_glass")
     frame_box(WJ1, WJ2, d1, d1, Y + 7, Y + 11, "light_blue_stained_glass")
+    # The media floor: rows of desks with monitors facing the track through the glass.
+    F = I.Furnisher(W)
+    ladders = ((WJ1 + WJ2) // 2, WJ1 + 6 * per, WJ2 - 6 * per)
+    away = lambda jj, dd: _card(at(jj, dd + wing)[0] - at(jj, dd)[0], at(jj, dd + wing)[1] - at(jj, dd)[1])
+    for jj in range(WJ1 + 3 * per, WJ2 - 2 * per, 3 * per):
+        if any(abs(jj - jl) <= 2 * per for jl in ladders):
+            continue
+        for dd in (17, 22):
+            x, z = at(jj, wing * dd)
+            x, z = round(x), round(z)
+            W.set(x, Y + 7, z, "smooth_quartz_slab[type=top]")
+            W.set(x, Y + 8, z, "black_stained_glass_pane")
+            cx_, cz_ = at(jj, wing * (dd + 1))
+            W.set(round(cx_), Y + 7, round(cz_), f"quartz_stairs[facing={away(jj, wing * dd)}]")
+    # The hospitality floor: tables, sofas along the back, plants, a bar.
+    for jj in range(WJ1 + 4 * per, WJ2 - 3 * per, 8 * per):
+        if any(abs(jj - jl) <= 3 * per for jl in ladders):
+            continue
+        x, z = at(jj, wing * 20)
+        F.table(round(x), Y + 13, round(z), "birch")
+        x, z = at(jj, wing * 31)
+        F.sofa(round(x), Y + 13, round(z), away(jj, wing * 31), length=3, colour="light_blue")
+        x, z = at(jj + 3 * per, wing * 26)
+        F.plant(round(x), Y + 13, round(z), "potted_bamboo")
+    for jj in range(WJ1 + 2 * per, WJ1 + 12 * per):
+        x, z = at(jj, wing * 16)
+        W.set(round(x), Y + 13, round(z), "stripped_birch_log[axis=y]" if (jj // per) % 4 else "brewing_stand")
+    I.mob("villager", *[round(v) for v in at(WJ1 + 6 * per, wing * 17)][:1], Y + 13, round(at(WJ1 + 6 * per, wing * 17)[1]),
+          name="Hospitality Host", job="merchant", still=True, say="Lunch is served on the top floor. Best view of the start!")
     # A way up: a ladder shaft in the corridor behind the garages, through both media floors.
-    for jl in ((WJ1 + WJ2) // 2, WJ1 + 6 * per, WJ2 - 6 * per):
+    for jl in ladders:
         lx, lz = at(jl, wing * 28)
         lx, lz = round(lx), round(lz)
         for y in range(Y + 1, Y + 14):
@@ -339,6 +381,23 @@ def build(I):
                     g = I.ground(x, z)
                     for y in range(g + 1, g + 2 + h):
                         W.set(x, y, z, "white_concrete")
+        # the fans: about one seat in eleven, facing the track, some waving team flags
+        seen = set()
+        for jj in range(j1, j2 + 1):
+            for row in range(6):
+                d = side * (HALF + off + row)
+                x, z = at(jj, d)
+                x, z = round(x), round(z)
+                if (x, z) in seen or (x, z) not in I.TOPS:
+                    continue
+                seen.add((x, z))
+                g = I.ground(x, z)
+                st = W.get(x, g + 1 + row, z) or ""
+                if "quartz_stairs" not in st or rnd(x, z, 53) > 0.09:
+                    continue
+                tx_, tz_ = at(jj, d - side)
+                yaw = math.degrees(math.atan2(-(tx_ - at(jj, d)[0]), tz_ - at(jj, d)[1]))
+                I.mob("villager", x, g + 1 + row, z, yaw=round(yaw), job="fan", seated=True)
         # roof on posts at the back
         for jj in range(j1, j2 + 1):
             for row in range(-1, 8):
@@ -417,6 +476,11 @@ def build(I):
             continue
         frame_box(jj, jj + 9 * per, wing * (depth + 6), wing * (depth + 10), Y + 1, Y + 4, f"{c}_concrete", hollow=True)
         frame_box(jj + 2 * per, jj + 7 * per, wing * (depth + 6), wing * (depth + 6), Y + 2, Y + 3, "light_blue_stained_glass")
+        frame_box(jj + 4 * per, jj + 5 * per, wing * (depth + 6), wing * (depth + 6), Y + 1, Y + 2, "air")   # a door
+        mx_, mz_ = at(jj + 3 * per, wing * (depth + 8))
+        W.set(round(mx_), Y + 1, round(mz_), "white_carpet")
+        mx_, mz_ = at(jj + 7 * per, wing * (depth + 8))
+        W.set(round(mx_), Y + 1, round(mz_), f"{c}_bed[part=foot,facing=north]" if False else "smooth_quartz_slab[type=top]")
     x, z = at(WJ2 + 14 * per, wing * (depth + 6))
     x, z = round(x), round(z)
     g = I.ground(x, z)
@@ -430,8 +494,44 @@ def build(I):
     return at, wing
 
 
+def _card(dx, dz):
+    return ("east" if dx > 0 else "west") if abs(dx) >= abs(dz) else ("south" if dz > 0 else "north")
+
+
+def car(W, at, per, j0, d0, along, sgn, colour):
+    """A Formula 1 car in team colours, 8 long and 5 wide: front wing, nose, cockpit with the driver's
+    helmet, sidepods, engine cover, four wheels, rear wing. a runs 0 (rear) .. 7 (nose); b across, -2..2.
+    along "s": the car points along the lap; "d": across it (in a garage). sgn: which way the nose goes."""
+    def P(a, b):
+        if along == "s":
+            x, z = at(j0 + a * per * sgn, d0 + b)
+        else:
+            x, z = at(j0 + b * per, d0 + a * sgn)
+        return round(x), round(z)
+    body = f"{colour}_concrete"
+    parts = []
+    for b in range(-2, 3):
+        parts.append((0, b, 2, body))                              # rear wing
+    parts += [(0, -1, 1, "iron_bars"), (0, 1, 1, "iron_bars"), (0, 0, 1, "black_concrete")]
+    for b in (-2, 2):
+        parts += [(1, b, 1, "black_concrete"), (5, b, 1, "black_concrete")]      # wheels
+    for a in (1, 2, 3):
+        for b in (-1, 0, 1):
+            parts.append((a, b, 1, body))                          # sidepods
+    parts += [(1, 0, 2, body), (2, 0, 2, body), (3, 0, 2, "yellow_concrete"), (4, 0, 2, "iron_bars"),
+              (4, 0, 1, body), (5, 0, 1, body), (6, 0, 1, body)]
+    for b in range(-2, 3):
+        parts.append((7, b, 1, f"{colour}_carpet"))                 # front wing
+    for a, b, h, blk in parts:
+        x, z = P(a, b)
+        W.set(x, 64 + h, z, blk)
+
+
 def race_control(W, I, x, z, g):
     W.disk(x, g + 22, z, 4.4, "smooth_quartz")
+    for dx, dz, face in ((2, 0, "east"), (-2, 0, "west"), (0, 2, "south")):    # desks and monitors
+        W.set(x + dx, g + 18, z + dz, "smooth_quartz_slab[type=top]")
+        W.set(x + dx, g + 19, z + dz, "black_stained_glass_pane")
     W.disk(x, g + 17, z, 2.6, "smooth_quartz")
     for y in range(g + 1, g + 18):                            # up through a hole in the top floor
         W.set(x, y, z, "ladder[facing=north]")

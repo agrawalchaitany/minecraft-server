@@ -54,8 +54,13 @@ def claimed(x, z):
     return False
 
 
-def mob(kind, x, y, z, yaw=0, name=None, job=None, still=False, baby=False, say=None, n=1, spread=0):
-    """A villager, golem or animal for the plugin to keep here (checked against the blocks before export)."""
+def mob(kind, x, y, z, yaw=0, name=None, job=None, still=False, baby=False, say=None, n=1, spread=0, seated=False):
+    """A villager, golem or animal for the plugin to keep here (checked against the blocks before export).
+    seated: a spectator sitting on the seat block at (x, y, z) (the plugin seats it on an invisible marker)."""
+    if seated:
+        layout["mobs"].append({"type": kind, "x": x + 0.5, "y": y + 0.5, "z": z + 0.5, "yaw": yaw, "still": True,
+                               "seated": True, "profession": job or "spectator"})
+        return
     for i in range(n):
         ox = int((rnd(x + i, z, 911) - 0.5) * 2 * spread) if spread else 0
         oz = int((rnd(x, z + i, 912) - 0.5) * 2 * spread) if spread else 0

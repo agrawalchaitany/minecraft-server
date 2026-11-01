@@ -43,6 +43,15 @@ Pick the skin from a hash of the name (stable across restarts), and show the rol
 and hold: dyed leather tabards, iron for guards, a mace for the smith, a rod for the fisherman, a book for
 the priest, an orange flag for marshals. Leave the profile's name empty so the server never looks it up.
 
+### Seated crowds
+
+Stands and arenas look dead empty without spectators. Minecraft has no sitting pose to set, but anything
+riding sits: spawn each spectator on an **invisible marker armour stand** placed in the seat (stair block
+y + 0.5, a hair lower), rotated to face the action, and add the mannequin as its passenger. Give crowds no
+name tags and no description line (hundreds of floating names is clutter), vary their clothes from a hash
+of the seat, and hand a few of them flags or snacks. One seat in ten to twenty-five filled reads as a good
+crowd without hundreds of entities.
+
 ## 3. Spawn them so they never duplicate
 
 `assets/Npcs.java` is a drop-in Paper listener:
