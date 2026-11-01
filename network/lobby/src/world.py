@@ -167,15 +167,45 @@ class World:
     def tiles(self, size):
         """Yields (tx, tz, structure) for each non-empty tile of size x size columns."""
         sx, sy, sz = self.s.size
-        for tx in range(0, sx, size):
-            for tz in range(0, sz, size):
-                blocks = {(x - tx, y, z - tz): st for (x, y, z), st in self.s.blocks.items()
-                          if tx <= x < tx + size and tz <= z < tz + size}
-                if not blocks:
-                    continue
-                t = Structure(size=(min(size, sx - tx), sy, min(size, sz - tz)), data_version=self.s.data_version)
-                t.blocks = blocks
-                yield tx, tz, t
+        buckets = {}                                   # one pass over the blocks, not one per tile
+        for (x, y, z), st in self.s.blocks.items():
+            tx, tz = x - x % size, z - z % size
+            buckets.setdefault((tx, tz), {})[(x - tx, y, z - tz)] = st
+        for (tx, tz) in sorted(buckets):
+            t = Structure(size=(min(size, sx - tx), sy, min(size, sz - tz)), data_version=self.s.data_version)
+            t.blocks = buckets.pop((tx, tz))
+            yield tx, tz, t
+
+
+def shell_land(W, cols, block_at, solid_to=None, top_skin=7, bottom_skin=3):
+    """Write a floating landmass as a closed shell instead of solid columns: the surface layers, the
+    underside, and every column at the edge (the cliffs). The hidden middle stays empty, which cuts the
+    block count several times over for a big island.
+
+    cols: {(x, z): (top, bottom)} absolute heights (inclusive). block_at(x, y, z, top, bottom) -> state.
+    solid_to(x, z) -> a height the column must be solid down to (tunnels, caves, cellars), or None.
+    Each column is also kept solid wherever a neighbour's surface or underside is lower/higher, so no step
+    in the terrain ever exposes the hollow."""
+    n = 0
+    for (x, z), (top, bot) in cols.items():
+        nb = [cols.get((x + 1, z)), cols.get((x - 1, z)), cols.get((x, z + 1)), cols.get((x, z - 1))]
+        if any(c is None for c in nb):
+            lo_top, hi_bot = bot, top                   # an edge column: solid all the way (the cliff face)
+        else:
+            lo_top = min(top - top_skin, min(c[0] for c in nb) - 1)
+            hi_bot = max(bot + bottom_skin, max(c[1] for c in nb) + 1)
+            if solid_to:
+                s = solid_to(x, z)
+                if s is not None:
+                    lo_top = min(lo_top, s)
+        if lo_top <= hi_bot + 1:
+            ys = range(bot, top + 1)
+        else:
+            ys = list(range(lo_top, top + 1)) + list(range(bot, hi_bot + 1))
+        for y in ys:
+            W.set(x, y, z, block_at(x, y, z, top, bot))
+            n += 1
+    return n
 
 
 # ----------------------------------------------------------------------------- connecting blocks

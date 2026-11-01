@@ -42,9 +42,11 @@ def in_rect(x, z, r):
 def terrain(W):
     """The island: a flat outer ward at G0 with two rock plateaus (middle G1, high G2), a deep teardrop
     underside of banded rock with hanging spires."""
+    from world import shell_land
     rock1, rock2, rock3 = W.mix("stone*5,andesite*2,tuff*1"), W.mix("stone*3,tuff*3,deepslate*1"), W.mix("deepslate*3,tuff*2,cobbled_deepslate*1")
     dirt = W.mix("dirt*6,coarse_dirt*1,rooted_dirt*1")
     grass = W.mix("grass_block*12,moss_block*1")
+    cols, spires = {}, []
     for x in range(ICX - IA - 6, ICX + IA + 7):
         for z in range(ICZ - IB - 6, ICZ + IB + 7):
             e = isle_e(x, z)
@@ -52,21 +54,27 @@ def terrain(W):
                 continue
             top = G2 if in_rect(x, z, HIGH) else G1 if in_rect(x, z, MID) else G0
             depth = int(18 + 46 * (1 - e * e) ** 0.6 + 5 * fbm(x, z, 12, 302))
-            bottom = G0 - depth
-            for y in range(bottom, top + 1):
-                k = top - y
-                if y == top:
-                    st = grass if top == G0 else "stone"
-                elif k <= 3 and top == G0:
-                    st = dirt
-                else:
-                    kk = G0 - y
-                    st = rock1 if kk < 12 else rock2 if kk < 28 else rock3
-                W.set(x, y, z, st)
+            cols[(x, z)] = (top, max(G0 - depth, W.y0))
             if e < 0.85 and rnd(x, z, 303) < 0.004:
-                ln = 8 + int(rnd(x, z, 304) * 16)
-                for i in range(ln):
-                    W.disk(x, bottom - i, z, 3 * (1 - i / ln), "stone*3,tuff*2,dripstone_block*2")
+                spires.append((x, z, G0 - depth))
+
+    def block_at(x, y, z, top, bot):
+        k = top - y
+        if y == top:
+            return grass if top == G0 else "stone"
+        if k <= 3 and top == G0:
+            return dirt
+        kk = G0 - y
+        return rock1 if kk < 12 else rock2 if kk < 28 else rock3
+
+    # Solid down to y 48 everywhere: the undercroft, cistern, crypt, dungeon, passages and the Crossing are
+    # carved out of that rock and need it for their walls.
+    n = shell_land(W, cols, block_at, solid_to=lambda x, z: 48)
+    print(f"  citadel rock: {n} blocks")
+    for x, z, bottom in spires:
+        ln = 8 + int(rnd(x, z, 304) * 16)
+        for i in range(ln):
+            W.disk(x, bottom - i, z, 3 * (1 - i / ln), "stone*3,tuff*2,dripstone_block*2")
 
 
 def viaduct(W, L, head_xz, ground_y):

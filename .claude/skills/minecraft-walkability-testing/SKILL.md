@@ -73,6 +73,8 @@ When a leg fails, look at the screenshot and the position before changing code:
 - facing a closed door: door handling or a door that opens the wrong way;
 - a parkour timer on screen: the route brushed a parkour plate (widen the avoid margin);
 - in water at the edge: a walkway too narrow or a rim too high;
-- under a low ceiling: head room on a stair.
+- under a low ceiling: head room on a stair;
+- standing below the floor it should be on: a floor that caved in (gravel or sand over a hollow), so check
+  the blocks in game, not just in the generated files.
 
 Report results honestly: "3/4 stops reached on foot" plus why the fourth failed.

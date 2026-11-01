@@ -85,7 +85,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     private int menuSize = 27;
 
     // Lobby: see Hub for the layout. Bump HUB_VERSION to rebuild it on the next start.
-    private static final int HUB_Y = Hub.Y, HUB_VERSION = 28;
+    private static final int HUB_Y = Hub.Y, HUB_VERSION = 31;
     private static final Material[] PAD_COLORS = {
         Material.LIME_CONCRETE, Material.RED_CONCRETE, Material.LIGHT_BLUE_CONCRETE, Material.ORANGE_CONCRETE,
         Material.YELLOW_CONCRETE, Material.PURPLE_CONCRETE, Material.MAGENTA_CONCRETE, Material.CYAN_CONCRETE,

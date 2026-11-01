@@ -1,6 +1,8 @@
-"""The lobby island, generated from scratch (see the design doc): terrain, Sky Spire and portal gallery, spawn
-terrace, Survival Citadel, Market Town, Racing Pits with an airship, KitPvP Colosseum, SkyWars archipelago,
-BedWars sky camp, Anarchy ruins and a crystal cave. Writes structure tiles + layout.yml for the Network plugin.
+"""The lobby, generated from scratch (docs/main-island-design.md, docs/citadel-design.md): the main island
+with the Sky Spire and its portal arches, York (york.py), Silverstone (circuit.py), the Giants' Green, the
+Winter Market, Stonehenge and the White Horse (giants.py), the KitPvP Arena after Verona (arena.py), the
+SkyWars, BedWars and Anarchy islands, the Crystal Cave; and the Citadel on its own island (citadel*.py).
+Writes structure tiles + layout.json for the Network plugin.
 
     docker run --rm -v "$PWD/network/lobby:/lobby" --entrypoint python local/lobby-designer /lobby/src/island.py
 """
@@ -15,7 +17,7 @@ from furniture import Furnisher, DIRS, OPP  # noqa: E402
 import citadel  # noqa: E402
 
 Y = 64
-W = World(-200, 20, -370, 400, 180, 530)
+W = World(-400, 20, -370, 800, 190, 780)
 OUT = Path("/lobby/island")
 SPIRE = (0, -4)
 claims = []          # (kind, a, b, c, d): areas trees and rocks stay out of
@@ -24,21 +26,48 @@ layout = {"labels": labels, "mobs": []}   # mobs: townsfolk and animals the plug
 CHECKS = []          # (name, x, feet y, z): places a player must be able to walk to from spawn
 
 
+CLAIM_GRID = {}       # (x // 16, z // 16) -> claims touching that cell: claimed() stays fast with thousands
+
+
+def _index(c, x1, z1, x2, z2):
+    claims.append(c)
+    for gx in range(int(x1) // 16, int(x2) // 16 + 1):
+        for gz in range(int(z1) // 16, int(z2) // 16 + 1):
+            CLAIM_GRID.setdefault((gx, gz), []).append(c)
+
+
 def claim_circle(x, z, r):
-    claims.append(("c", x, z, r))
+    _index(("c", x, z, r), x - r, z - r, x + r, z + r)
 
 
 def claim_box(x1, z1, x2, z2):
-    claims.append(("b", min(x1, x2), min(z1, z2), max(x1, x2), max(z1, z2)))
+    c = ("b", min(x1, x2), min(z1, z2), max(x1, x2), max(z1, z2))
+    _index(c, c[1], c[2], c[3], c[4])
 
 
 def claimed(x, z):
-    for c in claims:
+    for c in CLAIM_GRID.get((x // 16, z // 16), ()):
         if c[0] == "c" and math.hypot(x - c[1], z - c[2]) <= c[3]:
             return True
         if c[0] == "b" and c[1] <= x <= c[3] and c[2] <= z <= c[4]:
             return True
     return False
+
+
+def mob(kind, x, y, z, yaw=0, name=None, job=None, still=False, baby=False, say=None, n=1, spread=0):
+    """A villager, golem or animal for the plugin to keep here (checked against the blocks before export)."""
+    for i in range(n):
+        ox = int((rnd(x + i, z, 911) - 0.5) * 2 * spread) if spread else 0
+        oz = int((rnd(x, z + i, 912) - 0.5) * 2 * spread) if spread else 0
+        m = {"type": kind, "x": x + ox + 0.5, "y": y, "z": z + oz + 0.5, "yaw": yaw}
+        for k, v in (("name", name), ("profession", job), ("greeting", say)):
+            if v:
+                m[k] = v
+        if still:
+            m["still"] = True
+        if baby and i % 3 == 2:
+            m["baby"] = True
+        layout["mobs"].append(m)
 
 
 def label(x, y, z, text, colour="white"):
@@ -47,9 +76,13 @@ def label(x, y, z, text, colour="white"):
 
 # ===================================================================== terrain
 
+MAIN_CZ, MAIN_A, MAIN_B = 110, 360, 270        # the main island: a great ellipse south of the Citadel
+
+
 def edge_r(x, z):
-    t = math.atan2(z, x)
-    return 84 + 5 * math.sin(3 * t + 0.7) + 3 * math.sin(5 * t + 2.1) + 2.5 * math.sin(9 * t + 0.3) + 2 * fbm(x, z, 14, 5)
+    """Kept for the satellite helpers: the distance from the middle to the edge along (x, z)."""
+    f = island_frac(x, z)
+    return math.hypot(x, z) / f if f > 0 else 1e9
 
 
 def smooth(t):
@@ -57,23 +90,35 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
+import circuit  # noqa: E402  (its placement is fixed geometry, needed by the terrain)
+
 FLATS = [  # x, z, radius, blend, level
     (0, -4, 27, 6, Y),          # spire plaza
     (0, 33, 10, 5, Y),          # spawn terrace
-    (-48, 2, 23, 6, Y + 1),     # market town
-    (48, 2, 24, 6, Y),          # racing pits
-    (-36, 44, 19, 5, Y),        # colosseum
+    (-48, 2, 12, 6, Y + 1),     # the Old Well green
     (-58, -30, 10, 4, Y + 1),   # lake banks
+    (-200, 40, 112, 14, Y + 1), # York, inside its walls
+    (-195, 230, 82, 12, Y),     # the Arena (after Verona)
+    (0, 205, 60, 14, Y),        # the Giants' Green
+    (-40, 140, 40, 10, Y),      # the Winter Market
+    (-95, 300, 62, 16, Y + 1),  # Salisbury Plain, round Stonehenge
+]
+HILLS = [  # x, z, radius, height: chalk downs (the White Horse is cut into the north face)
+    (60, 330, 75, 26),
 ]
 
 
 # Rectangular flats: x1, z1, x2, z2, blend, level. The castle plateau matches the castle's footprint
 # (moat included), so the ground between it and the Spire plaza slopes down to the plaza naturally.
-BOX_FLATS = []
+BOX_FLATS = [circuit.FLAT]
 
 
 def top_y(x, z):
-    h = Y + 1.2 + 3.2 * fbm(x, z, 30, 11) + 1.2 * fbm(x, z, 9, 12)
+    h = Y + 1.2 + 3.2 * fbm(x, z, 30, 11) + 1.2 * fbm(x, z, 9, 12) + 4 * max(0.0, fbm(x, z, 80, 13))
+    for hx, hz, r, hh in HILLS:
+        d = math.hypot(x - hx, z - hz)
+        if d < r:
+            h += hh * (0.5 + 0.5 * math.cos(math.pi * d / r))
     for x1, z1, x2, z2, blend, level in BOX_FLATS:
         d = math.hypot(max(x1 - x, 0, x - x2), max(z1 - z, 0, z - z2))
         w = 1 - smooth(d / blend)
@@ -94,31 +139,48 @@ TOPS = {}
 
 
 def island_frac(x, z):
-    """0 at the middle, 1 at the edge of the round main island (the Citadel has its own island to the north)."""
-    return math.hypot(x, z) / edge_r(x, z)
+    """0 in the middle, 1 at the edge of the main island: a great ellipse with a wavy coast, cut back where it
+    faces the Citadel's island (which keeps a sky gap all round)."""
+    dx, dz = x / MAIN_A, (z - MAIN_CZ) / MAIN_B
+    t = math.atan2(dz, dx)
+    e = math.hypot(dx, dz) * (1 + 0.035 * math.sin(3 * t + 0.7) + 0.025 * math.sin(5 * t + 2.1)
+                              + 0.02 * math.sin(9 * t + 0.3)) + 0.025 * fbm(x, z, 20, 5)
+    ce = citadel.isle_e(x, z)
+    cut = (1.10 / ce) ** 8 if ce > 0 else 99
+    return max(e, cut)
 
 
 def land(cx, cz, rfun, depth_max, seed, top_fn, grass="grass_block"):
-    """A floating landmass: columns down from the top, teardrop underside, banded rock."""
-    R = 150
+    """The main island, written as a shell (world.shell_land): surface layers, cliffs and underside, solid
+    only where something is dug into it (the Crystal Cave, the Underway)."""
+    from world import shell_land
     b1, b2, b3 = W.mix(UNDER_1), W.mix(UNDER_2), W.mix(UNDER_3)
     dirt = W.mix("dirt*6,coarse_dirt*1,rooted_dirt*1")
-    for x in range(cx - R, cx + R + 1):
-        for z in range(cz - R, cz + R + 1):
+    cols, spires = {}, []
+    for x in range(-MAIN_A - 20, MAIN_A + 21):
+        for z in range(MAIN_CZ - MAIN_B - 20, MAIN_CZ + MAIN_B + 21):
             f = island_frac(x - cx, z - cz)
             if f > 1:
                 continue
             ty = top_fn(x, z)
             depth = int(depth_max * (1 - f * f) ** 0.6 + 4 * fbm(x, z, 11, seed) + 3)
-            W.set(x, ty, z, grass)
-            for k in range(1, depth + 1):
-                W.set(x, ty - k, z, dirt if k <= 3 else b1 if k <= 10 else b2 if k <= 22 else b3)
+            cols[(x, z)] = (ty, max(ty - depth, W.y0))
             TOPS[(x, z)] = ty
-            # Hanging spires under the island.
-            if f < 0.85 and rnd(x, z, seed + 7) < 0.006:
-                spire_down(x, ty - depth, z, 2 + int(rnd(x, z, seed + 8) * 3), 6 + int(rnd(x, z, seed + 9) * 12))
-        if x % 40 == 0:
+            if f < 0.85 and rnd(x, z, seed + 7) < 0.0015:
+                spires.append((x, z, ty - depth))
+        if x % 80 == 0:
             print(f"  land x={x}", flush=True)
+
+    def block_at(x, y, z, top, bot):
+        k = top - y
+        return grass if k == 0 else dirt if k <= 3 else b1 if k <= 10 else b2 if k <= 22 else b3
+
+    def solid_to(x, z):
+        return W.y0 if (-60 <= x <= 12 and -95 <= z <= 26) else None    # the Crystal Cave and the Underway
+
+    print(f"  island rock: {shell_land(W, cols, block_at, solid_to)} blocks in {len(cols)} columns")
+    for x, z, b in spires:
+        spire_down(x, b, z, 2 + int(rnd(x, z, seed + 8) * 3), 6 + int(rnd(x, z, seed + 9) * 12))
 
 
 def spire_down(x, y, z, r, length):
@@ -481,9 +543,15 @@ def furnish(x1, z1, x2, z2, gy, storeys, door, trim, tavern=False):
     return cx_, cz_
 
 
-def house(x1, z1, w, d, storeys, door, style, sign=None, tavern=False):
-    """A timber house on walls x1..x1+w-1, z1..z1+d-1. door = north/south/east/west wall."""
+def house(x1, z1, w, d, storeys, door, style, sign=None, tavern=False, jetty=False, axis=None, gy=None):
+    """A timber house on walls x1..x1+w-1, z1..z1+d-1. door = north/south/east/west wall.
+    jetty: each upper storey oversails the street (door) side by one block on corbels, as on the Shambles.
+    axis: the roof ridge ("x"/"z"); a ridge running away from the street puts the gable on the street."""
     styles = {
+        "tudor": ("dark_oak_log", "white_terracotta*3,calcite*2", "stone_bricks*3,andesite*1", "brick_stairs", "bricks", "dark_oak"),
+        "ochre": ("dark_oak_log", "yellow_terracotta*2,white_terracotta*2,calcite*1", "stone_bricks*3,cobblestone*1", "deepslate_tile_stairs", "deepslate_tiles", "spruce"),
+        "georgian": ("stripped_dark_oak_log", "bricks*6,granite*1", "smooth_stone*2,stone_bricks*1", "deepslate_tile_stairs", "deepslate_tiles", "dark_oak"),
+        "limestone": ("stripped_birch_log", "smooth_sandstone*3,cut_sandstone*2,calcite*1", "stone_bricks*3,andesite*1", "mud_brick_stairs", "mud_bricks", "oak"),
         "oak": ("stripped_oak_log", "white_terracotta*4,calcite*2", "cobblestone*3,mossy_cobblestone*1,stone*2", "spruce_stairs", "spruce_planks", "spruce"),
         "spruce": ("spruce_log", "spruce_planks*4,stripped_spruce_wood*1", "stone_bricks*3,mossy_stone_bricks*1", "deepslate_tile_stairs", "deepslate_tiles", "spruce"),
         "brick": ("dark_oak_log", "bricks*4,granite*1", "cobblestone*2,andesite*2", "dark_oak_stairs", "dark_oak_planks", "dark_oak"),
@@ -491,7 +559,8 @@ def house(x1, z1, w, d, storeys, door, style, sign=None, tavern=False):
     }
     log, wall, base, rstairs, rblock, trim = styles[style]
     x2, z2 = x1 + w - 1, z1 + d - 1
-    gy = max(ground(x, z) for x in range(x1, x2 + 1) for z in range(z1, z2 + 1) if (x, z) in TOPS)
+    if gy is None:
+        gy = max(ground(x, z) for x in range(x1, x2 + 1) for z in range(z1, z2 + 1) if (x, z) in TOPS)
     claim_box(x1 - 2, z1 - 2, x2 + 2, z2 + 2)
     W.box(x1, gy - 3, z1, x2, gy, z2, base)
     top = gy + 4 * storeys
@@ -515,12 +584,35 @@ def house(x1, z1, w, d, storeys, door, style, sign=None, tavern=False):
     W.box(x1 + 1, gy, z1 + 1, x2 - 1, gy, z2 - 1, f"{trim}_planks")
     for fy in range(gy + 4, top, 4):
         W.box(x1 + 1, fy, z1 + 1, x2 - 1, fy, z2 - 1, f"{trim}_planks")
+    jo = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}[door]
+    if jetty and storeys > 1:
+        # The upper storeys step out over the street: move that wall one block out, floor it, corbel it.
+        along = door in ("north", "south")
+        line = {"north": z1, "south": z2, "west": x1, "east": x2}[door]
+        lo_, hi_ = (x1, x2) if along else (z1, z2)
+        for y in range(gy + 4, top + 1):
+            for c in range(lo_, hi_ + 1):
+                x, z = (c, line) if along else (line, c)
+                ox_, oz_ = jo
+                if y == gy + 4:
+                    W.set(x + ox_, y, z + oz_, f"{log}[axis={'x' if along else 'z'}]")
+                    if c not in (lo_, hi_):
+                        W.set(x, y, z, f"{trim}_planks")
+                    W.set(x + ox_, y - 1, z + oz_, f"{rstairs.replace('brick_stairs', 'dark_oak_stairs').replace('mud_brick_stairs', 'spruce_stairs')}[facing={OPP[door]},half=top]" if (c - lo_) % 2 == 0 else "air")
+                else:
+                    st0 = W.get(x, y, z)
+                    if st0:
+                        W.set(x + ox_, y, z + oz_, st0)
+                    if c not in (lo_, hi_):
+                        W.set(x, y, z, "air" if (y - gy) % 4 else f"{trim}_planks")
     # Windows with sills and shutters, recessed one block.
     for floor in range(storeys):
         y = gy + 2 + 4 * floor
         for side in ("north", "south", "east", "west"):
             along_x = side in ("north", "south")
             fixed = {"north": z1, "south": z2, "west": x1, "east": x2}[side]
+            if jetty and storeys > 1 and floor > 0 and side == door:
+                fixed += {"north": -1, "south": 1, "west": -1, "east": 1}[side]
             lo, hi = (x1, x2) if along_x else (z1, z2)
             ox, oz = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}[side]
             for c in range(lo + 2, hi - 1, 4):
@@ -557,8 +649,12 @@ def house(x1, z1, w, d, storeys, door, style, sign=None, tavern=False):
         W.set(sx, gy + 3, sz, sign)
     # Furniture, then the roof, then the chimney from the fireplace up through the roof.
     cx_, cz_ = furnish(x1, z1, x2, z2, gy, storeys, door, trim, tavern)
-    axis = "x" if w >= d else "z"
-    ridge = W.gable(x1, z1, x2, z2, top + 1, axis, rstairs, rblock, overhang=1, wall=wall)
+    axis = axis or ("x" if w >= d else "z")
+    rx1, rz1, rx2, rz2 = x1, z1, x2, z2
+    if jetty and storeys > 1:
+        rx1, rz1 = min(x1, x1 + jo[0]), min(z1, z1 + jo[1])
+        rx2, rz2 = max(x2, x2 + jo[0]), max(z2, z2 + jo[1])
+    ridge = W.gable(rx1, rz1, rx2, rz2, top + 1, axis, rstairs, rblock, overhang=1, wall=wall)
     for y in range(gy + 4, ridge + 3):
         W.set(cx_, y, cz_, W.mix("bricks*4,stone_bricks*1"))
     W.set(cx_, ridge + 3, cz_, "campfire[lit=true,signal_fire=false]")
@@ -668,7 +764,8 @@ def lake_and_falls():
     label(lx, Y + 4, lz, "Moonlit Lake", "aqua")
 
 
-def market_town():
+def well_green():
+    """The Old Well on its green between the Spire and York: its ladder goes down to the Crystal Cave."""
     cx, cz = -48, 2
     claim_circle(cx, cz, 9)
     for x in range(cx - 9, cx + 10):
@@ -691,94 +788,15 @@ def market_town():
     for y in range(Y - 14, gy + 1):
         W.set(cx, y, cz, "ladder[facing=north]")
     layout["well"] = {"x": cx, "z": cz}
-    # Houses round the square, doors facing it.
-    house(cx - 14, cz - 17, 9, 9, 2, "south", "oak")
-    house(cx - 2, cz - 18, 9, 9, 2, "south", "spruce")
-    house(cx + 10, cz - 16, 9, 9, 2, "south", "brick")
-    house(cx - 17, cz + 10, 9, 9, 2, "north", "sand")
-    house(cx - 5, cz + 11, 9, 9, 1, "north", "brick")
-    # The tavern: a larger building on the west side with a hanging sign.
-    house(cx - 26, cz - 6, 11, 13, 2, "east", "spruce", sign="spruce_hanging_sign[rotation=4,attached=true]", tavern=True)
-    label(cx - 17, Y + 9, cz, "The Wandering Pig (tavern)", "gold")
-    windmill(cx - 30, cz + 18)
-    market_stall(cx + 5, cz - 5, "south", "red_wool", "white_wool", ["pumpkin", "melon", "hay_block"])
-    market_stall(cx + 5, cz + 6, "north", "blue_wool", "yellow_wool", ["barrel[facing=up]", "chest[facing=south]", "cake"])
-    market_stall(cx - 6, cz + 6, "north", "green_wool", "white_wool", ["carved_pumpkin[facing=north]", "beehive[facing=north]", "composter"])
     for x, z in ((cx - 9, cz - 9), (cx + 9, cz - 9), (cx - 9, cz + 9), (cx + 9, cz + 9)):
         lamp(x, z, post="spruce_fence")
-    label(cx, Y + 6, cz, "Market Town", "green")
-
-
-def racing_pits():
-    cx, cz = 50, 4
-    claim_circle(cx, cz, 22)
-    # A small ice oval with red and white kerbs, grass infield.
-    L, R, Wd = 18, 6, 3
-    for x in range(cx - L // 2 - R - 4, cx + L // 2 + R + 5):
-        for z in range(cz - R - 4, cz + R + 5):
-            if (x, z) not in TOPS:
-                continue
-            hx = max(abs(x - cx) - L / 2, 0)
-            d = math.hypot(hx, z - cz)
-            g = ground(x, z)
-            if R - Wd / 2 <= d <= R + Wd / 2:
-                W.set(x, g, z, "packed_ice")
-            elif R + Wd / 2 < d <= R + Wd / 2 + 1 or R - Wd / 2 - 1 <= d < R - Wd / 2:
-                W.set(x, g, z, "red_concrete" if (x + z) % 4 < 2 else "white_concrete")
-            elif d < R - Wd / 2 - 1:
-                W.set(x, g, z, "grass_block")
-    # Start and finish gantry, chequered.
-    gx = cx
-    for z in range(cz + R - 3, cz + R + 4):
-        W.set(gx, Y + 6, z, "black_concrete" if z % 2 else "white_concrete")
-    for z in (cz + R - 3, cz + R + 3):
-        for y in range(Y + 1, Y + 6):
-            W.set(gx, y, z, "iron_block" if y == Y + 1 else "andesite_wall")
-    # Pit garages along the north side.
-    colours = ["red", "blue", "lime", "yellow"]
-    for i, c in enumerate(colours):
-        x1 = cx - 14 + i * 7
-        z1 = cz - 18
-        gy = ground(x1 + 2, z1 + 2)
-        for x in range(x1, x1 + 6):
-            for z in range(z1, z1 + 6):
-                edge = x in (x1, x1 + 5) or z == z1
-                W.set(x, gy, z, "polished_andesite")
-                for y in range(gy + 1, gy + 5):
-                    W.set(x, y, z, f"{c}_concrete" if edge else "air")
-                W.set(x, gy + 5, z, "smooth_stone_slab[type=bottom]")
-        W.set(x1 + 2, gy + 1, z1 + 1, f"{'oak' if i % 2 else 'spruce'}_boat" if False else "anvil[facing=east]")
-        W.set(x1 + 3, gy + 1, z1 + 1, "barrel[facing=up]")
-        W.set(x1 + 1, gy + 1, z1 + 1, "smithing_table")
-        W.set(x1 + 2, gy + 4, z1 + 3, "lantern[hanging=true]")
-        for x in range(x1 + 1, x1 + 5):
-            W.set(x, gy + 4, z1 + 5, f"{c}_wool")
-    # Podium, south of the track.
-    px, pz = cx, cz + 17
-    gy = ground(px, pz)
-    for dx, h, m in ((-2, 2, "iron_block"), (0, 3, "gold_block"), (2, 1, "copper_block")):
-        for x in (px + dx, px + dx + 1):
-            for y in range(gy + 1, gy + 1 + h):
-                W.set(x, y, pz, m)
-    for x in range(px - 4, px + 7):
-        W.set(x, gy, pz + 1, "red_carpet" if False else "red_concrete")
-    label(px + 1, gy + 6, pz, "Podium", "gold")
-    # A small grandstand west of the oval.
-    for i in range(4):
-        for z in range(cz - 6, cz + 7):
-            x = cx - L // 2 - R - 6 - i
-            g = ground(x, z)
-            W.set(x, g + 1 + i, z, "spruce_stairs[facing=east]")
-            for y in range(g + 1, g + 1 + i):
-                W.set(x, y, z, "spruce_planks")
-    label(cx, Y + 9, cz, "Racing Pits", "yellow")
+    label(cx, Y + 6, cz, "The Old Well", "green")
 
 
 def airship():
     """Moored off the east cliff: a striped balloon, a wooden hull, a mooring tower and a gangplank."""
-    mx, mz = head(1, 0.06, inset=3)     # mooring tower on the east cliff
-    mz = 4
-    sx, sy, sz = mx + 18, Y + 14, 4     # ship centre (deck height)
+    mx, mz = head(1, 0.06, inset=4)     # mooring tower on the east cliff
+    sx, sy, sz = mx + 18, Y + 14, mz    # ship centre (deck height)
     gy = ground(mx, mz) if (mx, mz) in TOPS else Y
     for y in range(gy + 1, sy + 1):
         W.disk(mx, y, mz, 1.6, "spruce_planks" if y % 4 else "stripped_spruce_log", ring=0.8)
@@ -829,56 +847,6 @@ def airship():
     CHECKS.append(("airship deck", sx + 5, sy + 1, sz))
 
 
-def colosseum():
-    cx, cz = -36, 44
-    claim_circle(cx, cz, 19)
-    a, b = 16, 12
-    sand = "smooth_sandstone*3,sandstone*2,cut_sandstone*1"
-    for dx in range(-a - 2, a + 3):
-        for dz in range(-b - 2, b + 3):
-            e = math.hypot(dx / a, dz / b)
-            x, z = cx + dx, cz + dz
-            if e > 1.0:
-                continue
-            ang = math.atan2(dz / b, dx / a)
-            if e > 0.88:
-                arch = int(ang / (2 * math.pi) * 36) % 2 == 0
-                for y in range(Y, Y + 11):
-                    opening = arch and (Y + 1 <= y <= Y + 3 or Y + 6 <= y <= Y + 7)
-                    W.set(x, y, z, "air" if opening and e > 0.94 else W.mix(sand))
-                if (x + z) % 2 == 0:
-                    W.set(x, Y + 11, z, "sandstone_wall")
-            elif e > 0.55:
-                tier = int((e - 0.55) / 0.33 * 5)
-                fx, fz = (int(math.copysign(1, -dx)), 0) if abs(dx / a) >= abs(dz / b) else (0, int(math.copysign(1, -dz)))
-                for y in range(Y, Y + 1 + tier):
-                    W.set(x, y, z, W.mix(sand))
-                W.set(x, Y + 1 + tier, z, f"sandstone_stairs[facing={FACE[(fx, fz)]}]")
-                for y in range(Y + 2 + tier, Y + 11):
-                    W.set(x, y, z, "air")
-            else:
-                W.set(x, Y, z, W.mix("sand*4,coarse_dirt*1,gravel*1"))
-                for y in range(Y + 1, Y + 11):
-                    W.set(x, y, z, "air")
-    # Gates at both ends, banners on poles.
-    for ex in (-a, a):
-        for dz in (-1, 0, 1):
-            for dx in range(-3, 11):                  # through the wall and the tiers to the arena floor
-                x = cx + ex + (dx if ex < 0 else -dx)
-                for y in range(Y + 1, Y + 5):
-                    W.set(x, y, cz + dz, "air")
-                W.set(x, Y, cz + dz, "smooth_sandstone")
-    for i in range(12):
-        ang = i * math.pi / 6
-        x, z = cx + round((a + 0.5) * math.cos(ang)), cz + round((b + 0.5) * math.sin(ang))
-        W.box(x, Y + 11, z, x, Y + 14, z, "oak_fence")
-        W.box(x, Y + 13, z, x, Y + 14, z + 0, "red_wool")
-    for dx, dz in ((-6, -3), (6, 3), (0, 5), (-2, -5)):
-        W.set(cx + dx, Y + 1, cz + dz, "target")
-        W.set(cx + dx, Y + 2, cz + dz, "carved_pumpkin[facing=south]")
-    label(cx, Y + 14, cz, "KitPvP Colosseum", "red")
-
-
 def royal_avenue():
     """From the Spire plaza north to the Citadel's viaduct: a broad paved avenue lined with lamps and trees."""
     hx, hz = head(0, -1, inset=3)
@@ -913,7 +881,7 @@ def head(dx, dz, inset=6):
     """A bridgehead on the main island: walk out from the middle along (dx, dz) to the last land, back off inset."""
     n = math.hypot(dx, dz)
     last = None
-    for r in range(20, 140):
+    for r in range(20, 600):
         x, z = round(dx / n * r), round(dz / n * r)
         if (x, z) in TOPS and island_frac(x, z) <= 1:      # the main island only, not a satellite
             last = r
@@ -1018,13 +986,13 @@ def plaza_disk(cx, cz, r, mat):
 def skywars():
     """A hub island off the north-east cliff, with four cage islands round it, all joined by bridges."""
     global SKY_HEAD
-    hx, hz, hy = 114, -86, Y + 2
+    hx, hz, hy = 265, -120, Y + 2
     mini_island(hx, hz, hy, 13, 39)
     claim_circle(hx, hz, 15)
     plaza_disk(hx, hz, 5, W.mix("polished_andesite*3,stone_bricks*2"))
     W.box(hx, ground(hx, hz) + 1, hz, hx, ground(hx, hz) + 4, hz, "quartz_pillar")
     W.set(hx, ground(hx, hz) + 5, hz, "sea_lantern")
-    isles = [(146, -86, Y + 3, 9), (114, -118, Y + 5, 9), (88, -110, Y + 1, 9), (140, -112, Y + 4, 8)]
+    isles = [(297, -120, Y + 3, 9), (265, -152, Y + 5, 9), (239, -144, Y + 1, 9), (291, -146, Y + 4, 8)]
     for i, (x, z, y, r) in enumerate(isles):
         mini_island(x, z, y, r, 40 + i)
         claim_circle(x, z, r + 2)
@@ -1061,14 +1029,14 @@ def skywars():
 def bedwars():
     """A centre island off the south-east cliff with a diamond generator, four team islands round it."""
     global BED_HEAD
-    cx, cz = 110, 96
+    cx, cz = 235, 370
     mini_island(cx, cz, Y + 2, 11, 70)
     claim_circle(cx, cz, 13)
     plaza_disk(cx, cz, 4, "polished_diorite")
     gy = ground(cx, cz)
     W.box(cx - 1, gy + 1, cz - 1, cx + 1, gy + 1, cz + 1, "diamond_block")
     W.set(cx, gy + 2, cz, "end_rod[facing=up]")
-    teams = [("red", 140, 96), ("blue", 110, 66), ("lime", 82, 112), ("yellow", 116, 126)]
+    teams = [("red", 265, 370), ("blue", 235, 340), ("lime", 207, 386), ("yellow", 241, 394)]
     for i, (c, x, z) in enumerate(teams):
         mini_island(x, z, Y + 1, 9, 60 + i)
         claim_circle(x, z, 11)
@@ -1103,7 +1071,7 @@ def bedwars():
 def anarchy():
     """Ruins on a scorched island off the north-west cliff, reached by an old stone bridge."""
     global ANARCHY_HEAD
-    cx, cz = -116, -98
+    cx, cz = -265, -120
     rf = lambda dx, dz: 18 + 2 * math.sin(4 * math.atan2(dz, dx)) + 2 * fbm(dx, dz, 4, 90)
     tf = lambda x, z: Y - 1 + int(2 * fbm(x, z, 5, 91))
     land_small(cx, cz, rf, 22, 92, tf, "netherrack")
@@ -1224,8 +1192,8 @@ def castle_grounds():
 
 def trees():
     n = 0
-    for gx in range(-100, 101, 6):
-        for gz in range(-150, 101, 6):
+    for gx in range(-MAIN_A, MAIN_A + 1, 7):
+        for gz in range(MAIN_CZ - MAIN_B, MAIN_CZ + MAIN_B + 1, 7):
             x = gx + int(rnd(gx, gz, 1) * 5) - 2
             z = gz + int(rnd(gx, gz, 2) * 5) - 2
             if (x, z) not in TOPS or claimed(x, z):
@@ -1277,6 +1245,56 @@ def trees():
     print(f"  trees: {n}")
 
 
+FALLING = ("sand", "red_sand", "gravel", "suspicious_sand", "suspicious_gravel", "anvil", "dragon_egg")
+
+
+def support_falling_blocks():
+    """Sand, gravel and concrete powder fall the moment anything updates them. Any that ended up over air
+    (a path laid over a hollow floor, a hollow figure) gets a solid block under it, so nothing caves in."""
+    n = 0
+    x0, y0, z0 = W.x0, W.y0, W.z0
+    for (x, y, z), st in list(W.s.blocks.items()):
+        name = str(st).split("[", 1)[0].split(":", 1)[-1]
+        if name in FALLING or name.endswith("concrete_powder"):
+            ax, ay, az = x + x0, y + y0, z + z0
+            below = W.get(ax, ay - 1, az)
+            if below is None or below == "minecraft:air" or below.split("[")[0].endswith(("water", "lava")):
+                W.set(ax, ay - 1, az, "stone" if name != "sand" else "sandstone")
+                n += 1
+    print(f"  supported {n} sand/gravel blocks that were over air")
+
+
+def fill_small_pits():
+    """A last safety pass: any place you can drop into but not walk out of that is only one to three cells
+    big (a gap between grandstand columns, a corner between walls) has its floor raised to its lowest
+    neighbour's, so nobody is ever stuck in it."""
+    import reach
+    r = reach.Reach(W)
+    r.search((0, 68, 37))
+    import io
+    import contextlib
+    with contextlib.redirect_stdout(io.StringIO()):
+        clusters = r.traps((0, 68, 37), show=0)
+    n = 0
+    for c in clusters:
+        if len(c) > 3:
+            continue
+        for (x, t, z) in c:
+            tops = []
+            for nx, nz in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                ts = [tt for tt in r.nodes.get((nx, nz), ()) if t <= tt <= t + 10]
+                if ts:
+                    tops.append(min(ts))
+            if not tops:
+                continue
+            fill_to = int(math.ceil(min(tops))) - 1
+            below = W.get(x, int(t) - 1, z) or "minecraft:stone"
+            for y in range(int(t), fill_to + 1):
+                W.set(x, y, z, below)
+            n += 1
+    print(f"  filled {n} small pits")
+
+
 # ===================================================================== build it
 
 def main():
@@ -1292,10 +1310,19 @@ def main():
     print("zones")
     lake_and_falls()
     royal_avenue()
-    market_town()
-    racing_pits()
+    well_green()
+    I = sys.modules[__name__]
+    print("york")
+    import york
+    york.build(I)
+    print("silverstone")
+    circuit.build(I)
+    print("giants, winter market, stonehenge, white horse")
+    import giants
+    giants.build(I)
+    import arena
+    arena.build(I)
     airship()
-    colosseum()
     skywars()
     bedwars()
     anarchy()
@@ -1304,11 +1331,16 @@ def main():
     citadel_below.link_to_main(W, label, CHECKS)          # the Underway's last stretch, into the Crystal Cave
     print("paths")
     stone = "dirt_path*5,coarse_dirt*1,gravel*1"
-    path([(-25, -4), (-40, 0)], 2, stone)            # plaza to the town
-    path([(25, -4), (30, 2)], 2, stone)              # plaza to the pits
-    path([(-14, 16), (-26, 34)], 2, stone)           # plaza to the colosseum
+    path([(-25, -4), (-40, 0)], 2, stone)            # plaza to the Old Well
+    path([(-54, 4), (-75, 30), (-96, 40)], 3, stone)  # on to York, Micklegate Bar
+    path([(25, -4), (80, -12), (150, -14), (186, -16)], 3, stone)   # plaza to Silverstone's start line
+    path([(0, 46), (0, 196)], 4, "polished_andesite*3,stone_bricks*2")   # the Giants' Avenue
+    path([(-4, 120), (-20, 128)], 2, stone)          # to the Winter Market
+    path([(-20, 236), (-60, 262), (-80, 280)], 2, stone)   # to Stonehenge
+    path([(20, 236), (40, 256), (55, 262)], 2, stone)      # to the foot of White Horse Hill
+    path([(-30, 210), (-90, 220), (-145, 230)], 3, stone)  # to the Arena
     path([(16, -18), (40, -32)] + [SKY_HEAD], 2, stone)        # to the SkyWars bridge
-    path([(16, 12), (36, 32)] + [BED_HEAD], 2, stone)          # to the BedWars bridge
+    path([(16, 12), (36, 40), (60, 170), (110, 240), (125, 290), (165, 330)] + [BED_HEAD], 2, stone)   # round the circuit to BedWars
     path([(-16, -18), (-40, -40)] + [ANARCHY_HEAD], 2, stone)  # to the anarchy bridge
     path([(0, 22), (0, 27)], 2, "polished_andesite")    # spawn steps to the plaza
     castle_grounds()
@@ -1317,9 +1349,11 @@ def main():
             lamp(x, z)
     trees()
     import lighting
-    in_citadel = lambda x, y, z: -160 <= x <= 160 and -350 <= z <= -100
-    in_underway = lambda x, y, z: -22 <= x <= 3 and -143 <= z <= 2 and y < 62
-    lighting.light_all(W, (0, 68, 37), lambda x, y, z: in_citadel(x, y, z) or in_underway(x, y, z))
+    fx1, fz1, fx2, fz2 = circuit.FLAT[:4]
+    on_circuit = lambda x, z: fx1 <= x <= fx2 and fz1 <= z <= fz2      # a race track is not lit with posts
+    lighting.light_all(W, (0, 68, 37), lambda x, y, z: not on_circuit(x, z))
+    fill_small_pits()
+    support_falling_blocks()
     from world import connect_all
     print(f"  connected {connect_all(W)} fences, walls, panes and bars")
     print(f"blocks: {len(W.s.blocks)}")
@@ -1333,7 +1367,7 @@ def main():
         tiles.append({"file": name, "x": W.x0 + tx, "y": W.y0, "z": W.z0 + tz})
     layout["tiles"] = tiles
     layout["bounds"] = {"x1": W.x0, "y1": W.y0, "z1": W.z0, "x2": W.x0 + W.s.size[0] - 1, "y2": W.y0 + W.s.size[1] - 1, "z2": W.z0 + W.s.size[2] - 1}
-    layout["border"] = 720
+    layout["border"] = 1000
     import citadel as _c
     import citadel_farm
     layout["mobs"] = citadel_farm.settle(W, layout["mobs"] + _c.MOBS)
@@ -1341,7 +1375,7 @@ def main():
     print(f"wrote {len(tiles)} tiles and layout.json")
     if "noreach" not in sys.argv:
         import reach
-        for name, (x, z) in (("market town", (-48, 2)), ("racing pits", (50, 4)), ("colosseum", (-36, 44))):
+        for name, (x, z) in (("old well", (-44, 2)), ("giants avenue", (0, 120))):
             CHECKS.append((name, x, ground(x, z) + 1, z))
         reach.check(W, (0, 68, 37), CHECKS + citadel.CHECKS)
         if "routes" in sys.argv:

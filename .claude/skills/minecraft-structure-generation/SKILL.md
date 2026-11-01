@@ -47,6 +47,13 @@ running (a game client, a server) or give the container more memory; an OOM kill
   railings look like rows of posts.
 - **Leaves** need `persistent=true`; **lanterns** under a ceiling need `hanging=true`; **wall torches**
   need `facing` away from the wall.
+- **Gravity blocks** (sand, gravel, concrete powder, anvils) stay floating in a structure until anything
+  updates them, then fall. A gravel path laid over a hollow floor, or a hollow statue with concrete powder in
+  its skin, caves in the first time a player walks by. Run a last pass that puts a solid block under every
+  gravity block that has air beneath it.
+- **Hollow builds and shells**: writing a big island or statue as a shell (surface, cliffs, underside) cuts
+  the block count several times over; keep it solid wherever something is dug in, and never leave a hollow
+  directly under a floor people walk on.
 - **Water** placed in a structure stays put until updated; contain it, and give every pool a way out (a rim
   more than 1.25 above the water floor is a trap).
 - **Redstone**: a redstone lamp is lit only while powered; in a structure, give it a power source that is
