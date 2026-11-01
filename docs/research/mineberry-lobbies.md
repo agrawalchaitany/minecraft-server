@@ -86,3 +86,22 @@ the plaza is ringed by NPC stations, each a small stone booth or stall with a ho
 | Sidebar scoreboard with links | no | scoreboard in the Network plugin |
 | Survival spawn lobby with tutorial/quests/market/crates/RTP portal | no | a new themed spawn build + RTP on portal entry |
 | First-join welcome + starter kit | no | survival-side plugin config |
+
+## Second visit: the Survival lobby is its own world (2026-11-01)
+
+`/spawn` on Survival #1 puts you in a separate dimension, **`minecraft:lobby`**, at (0.5, 90, 0.5), not in the
+survival overworld; joining as a returning player puts you back where you were in the overworld.
+
+Surveyed layout (hologram anchors from the entity list):
+- spawn square, floor 89; the **Survival Server** info board south in a stone archway (world borders 30,000
+  in all three dimensions, PvP enabled, griefing not allowed, server version 26.1.2)
+- **PvP Tournaments** NPC (-6.5, 90, 0.5) and **Coin Market** NPC (7.5, 90, 0.5), each "Click to open this NPC"
+- **Tutorial** NPC + board (-4.5, 90, -4.5): "The survival world can be quite confusing at first... /guide"
+- lower town 3 blocks down (floor 86): **Quests** board (-10.8, 87, -11.5), **Farmer** (-24.5, -10.5),
+  **Alchemist** (-16.5, -10.5), **Armorer** (-15.5, -19.5), each "Quest NPC"
+- **crates** in a row east at x 17..33, z -6 (Vote, and four more); "Get keys with /vote, left click to
+  view, right click to open"
+- **Donator Perks** NPC with item frames (9.5, 87, -23)
+- **Start Your Adventure** NPC and the wild portal (-15.5, 87, -33.5), north-west
+- a stone gatehouse with a portcullis to the south (0.5, 87, 35.5)
+- always dusk; spruce forest, red- and purple-roofed half-timbered houses, pumpkins, hay

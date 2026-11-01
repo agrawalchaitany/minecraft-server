@@ -1436,4 +1436,5 @@ def main():
             print("town renders done")
 
 
-main()
+if __name__ == "__main__":
+    main()

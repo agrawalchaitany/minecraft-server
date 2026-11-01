@@ -65,6 +65,36 @@ final class Hub {
 
     int border() { return layout.getInt("border", 230); }
 
+    /** A hash of the build (written by the generator): the plugin rebuilds when it changes. */
+    String version() { return layout.getString("version", "0"); }
+
+    /** Fixed time of day for this lobby (6000 midday, 13000 dusk). */
+    long time() { return layout.getLong("time", 6000); }
+
+    String name() { return layout.getString("name", "Network"); }
+
+    /** The game people on their pedestals: [{game, x, y, z, yaw}]. */
+    List<Map<?, ?>> gameNpcs() { return layout.getMapList("game_npcs"); }
+
+    /** Cells that send a player to a random spot in the wild (a survival spawn's Wild Gate). */
+    java.util.Set<Long> rtpCells() {
+        java.util.Set<Long> out = new java.util.HashSet<>();
+        for (Map<?, ?> m : layout.getMapList("rtp")) out.add(cell((int) num(m, "x"), (int) num(m, "y"), (int) num(m, "z")));
+        return out;
+    }
+
+    int rtpRadius() { return layout.getInt("rtp_radius", 3000); }
+
+    static long cell(int x, int y, int z) { return (((long) x) & 0x3FFFFFL) << 42 | (((long) z) & 0x3FFFFFL) << 20 | (y & 0xFFFFF); }
+
+    int boundsY1() { return layout.getInt("bounds.y1"); }
+
+    boolean inBounds(Location l) {
+        return l.getWorld() == world && l.getX() >= layout.getInt("bounds.x1") && l.getX() <= layout.getInt("bounds.x2") + 1
+            && l.getZ() >= layout.getInt("bounds.z1") && l.getZ() <= layout.getInt("bounds.z2") + 1
+            && l.getY() >= layout.getInt("bounds.y1") - 4;
+    }
+
     /** The lobby's people and animals: [{type, x, y, z, yaw, name?, profession?, still?, baby?, variant?}]. */
     List<Map<?, ?>> mobs() {
         return layout.getMapList("mobs");
@@ -93,6 +123,22 @@ final class Hub {
             out.add(new Label(num(m, "x"), num(m, "y"), num(m, "z"), String.valueOf(m.get("text")), String.valueOf(m.get("colour"))));
         }
         return out;
+    }
+
+    /** Empties the build's box (to take a build back out of a world). */
+    void clear(Logger log) {
+        int x1 = layout.getInt("bounds.x1"), y1 = layout.getInt("bounds.y1"), z1 = layout.getInt("bounds.z1");
+        int x2 = layout.getInt("bounds.x2"), y2 = layout.getInt("bounds.y2"), z2 = layout.getInt("bounds.z2");
+        int n = 0;
+        for (int x = x1; x <= x2; x++) {
+            for (int z = z1; z <= z2; z++) {
+                for (int y = y1; y <= y2; y++) {
+                    Block b = world.getBlockAt(x, y, z);
+                    if (!b.getType().isAir()) { b.setType(Material.AIR, false); n++; }
+                }
+            }
+        }
+        log.info("Cleared " + n + " blocks of an old build from " + world.getName());
     }
 
     /** Clears the island's box (so nothing of an earlier lobby survives) and places every tile. */

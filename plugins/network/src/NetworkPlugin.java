@@ -70,7 +70,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class NetworkPlugin extends JavaPlugin implements Listener {
     private enum Role { LOBBY, GAME, LIMBO }
 
-    private record Game(String id, String name, Material icon, int slot, List<String> description, String host, int port) {}
+    private record Game(String id, String name, Material icon, int slot, List<String> description, String host, int port,
+                        List<String> instances) {}
+
+    /** A lobby server (LOBBIES in .env, in order of preference): its id is also its proxy name and hostname. */
+    private record Lobby(String id, String name, Material icon) {}
 
     private record Status(boolean online, int players) {}
 
@@ -83,6 +87,11 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     private final Map<String, Status> status = new ConcurrentHashMap<>();
     private ScheduledExecutorService pinger;
     private int menuSize = 27;
+    private final List<Lobby> lobbies = new ArrayList<>();
+    private String selfId = "";
+    private SpawnLobby spawnLobby;
+    private final Map<java.util.UUID, String> npcGame = new ConcurrentHashMap<>();
+    private final Map<String, List<ArmorStand>> npcLabels = new LinkedHashMap<>();
 
     // Lobby: see Hub for the layout. Bump HUB_VERSION to rebuild it on the next start.
     private static final int HUB_Y = Hub.Y, HUB_VERSION = 34;
@@ -111,6 +120,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     /** Marks our menu inventory so clicks in it are recognised. */
     private static final class Menu implements InventoryHolder {
         private Inventory inventory;
+        private String game;          // set for a game's instance menu
         @Override public Inventory getInventory() { return inventory; }
     }
 
@@ -127,16 +137,35 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
         getServer().getMessenger().registerOutgoingPluginChannel(this, CHANNEL);
         getServer().getPluginManager().registerEvents(this, this);
 
+        selfId = System.getenv().getOrDefault("NETWORK_SERVER_ID", role == Role.LOBBY ? "lobby" : "").trim();
+        for (String part : System.getenv().getOrDefault("LOBBIES", "lobby").split(",")) {
+            String id = part.trim();
+            if (id.isEmpty()) continue;
+            String name = id.equals("lobby") ? "Sky Island Lobby" : id.equals("town") ? "Town Lobby"
+                : Character.toUpperCase(id.charAt(0)) + id.substring(1) + " Lobby";
+            lobbies.add(new Lobby(id, name, id.equals("town") ? Material.LANTERN : id.equals("lobby") ? Material.FEATHER : Material.BEACON));
+        }
+        if (role == Role.LOBBY) loadGames();
+        pinger = Executors.newSingleThreadScheduledExecutor(t -> {
+            Thread th = new Thread(t, "network-status");
+            th.setDaemon(true);
+            return th;
+        });
+        pinger.scheduleWithFixedDelay(this::pingAll, 0, 3, TimeUnit.SECONDS);
         if (role == Role.LOBBY) {
-            loadGames();
-            pinger = Executors.newSingleThreadScheduledExecutor(t -> {
-                Thread th = new Thread(t, "network-status");
-                th.setDaemon(true);
-                return th;
-            });
-            pinger.scheduleWithFixedDelay(this::pingAll, 0, 3, TimeUnit.SECONDS);
             // Worlds are ready one tick after plugins enable.
             getServer().getScheduler().runTask(this, this::setupHub);
+        } else if (role == Role.GAME) {
+            File dir = new File(System.getenv().getOrDefault("NETWORK_SPAWN_DIR", "/config/network/spawn"));
+            if (new File(dir, "layout.json").isFile()) {
+                getServer().getScheduler().runTask(this, () -> {
+                    World w = getServer().getWorlds().get(0);
+                    spawnLobby = new SpawnLobby(this, w, dir);
+                    if (!spawnLobby.ready()) { spawnLobby = null; return; }
+                    getServer().getPluginManager().registerEvents(spawnLobby, this);
+                    spawnLobby.start();
+                });
+            }
         }
         getLogger().info("Running as the " + role.name().toLowerCase(java.util.Locale.ROOT) + " server"
             + (role == Role.LOBBY ? " with " + games.size() + " games in the menu" : ""));
@@ -186,15 +215,20 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
             int colon = address.lastIndexOf(':');
             String host = colon > 0 ? address.substring(0, colon) : address;
             int port = colon > 0 ? Integer.parseInt(address.substring(colon + 1)) : 25565;
-            games.put(id, new Game(id, g.getString("name", id), icon, slot, g.getStringList("description"), host, port));
+            List<String> inst = g.contains("instances") ? g.getStringList("instances") : List.of();
+            games.put(id, new Game(id, g.getString("name", id), icon, slot, g.getStringList("description"), host, port, inst));
         }
-        menuSize = Math.max(27, Math.min(54, (maxSlot / 9 + 2) * 9));
+        menuSize = Math.max(36, Math.min(54, (maxSlot / 9 + 3) * 9));     // the bottom row lists the lobbies
     }
 
     // ---- server status (server-list ping straight to each game server) ----
 
     private void pingAll() {
-        for (Game g : games.values()) status.put(g.id(), ping(g.host(), g.port()));
+        for (Game g : games.values()) {
+            status.put(g.id(), ping(g.host(), g.port()));
+            for (String i : g.instances()) if (!i.equals(g.id())) status.put(i, ping(i, 25565));
+        }
+        for (Lobby l : lobbies) status.put("lobby:" + l.id(), l.id().equals(selfId) ? new Status(true, getServer().getOnlinePlayers().size()) : ping(l.id(), 25565));
         if (isEnabled()) {
             try {
                 getServer().getScheduler().runTask(this, this::refreshOpenMenus);
@@ -259,6 +293,49 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
 
     // ---- menu ----
 
+    /** The lobby to send players to: the first one in LOBBIES that is on (and not this server). */
+    private String lobbyTarget() {
+        for (Lobby l : lobbies) {
+            if (l.id().equals(selfId)) continue;
+            Status s = status.get("lobby:" + l.id());
+            if (s != null && s.online()) return l.id();
+        }
+        for (Lobby l : lobbies) if (!l.id().equals(selfId)) return l.id();
+        return "lobby";
+    }
+
+    private int lobbySlot(int i) { return menuSize - 9 + 1 + i * 2; }
+
+    /** Survival #1, #2...: a second menu for games that list "instances" in games.yml. */
+    private void openInstances(Player p, Game g) {
+        Menu holder = new Menu();
+        holder.game = g.id();
+        Inventory inv = getServer().createInventory(holder, 36, Component.text("Choose server: " + g.name()));
+        holder.inventory = inv;
+        renderInstances(inv, g);
+        p.openInventory(inv);
+    }
+
+    private void renderInstances(Inventory inv, Game g) {
+        inv.clear();
+        for (int i = 0; i < g.instances().size(); i++) {
+            String id = g.instances().get(i);
+            Status s = status.getOrDefault(id, new Status(false, 0));
+            ItemStack item = new ItemStack(g.icon());
+            ItemMeta meta = item.getItemMeta();
+            meta.displayName(plain(g.name() + " #" + (i + 1), s.online() ? NamedTextColor.GREEN : NamedTextColor.RED).decorate(TextDecoration.BOLD));
+            meta.lore(List.of(s.online() ? plain("● " + s.players() + " currently playing", NamedTextColor.GREEN) : plain("● Switched off", NamedTextColor.RED),
+                plain(s.online() ? "Click to connect" : "Ask the server owner to switch it on", NamedTextColor.GRAY)));
+            item.setItemMeta(meta);
+            inv.setItem(10 + i, item);
+        }
+        ItemStack back = new ItemStack(Material.ARROW);
+        ItemMeta bm = back.getItemMeta();
+        bm.displayName(plain("Back", NamedTextColor.YELLOW));
+        back.setItemMeta(bm);
+        inv.setItem(35, back);
+    }
+
     private void openMenu(Player p) {
         Menu holder = new Menu();
         Inventory inv = getServer().createInventory(holder, menuSize, Component.text("Choose a game"));
@@ -288,14 +365,34 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
             item.setItemMeta(meta);
             inv.setItem(g.slot(), item);
         }
+        for (int i = 0; i < lobbies.size() && i < 4; i++) {
+            Lobby l = lobbies.get(i);
+            Status s = status.getOrDefault("lobby:" + l.id(), new Status(false, 0));
+            boolean here = l.id().equals(selfId);
+            ItemStack item = new ItemStack(l.icon());
+            ItemMeta meta = item.getItemMeta();
+            meta.displayName(plain(l.name(), here ? NamedTextColor.AQUA : s.online() ? NamedTextColor.GREEN : NamedTextColor.RED).decorate(TextDecoration.BOLD));
+            meta.lore(List.of(here ? plain("● You are here", NamedTextColor.AQUA)
+                    : s.online() ? plain("● On - " + s.players() + " here", NamedTextColor.GREEN) : plain("● Switched off", NamedTextColor.RED),
+                plain(here ? "" : s.online() ? "Click to go there" : "", NamedTextColor.GRAY)));
+            item.setItemMeta(meta);
+            inv.setItem(lobbySlot(i), item);
+        }
     }
 
     private void refreshOpenMenus() {
         updateLabels();
-        if (hub != null && refreshes++ % 10 == 0) hub.setTime(6000);   // always midday
+        if (role == Role.LOBBY && hub != null && builder != null && refreshes++ % 10 == 0) hub.setTime(builder.time());
         for (Player p : getServer().getOnlinePlayers()) {
             Inventory top = p.getOpenInventory().getTopInventory();
-            if (top.getHolder() instanceof Menu) render(top);
+            if (top.getHolder() instanceof Menu m) {
+                if (m.game != null && games.containsKey(m.game)) renderInstances(top, games.get(m.game));
+                else render(top);
+            }
+        }
+        if (role == Role.LOBBY) {
+            updateNpcLabels();
+            for (Player p : getServer().getOnlinePlayers()) sidebar(p);
         }
     }
 
@@ -333,15 +430,23 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     }
 
     private void join(Player p, Game g) {
+        if (!g.instances().isEmpty()) {
+            openInstances(p, g);
+            return;
+        }
+        connect(p, g, g.id(), g.name());
+    }
+
+    private void connect(Player p, Game g, String server, String label) {
         if (runs.containsKey(p.getUniqueId())) endRun(p);
-        Status s = status.get(g.id());
+        Status s = status.get(server);
         if (s == null || !s.online()) {
-            p.sendMessage(Component.text(g.name() + " is switched off right now. Ask the server owner to switch it on.", NamedTextColor.RED));
+            p.sendMessage(Component.text(label + " is switched off right now. Ask the server owner to switch it on.", NamedTextColor.RED));
             return;
         }
         p.closeInventory();
-        p.sendMessage(Component.text("Sending you to " + g.name() + "...", NamedTextColor.GREEN));
-        send(p, g.id());
+        p.sendMessage(Component.text("Sending you to " + label + "...", NamedTextColor.GREEN));
+        send(p, server);
     }
 
     @Override
@@ -353,21 +458,36 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
                 } else if (role == Role.LOBBY) {
                     p.teleport(spawn(p));
                 } else {
-                    send(p, "lobby");
+                    send(p, lobbyTarget());
+                }
+                return true;
+            }
+            case "spawn" -> {
+                if (sender instanceof Player p) {
+                    if (spawnLobby != null) p.teleport(spawnLobby.spawn());
+                    else p.teleport(spawn(p));
+                }
+                return true;
+            }
+            case "links" -> {
+                sender.sendMessage(Component.text("Our community:", NamedTextColor.GOLD, TextDecoration.BOLD));
+                for (String k : List.of("DISCORD", "WEBSITE", "STORE")) {
+                    String v = System.getenv().getOrDefault("NETWORK_" + k, "");
+                    if (!v.isBlank()) sender.sendMessage(Component.text(" " + k.charAt(0) + k.substring(1).toLowerCase() + ": " + v, NamedTextColor.YELLOW));
                 }
                 return true;
             }
             case "menu" -> {
                 if (!(sender instanceof Player p)) return true;
                 if (role == Role.LOBBY) openMenu(p);
-                else send(p, "lobby");
+                else send(p, lobbyTarget());
                 return true;
             }
             case "lobbyall" -> {
                 int n = 0;
                 for (Player p : getServer().getOnlinePlayers()) {
                     p.sendMessage(Component.text("This server is switching off; taking you back to the lobby.", NamedTextColor.YELLOW));
-                    send(p, "lobby");
+                    send(p, lobbyTarget());
                     n++;
                 }
                 sender.sendMessage("Sent " + n + " player(s) to the lobby");
@@ -392,7 +512,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
             getLogger().warning("No lobby island found (layout.json missing in NETWORK_LOBBY_DIR); the lobby stays empty");
             return;
         }
-        File marker = new File(getDataFolder(), "hub-built-v" + HUB_VERSION);
+        File marker = new File(getDataFolder(), "hub-built-v" + HUB_VERSION + "-" + builder.version());
         if (!marker.exists()) {
             builder.build(getLogger());
             try {
@@ -402,9 +522,11 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
                 getLogger().warning("Could not record that the lobby was built: " + e.getMessage());
             }
         }
-        // Floating labels are not saved with the world, so keep every chunk that holds one loaded.
+        // Only the arrival area stays loaded (portals, spawn, welcome board, parkour board). Floating labels are
+        // not saved with the world: each one is spawned whenever its chunk loads, so no chunk has to be held in
+        // memory just for a label (the big island had 1,200 force-loaded chunks and ran out of memory).
+        for (org.bukkit.Chunk c : hub.getForceLoadedChunks()) c.setForceLoaded(false);
         java.util.Set<Long> chunks = new java.util.HashSet<>();
-        for (Hub.Label l : builder.labels()) chunks.add(key((int) Math.floor(l.x()) >> 4, (int) Math.floor(l.z()) >> 4));
         for (Hub.Portal pt : builder.portals()) chunks.add(key(pt.x() >> 4, pt.z() >> 4));
         for (Location l : List.of(builder.spawn(), builder.welcome(), builder.parkourBoard())) chunks.add(key(l.getBlockX() >> 4, l.getBlockZ() >> 4));
         for (long c : chunks) hub.setChunkForceLoaded((int) (c >> 32), (int) c, true);
@@ -414,15 +536,17 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(npcs, this);
         npcs.start();
         for (Hub.Label l : builder.labels()) {
-            NamedTextColor colour = NamedTextColor.NAMES.value(l.colour());
-            label(new Location(hub, l.x(), l.y(), l.z()), Component.text(l.text(), colour == null ? NamedTextColor.WHITE : colour, TextDecoration.BOLD));
+            long k = key((int) Math.floor(l.x()) >> 4, (int) Math.floor(l.z()) >> 4);
+            chunkLabels.computeIfAbsent(k, x -> new ArrayList<>()).add(l);
         }
+        for (org.bukkit.Chunk c : hub.getLoadedChunks()) spawnLabels(c.getX(), c.getZ());
         Location s = builder.spawn();
         hub.setSpawnLocation(s.getBlockX(), s.getBlockY(), s.getBlockZ());
         hub.getWorldBorder().setCenter(0.5, 0.5);
         hub.getWorldBorder().setSize(builder.border());
         hub.setStorm(false);
-        hub.setTime(6000);
+        hub.setTime(builder.time());
+        spawnGameNpcs();
         Location w = builder.welcome();
         label(w.clone().add(0, 0.6, 0), Component.text("Welcome!", NamedTextColor.AQUA, TextDecoration.BOLD));
         label(w.clone().add(0, 0.3, 0), Component.text("Walk through a portal at the Sky Spire, or use the compass", NamedTextColor.GRAY));
@@ -471,6 +595,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
                 }
             }
         }
+        if (course.isEmpty()) return;                      // this lobby has no parkour
         Location board = builder.parkourBoard();
         for (int line = 0; line < 7; line++) {
             parkourBoard.add(label(board.clone().add(0, -line * 0.3, 0), Component.empty()));
@@ -637,6 +762,117 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
         }
     }
 
+    // ---- the game people (game_npcs in the layout): click one to play its game ----
+
+    private static final String[] NPC_SKINS = {"steve", "alex", "kai", "zuri", "efe", "noor", "sunny", "ari", "makena"};
+    private static final NamedTextColor[] NPC_COLOURS = {NamedTextColor.GREEN, NamedTextColor.RED, NamedTextColor.AQUA,
+        NamedTextColor.GOLD, NamedTextColor.YELLOW, NamedTextColor.DARK_RED, NamedTextColor.LIGHT_PURPLE, NamedTextColor.BLUE};
+
+    private void spawnGameNpcs() {
+        org.bukkit.scoreboard.Scoreboard board = getServer().getScoreboardManager().getMainScoreboard();
+        int i = 0;
+        for (Map<?, ?> m : builder.gameNpcs()) {
+            String id = String.valueOf(m.get("game"));
+            Game g = games.get(id);
+            if (g == null) continue;
+            double x = ((Number) m.get("x")).doubleValue(), y = ((Number) m.get("y")).doubleValue(), z = ((Number) m.get("z")).doubleValue();
+            float yaw = ((Number) m.get("yaw")).floatValue();
+            NamedTextColor colour = NPC_COLOURS[i % NPC_COLOURS.length];
+            String skin = NPC_SKINS[i % NPC_SKINS.length];
+            String teamName = "npc_" + colour.toString();
+            org.bukkit.scoreboard.Team team = board.getTeam(teamName);
+            if (team == null) team = board.registerNewTeam(teamName);
+            team.color(colour);
+            team.setOption(org.bukkit.scoreboard.Team.Option.NAME_TAG_VISIBILITY, org.bukkit.scoreboard.Team.OptionStatus.NEVER);
+            final org.bukkit.scoreboard.Team t = team;
+            org.bukkit.entity.Mannequin mq = hub.spawn(new Location(hub, x, y, z, yaw, 0), org.bukkit.entity.Mannequin.class, e -> {
+                e.addScoreboardTag("network-game-npc");
+                e.setPersistent(false);
+                e.setInvulnerable(true);
+                e.setImmovable(true);
+                e.setGlowing(true);
+                e.setRotation(yaw, 0);
+                e.setDescription(null);
+                e.setProfile(io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile()
+                    .skinPatch(p -> p.body(net.kyori.adventure.key.Key.key("minecraft", "entity/player/wide/" + skin))
+                        .model(org.bukkit.profile.PlayerTextures.SkinModel.CLASSIC)).build());
+                e.getEquipment().setItemInMainHand(new ItemStack(g.icon()));
+            });
+            t.addEntity(mq);
+            npcGame.put(mq.getUniqueId(), id);
+            List<ArmorStand> ls = new ArrayList<>();
+            ls.add(label(new Location(hub, x, y + 2.75, z), Component.text(g.name(), colour, TextDecoration.BOLD)));
+            ls.add(label(new Location(hub, x, y + 2.45, z), Component.text("...", NamedTextColor.GRAY)));
+            ls.add(label(new Location(hub, x, y + 2.15, z), Component.text("Click to connect", NamedTextColor.GRAY)));
+            npcLabels.put(id, ls);
+            hub.setChunkForceLoaded((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4, true);
+            i++;
+        }
+    }
+
+    private void updateNpcLabels() {
+        for (var e : npcLabels.entrySet()) {
+            Status s = status.getOrDefault(e.getKey(), new Status(false, 0));
+            Component text = s.online() ? Component.text(s.players() + " currently playing", NamedTextColor.GREEN)
+                : Component.text("Switched off", NamedTextColor.RED);
+            if (e.getValue().get(1).isValid()) e.getValue().get(1).customName(text);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onNpcClick(org.bukkit.event.player.PlayerInteractEntityEvent e) {
+        String id = npcGame.get(e.getRightClicked().getUniqueId());
+        if (id == null) return;
+        e.setCancelled(true);
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        Game g = games.get(id);
+        if (g != null) join(e.getPlayer(), g);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onNpcHit(org.bukkit.event.entity.EntityDamageByEntityEvent e) {
+        String id = npcGame.get(e.getEntity().getUniqueId());
+        if (id == null) return;
+        e.setCancelled(true);
+        if (e.getDamager() instanceof Player p && games.get(id) != null) join(p, games.get(id));
+    }
+
+    // ---- the sidebar ----
+
+    private void sidebar(Player p) {
+        org.bukkit.scoreboard.Scoreboard sb = p.getScoreboard();
+        if (sb == getServer().getScoreboardManager().getMainScoreboard()) {
+            sb = getServer().getScoreboardManager().getNewScoreboard();
+            // keep the glowing NPC colours: copy the npc teams
+            for (org.bukkit.scoreboard.Team t : getServer().getScoreboardManager().getMainScoreboard().getTeams()) {
+                if (!t.getName().startsWith("npc_")) continue;
+                org.bukkit.scoreboard.Team c = sb.registerNewTeam(t.getName());
+                if (t.color() instanceof NamedTextColor nc) c.color(nc);
+                c.setOption(org.bukkit.scoreboard.Team.Option.NAME_TAG_VISIBILITY, org.bukkit.scoreboard.Team.OptionStatus.NEVER);
+                for (String en : t.getEntries()) c.addEntry(en);
+            }
+            p.setScoreboard(sb);
+        }
+        org.bukkit.scoreboard.Objective o = sb.getObjective("side");
+        if (o != null) o.unregister();
+        String title = builder != null ? builder.name() : "Network";
+        o = sb.registerNewObjective("side", org.bukkit.scoreboard.Criteria.DUMMY, Component.text(title, NamedTextColor.GOLD, TextDecoration.BOLD));
+        o.setDisplaySlot(org.bukkit.scoreboard.DisplaySlot.SIDEBAR);
+        o.numberFormat(io.papermc.paper.scoreboard.numbers.NumberFormat.blank());
+        int total = 0;
+        for (var e : status.entrySet()) if (e.getValue().online()) total += e.getValue().players();
+        String here = lobbies.stream().filter(l -> l.id().equals(selfId)).map(Lobby::name).findFirst().orElse("Lobby");
+        List<String> lines = new ArrayList<>(List.of(" ", "§7Lobby: §f" + here, "§7Online: §a" + total, "  "));
+        for (String k : List.of("DISCORD", "WEBSITE", "STORE")) {
+            String v = System.getenv().getOrDefault("NETWORK_" + k, "");
+            if (!v.isBlank()) lines.add("§e" + k.charAt(0) + k.substring(1).toLowerCase() + ": §f" + v);
+        }
+        lines.add("   ");
+        lines.add("§bCompass §7or §b/menu §7to play");
+        int score = lines.size();
+        for (String l : lines) o.getScore(l).setScore(score--);
+    }
+
     private void saveParkour() {
         YamlConfiguration y = new YamlConfiguration();
         for (var e : bestTime.entrySet()) {
@@ -648,6 +884,27 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
         } catch (IOException e) {
             getLogger().warning("Could not save parkour times: " + e.getMessage());
         }
+    }
+
+    private final Map<Long, List<Hub.Label>> chunkLabels = new java.util.HashMap<>();
+
+    private void spawnLabels(int cx, int cz) {
+        List<Hub.Label> here = chunkLabels.get(key(cx, cz));
+        if (here == null) return;
+        org.bukkit.Chunk chunk = hub.getChunkAt(cx, cz);
+        for (org.bukkit.entity.Entity old : chunk.getEntities()) {
+            if (old.getScoreboardTags().contains("network-static-label")) old.remove();
+        }
+        for (Hub.Label l : here) {
+            NamedTextColor colour = NamedTextColor.NAMES.value(l.colour());
+            ArmorStand a = label(new Location(hub, l.x(), l.y(), l.z()), Component.text(l.text(), colour == null ? NamedTextColor.WHITE : colour, TextDecoration.BOLD));
+            a.addScoreboardTag("network-static-label");
+        }
+    }
+
+    @EventHandler
+    public void onChunkLoad(org.bukkit.event.world.ChunkLoadEvent e) {
+        if (role == Role.LOBBY && hub != null && e.getWorld().equals(hub)) spawnLabels(e.getChunk().getX(), e.getChunk().getZ());
     }
 
     /** A floating line of text. Not saved with the world, so labels never pile up across restarts. */
@@ -749,6 +1006,28 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
         if (e.getView().getTopInventory().getHolder() instanceof Menu) {
             e.setCancelled(true);
             if (e.getClickedInventory() != e.getView().getTopInventory() || !(e.getWhoClicked() instanceof Player p)) return;
+            Menu m = (Menu) e.getView().getTopInventory().getHolder();
+            if (m.game != null) {
+                Game g = games.get(m.game);
+                if (e.getSlot() == 35) { openMenu(p); return; }
+                int i = e.getSlot() - 10;
+                if (g != null && i >= 0 && i < g.instances().size()) connect(p, g, g.instances().get(i), g.name() + " #" + (i + 1));
+                return;
+            }
+            for (int i = 0; i < lobbies.size() && i < 4; i++) {
+                if (e.getSlot() != lobbySlot(i)) continue;
+                Lobby l = lobbies.get(i);
+                if (l.id().equals(selfId)) { p.closeInventory(); p.teleport(spawn(p)); return; }
+                Status s = status.get("lobby:" + l.id());
+                if (s == null || !s.online()) {
+                    p.sendMessage(Component.text(l.name() + " is switched off right now.", NamedTextColor.RED));
+                    return;
+                }
+                p.closeInventory();
+                p.sendMessage(Component.text("Taking you to the " + l.name() + "...", NamedTextColor.GREEN));
+                send(p, l.id());
+                return;
+            }
             for (Game g : games.values()) {
                 if (g.slot() == e.getSlot()) {
                     join(p, g);

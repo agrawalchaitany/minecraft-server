@@ -1,0 +1,662 @@
+{
+ "labels": [
+  {
+   "x": 1.0,
+   "y": 91.1,
+   "z": 6.0,
+   "text": "Survival Server",
+   "colour": "aqua"
+  },
+  {
+   "x": 1.0,
+   "y": 90.82,
+   "z": 6.0,
+   "text": " ",
+   "colour": "white"
+  },
+  {
+   "x": 1.0,
+   "y": 90.53999999999999,
+   "z": 6.0,
+   "text": "World borders",
+   "colour": "gray"
+  },
+  {
+   "x": 1.0,
+   "y": 90.25999999999999,
+   "z": 6.0,
+   "text": "Overworld - 30,000 x 30,000 blocks.",
+   "colour": "gray"
+  },
+  {
+   "x": 1.0,
+   "y": 89.97999999999999,
+   "z": 6.0,
+   "text": "Nether - 30,000 x 30,000 blocks.",
+   "colour": "gray"
+  },
+  {
+   "x": 1.0,
+   "y": 89.69999999999999,
+   "z": 6.0,
+   "text": "End - 30,000 x 30,000 blocks.",
+   "colour": "gray"
+  },
+  {
+   "x": 1.0,
+   "y": 89.41999999999999,
+   "z": 6.0,
+   "text": " ",
+   "colour": "white"
+  },
+  {
+   "x": 1.0,
+   "y": 89.14,
+   "z": 6.0,
+   "text": "PvP: Enabled",
+   "colour": "green"
+  },
+  {
+   "x": 1.0,
+   "y": 88.86,
+   "z": 6.0,
+   "text": "Griefing: Not allowed",
+   "colour": "red"
+  },
+  {
+   "x": 1.0,
+   "y": 88.58,
+   "z": 6.0,
+   "text": " ",
+   "colour": "white"
+  },
+  {
+   "x": 1.0,
+   "y": 88.3,
+   "z": 6.0,
+   "text": "Server version: 26.1.2",
+   "colour": "yellow"
+  },
+  {
+   "x": -4.0,
+   "y": 94.0,
+   "z": -4.0,
+   "text": "Tutorial",
+   "colour": "green"
+  },
+  {
+   "x": -4.0,
+   "y": 93.72,
+   "z": -4.0,
+   "text": "The survival world can be quite confusing",
+   "colour": "gray"
+  },
+  {
+   "x": -4.0,
+   "y": 93.44,
+   "z": -4.0,
+   "text": "at first. You can view a full guide",
+   "colour": "gray"
+  },
+  {
+   "x": -4.0,
+   "y": 93.16,
+   "z": -4.0,
+   "text": "about anything from the survival server here.",
+   "colour": "gray"
+  },
+  {
+   "x": -4.0,
+   "y": 92.88,
+   "z": -4.0,
+   "text": " ",
+   "colour": "white"
+  },
+  {
+   "x": -4.0,
+   "y": 92.6,
+   "z": -4.0,
+   "text": "To view tutorial type /guide or",
+   "colour": "gray"
+  },
+  {
+   "x": -10.3,
+   "y": 88.0,
+   "z": -11.0,
+   "text": "Quests",
+   "colour": "gold"
+  },
+  {
+   "x": -10.3,
+   "y": 87.72,
+   "z": -11.0,
+   "text": "Complete quests to get awesome",
+   "colour": "gray"
+  },
+  {
+   "x": -10.3,
+   "y": 87.44,
+   "z": -11.0,
+   "text": "items and earn money.",
+   "colour": "gray"
+  },
+  {
+   "x": -10.3,
+   "y": 87.16,
+   "z": -11.0,
+   "text": "Farmer, Alchemist and Armorer",
+   "colour": "yellow"
+  },
+  {
+   "x": -10.3,
+   "y": 86.88,
+   "z": -11.0,
+   "text": "will give you tasks.",
+   "colour": "gray"
+  },
+  {
+   "x": -10.3,
+   "y": 86.6,
+   "z": -11.0,
+   "text": "Click NPC's to open",
+   "colour": "gray"
+  },
+  {
+   "x": 18.0,
+   "y": 90.9,
+   "z": -5.0,
+   "text": "VOTE CRATE",
+   "colour": "light_purple"
+  },
+  {
+   "x": 18.0,
+   "y": 90.62,
+   "z": -5.0,
+   "text": "Get keys with /vote",
+   "colour": "gray"
+  },
+  {
+   "x": 18.0,
+   "y": 90.34,
+   "z": -5.0,
+   "text": "Left click to view",
+   "colour": "green"
+  },
+  {
+   "x": 18.0,
+   "y": 90.06,
+   "z": -5.0,
+   "text": "Right click to open",
+   "colour": "green"
+  },
+  {
+   "x": 22.0,
+   "y": 90.9,
+   "z": -5.0,
+   "text": "COMMON CRATE",
+   "colour": "white"
+  },
+  {
+   "x": 22.0,
+   "y": 90.62,
+   "z": -5.0,
+   "text": "Get keys with /vote",
+   "colour": "gray"
+  },
+  {
+   "x": 22.0,
+   "y": 90.34,
+   "z": -5.0,
+   "text": "Left click to view",
+   "colour": "green"
+  },
+  {
+   "x": 22.0,
+   "y": 90.06,
+   "z": -5.0,
+   "text": "Right click to open",
+   "colour": "green"
+  },
+  {
+   "x": 26.0,
+   "y": 90.9,
+   "z": -5.0,
+   "text": "RARE CRATE",
+   "colour": "aqua"
+  },
+  {
+   "x": 26.0,
+   "y": 90.62,
+   "z": -5.0,
+   "text": "Get keys with /vote",
+   "colour": "gray"
+  },
+  {
+   "x": 26.0,
+   "y": 90.34,
+   "z": -5.0,
+   "text": "Left click to view",
+   "colour": "green"
+  },
+  {
+   "x": 26.0,
+   "y": 90.06,
+   "z": -5.0,
+   "text": "Right click to open",
+   "colour": "green"
+  },
+  {
+   "x": 30.0,
+   "y": 90.9,
+   "z": -5.0,
+   "text": "EPIC CRATE",
+   "colour": "dark_purple"
+  },
+  {
+   "x": 30.0,
+   "y": 90.62,
+   "z": -5.0,
+   "text": "Get keys with /vote",
+   "colour": "gray"
+  },
+  {
+   "x": 30.0,
+   "y": 90.34,
+   "z": -5.0,
+   "text": "Left click to view",
+   "colour": "green"
+  },
+  {
+   "x": 30.0,
+   "y": 90.06,
+   "z": -5.0,
+   "text": "Right click to open",
+   "colour": "green"
+  },
+  {
+   "x": 34.0,
+   "y": 90.9,
+   "z": -5.0,
+   "text": "LEGENDARY CRATE",
+   "colour": "gold"
+  },
+  {
+   "x": 34.0,
+   "y": 90.62,
+   "z": -5.0,
+   "text": "Get keys with /vote",
+   "colour": "gray"
+  },
+  {
+   "x": 34.0,
+   "y": 90.34,
+   "z": -5.0,
+   "text": "Left click to view",
+   "colour": "green"
+  },
+  {
+   "x": 34.0,
+   "y": 90.06,
+   "z": -5.0,
+   "text": "Right click to open",
+   "colour": "green"
+  },
+  {
+   "x": -15.0,
+   "y": 91.2,
+   "z": -36.0,
+   "text": "Start Your Adventure",
+   "colour": "green"
+  },
+  {
+   "x": -15.0,
+   "y": 90.92,
+   "z": -36.0,
+   "text": "Walk through the portal",
+   "colour": "gray"
+  },
+  {
+   "x": -15.0,
+   "y": 90.64,
+   "z": -36.0,
+   "text": "to be teleported to a random",
+   "colour": "gray"
+  },
+  {
+   "x": -15.0,
+   "y": 90.36,
+   "z": -36.0,
+   "text": "place in the survival world.",
+   "colour": "gray"
+  },
+  {
+   "x": -15.0,
+   "y": 90.08,
+   "z": -36.0,
+   "text": "You can also type /wild",
+   "colour": "yellow"
+  },
+  {
+   "x": 1.0,
+   "y": 95.0,
+   "z": 28.0,
+   "text": "The South Gate",
+   "colour": "gold"
+  },
+  {
+   "x": 1.0,
+   "y": 94.72,
+   "z": 28.0,
+   "text": "Closed for now",
+   "colour": "gray"
+  }
+ ],
+ "mobs": [
+  {
+   "type": "villager",
+   "x": -6.5,
+   "y": 90,
+   "z": 0.5,
+   "yaw": 90,
+   "name": "PvP Tournaments",
+   "profession": "weaponsmith",
+   "greeting": "Tournaments are announced in chat. Bring your best gear!",
+   "still": true,
+   "desc": "Click to open this NPC"
+  },
+  {
+   "type": "villager",
+   "x": 7.5,
+   "y": 90,
+   "z": 0.5,
+   "yaw": 270,
+   "name": "Coin Market",
+   "profession": "cartographer",
+   "greeting": "Spend coins from voting and events here. Opening soon!",
+   "still": true,
+   "desc": "Click to open this NPC"
+  },
+  {
+   "type": "villager",
+   "x": -4.5,
+   "y": 90,
+   "z": -4.5,
+   "yaw": 135,
+   "name": "Tutorial",
+   "profession": "librarian",
+   "greeting": "The survival world can be quite confusing at first. Type /guide for the full guide.",
+   "still": true,
+   "desc": "Click to open this NPC"
+  },
+  {
+   "type": "villager",
+   "x": -24.5,
+   "y": 87,
+   "z": -10.5,
+   "yaw": 180,
+   "name": "Farmer",
+   "profession": "farmer",
+   "greeting": "Bring me 64 wheat and I'll pay you well.",
+   "still": true,
+   "desc": "Quest NPC"
+  },
+  {
+   "type": "villager",
+   "x": -16.5,
+   "y": 87,
+   "z": -10.5,
+   "yaw": 180,
+   "name": "Alchemist",
+   "profession": "cleric",
+   "greeting": "Nether wart, blaze powder... you know the list.",
+   "still": true,
+   "desc": "Quest NPC"
+  },
+  {
+   "type": "villager",
+   "x": -15.5,
+   "y": 87,
+   "z": -19.5,
+   "yaw": 180,
+   "name": "Armorer",
+   "profession": "armorer",
+   "greeting": "Iron! I always need iron.",
+   "still": true,
+   "desc": "Quest NPC"
+  },
+  {
+   "type": "villager",
+   "x": 9.5,
+   "y": 88,
+   "z": -22.5,
+   "yaw": 0,
+   "name": "Donator Perks",
+   "profession": "merchant",
+   "greeting": "Ranks unlock more commands, homes and kits. Type /buy to see them.",
+   "still": true,
+   "desc": "Click to open this NPC"
+  },
+  {
+   "type": "villager",
+   "x": -15.5,
+   "y": 87,
+   "z": -36.5,
+   "yaw": 0,
+   "name": "Start Your Adventure",
+   "profession": "farmer",
+   "greeting": "Walk through the gate beside me and you'll land somewhere wild. Good luck!",
+   "still": true,
+   "desc": "Click to open this NPC"
+  },
+  {
+   "type": "cat",
+   "x": -5.5,
+   "y": 87,
+   "z": -19.5,
+   "yaw": 0
+  },
+  {
+   "type": "fox",
+   "x": 20.5,
+   "y": 87,
+   "z": -15.5,
+   "yaw": 0
+  }
+ ],
+ "spawn": {
+  "x": 0.5,
+  "y": 90,
+  "z": 0.5,
+  "yaw": 0
+ },
+ "rtp": [
+  {
+   "x": -19,
+   "y": 87,
+   "z": -32
+  },
+  {
+   "x": -19,
+   "y": 87,
+   "z": -31
+  },
+  {
+   "x": -19,
+   "y": 87,
+   "z": -30
+  },
+  {
+   "x": -18,
+   "y": 87,
+   "z": -32
+  },
+  {
+   "x": -18,
+   "y": 87,
+   "z": -31
+  },
+  {
+   "x": -18,
+   "y": 87,
+   "z": -30
+  },
+  {
+   "x": -17,
+   "y": 87,
+   "z": -32
+  },
+  {
+   "x": -17,
+   "y": 87,
+   "z": -31
+  },
+  {
+   "x": -17,
+   "y": 87,
+   "z": -30
+  },
+  {
+   "x": -16,
+   "y": 87,
+   "z": -32
+  },
+  {
+   "x": -16,
+   "y": 87,
+   "z": -31
+  },
+  {
+   "x": -16,
+   "y": 87,
+   "z": -30
+  },
+  {
+   "x": -15,
+   "y": 87,
+   "z": -32
+  },
+  {
+   "x": -15,
+   "y": 87,
+   "z": -31
+  },
+  {
+   "x": -15,
+   "y": 87,
+   "z": -30
+  },
+  {
+   "x": -14,
+   "y": 87,
+   "z": -32
+  },
+  {
+   "x": -14,
+   "y": 87,
+   "z": -31
+  },
+  {
+   "x": -14,
+   "y": 87,
+   "z": -30
+  },
+  {
+   "x": -13,
+   "y": 87,
+   "z": -32
+  },
+  {
+   "x": -13,
+   "y": 87,
+   "z": -31
+  },
+  {
+   "x": -13,
+   "y": 87,
+   "z": -30
+  },
+  {
+   "x": -12,
+   "y": 87,
+   "z": -32
+  },
+  {
+   "x": -12,
+   "y": 87,
+   "z": -31
+  },
+  {
+   "x": -12,
+   "y": 87,
+   "z": -30
+  }
+ ],
+ "rtp_radius": 4000,
+ "name": "EMBERVALE",
+ "theme": "harvest",
+ "tiles": [
+  {
+   "file": "tile_0_0",
+   "x": -80,
+   "y": 30,
+   "z": -84
+  },
+  {
+   "file": "tile_0_1",
+   "x": -80,
+   "y": 30,
+   "z": -28
+  },
+  {
+   "file": "tile_0_2",
+   "x": -80,
+   "y": 30,
+   "z": 28
+  },
+  {
+   "file": "tile_1_0",
+   "x": -24,
+   "y": 30,
+   "z": -84
+  },
+  {
+   "file": "tile_1_1",
+   "x": -24,
+   "y": 30,
+   "z": -28
+  },
+  {
+   "file": "tile_1_2",
+   "x": -24,
+   "y": 30,
+   "z": 28
+  },
+  {
+   "file": "tile_2_0",
+   "x": 32,
+   "y": 30,
+   "z": -84
+  },
+  {
+   "file": "tile_2_1",
+   "x": 32,
+   "y": 30,
+   "z": -28
+  },
+  {
+   "file": "tile_2_2",
+   "x": 32,
+   "y": 30,
+   "z": 28
+  }
+ ],
+ "bounds": {
+  "x1": -80,
+  "y1": 30,
+  "z1": -84,
+  "x2": 80,
+  "y2": 139,
+  "z2": 83
+ },
+ "version": "8f186df21a8f"
+}

@@ -21,10 +21,20 @@ games="$(java -XX:TieredStopAtLevel=1 -Xmx64m -jar /opt/velocity/mctool.jar game
 [ -s velocity.toml ] || cp /opt/velocity/default-velocity.toml velocity.toml
 
 toml_string() { local v="${1//\\/\\\\}"; printf '"%s"' "${v//\"/\\\"}"; }
+# Lobbies, in order of preference (LOBBIES in .env). Players land in the first one that is on; if it is off
+# Velocity falls through to the next.
+lobbies="${LOBBIES:-lobby}"
+lobby_servers=""; try_list=""
+IFS=',' read -ra _lob <<<"$lobbies"
+for l in "${_lob[@]}"; do
+  l="$(echo "$l" | tr -d ' ')"; [ -n "$l" ] || continue
+  [[ "$l" =~ ^[a-z0-9_-]+$ ]] || fail "LOBBIES: bad lobby id '$l'"
+  lobby_servers+="$l = \"$l:25565\""$'\n'
+  try_list+="${try_list:+, }\"$l\""
+done
 servers="limbo = \"limbo:25565\"
-lobby = \"lobby:25565\"
-$(while read -r id address; do [ -n "$id" ] && printf '%s = "%s"\n' "$id" "$address"; done <<<"$games")
-try = [\"lobby\"]"
+${lobby_servers}$(while read -r id address; do [ -n "$id" ] && printf '%s = "%s"\n' "$id" "$address"; done <<<"$games")
+try = [${try_list}]"
 top="bind=\"0.0.0.0:25565\"
 online-mode=${PROXY_ONLINE_MODE:-false}
 force-key-authentication=false
@@ -56,7 +66,7 @@ TOP="$top" SERVERS="$servers" awk '
   { print }
   END { flush_top() }
 ' velocity.toml > velocity.toml.tmp && mv velocity.toml.tmp velocity.toml
-log "Servers: limbo lobby $(awk '{printf "%s ", $1}' <<<"$games")"
+log "Servers: limbo, lobbies [$lobbies], games $(awk '{printf "%s ", $1}' <<<"$games")"
 
 mkdir -p plugins
 tool=(java -XX:TieredStopAtLevel=1 -Xmx128m -jar /opt/velocity/mctool.jar)

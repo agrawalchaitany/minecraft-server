@@ -17,6 +17,7 @@ games:
     description:
       - Classic survival with friends
       - Land claims and ranks
+    instances: [survival]          # Survival #1 (add more servers here for #2, #3...)
 
   bedwars:
     name: BedWars

@@ -38,7 +38,7 @@ final class Npcs implements Listener {
     static final String TAG = "lobby_npc";
 
     private record Spec(EntityType type, Location at, String name, String profession, boolean still, boolean baby,
-                        String greeting, boolean person, boolean seated) {}
+                        String greeting, boolean person, boolean seated, String desc) {}
 
     private final World world;
     private final Logger log;
@@ -60,7 +60,7 @@ final class Npcs implements Listener {
             }
             Location at = new Location(world, d(m, "x"), d(m, "y"), d(m, "z"), (float) d(m, "yaw"), 0f);
             specs.add(new Spec(type, at, s(m, "name"), s(m, "profession"), Boolean.TRUE.equals(m.get("still")),
-                    Boolean.TRUE.equals(m.get("baby")), s(m, "greeting"), person, Boolean.TRUE.equals(m.get("seated"))));
+                    Boolean.TRUE.equals(m.get("baby")), s(m, "greeting"), person, Boolean.TRUE.equals(m.get("seated")), s(m, "desc")));
             byChunk.computeIfAbsent(key(at.getBlockX() >> 4, at.getBlockZ() >> 4), k -> new ArrayList<>()).add(specs.size() - 1);
         }
         alive = new UUID[specs.size()];
@@ -150,7 +150,7 @@ final class Npcs implements Listener {
                                     : org.bukkit.profile.PlayerTextures.SkinModel.CLASSIC))
                     .build());
             Role r = crowd ? Role.crowd(s.profession(), h) : Role.of(who, s.profession());
-            mq.setDescription(crowd ? null : Component.text(r.title, NamedTextColor.GRAY));
+            mq.setDescription(crowd ? null : Component.text(s.desc() != null ? s.desc() : r.title, NamedTextColor.GRAY));
             if (s.name() != null) {
                 mq.customName(Component.text(s.name(), NamedTextColor.GOLD));
                 mq.setCustomNameVisible(true);

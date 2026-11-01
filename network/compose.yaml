@@ -119,6 +119,43 @@ services:
       - ./lobby/island:/config/network/lobby:ro
       - ./backups/lobby:/backups
 
+  # A second lobby: the Town (network/lobby/src/town.py). Switch lobbies with make lobbies / lobby-on / lobby-off.
+  town:
+    <<: *paper
+    profiles: [town]
+    environment:
+      NETWORK_ROLE: lobby
+      NETWORK_SERVER_ID: town
+      MEMORY: auto
+      GAMEMODE: adventure
+      DIFFICULTY: peaceful
+      PVP: "false"
+      LEVEL_TYPE: minecraft:flat
+      GENERATOR_SETTINGS: '{"layers":[{"block":"minecraft:air","height":1}],"biome":"minecraft:the_void"}'
+      GENERATE_STRUCTURES: "false"
+      ALLOW_NETHER: "false"
+      SPAWN_PROTECTION: "0"
+      VIEW_DISTANCE: "6"
+      SIMULATION_DISTANCE: "4"
+    mem_limit: ${TOWN_RAM:-1536M}
+    volumes:
+      - town-data:/data
+      - ./servers/lobby:/config/plugins:ro
+      - ./games.yml:/config/network/games.yml:ro
+      - ./lobby/town:/config/network/lobby:ro
+      - ./backups/town:/backups
+  town-backup:
+    <<: *backup
+    profiles: [town]
+    environment:
+      RCON_HOST: town
+    volumes:
+      - town-data:/data:ro
+      - ./backups/town:/backups
+    depends_on:
+      town:
+        condition: service_healthy
+
   lobby-backup:
     <<: *backup
     environment:
@@ -137,6 +174,7 @@ services:
     profiles: [survival]
     environment:
       NETWORK_ROLE: game
+      NETWORK_SERVER_ID: survival
       MEMORY: auto
       GAMEMODE: survival
       DIFFICULTY: normal
@@ -145,6 +183,8 @@ services:
     volumes:
       - survival-data:/data
       - ./servers/survival:/config/plugins:ro
+      # Harvest Hollow, Survival #1's spawn lobby (network/lobby/src/harvest.py)
+      - ./lobby/survival-spawn:/config/network/spawn:ro
       - ./backups/survival:/backups
   survival-backup:
     <<: *backup
@@ -337,6 +377,7 @@ volumes:
   proxy-data:
   limbo-data:
   lobby-data:
+  town-data:
   survival-data:
   bedwars-data:
   skywars-data:

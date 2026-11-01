@@ -1,0 +1,215 @@
+{
+ "labels": [
+  {
+   "x": 0.5,
+   "y": 108,
+   "z": -39.5,
+   "text": "\u2726 EMBERVALE \u2726",
+   "colour": "gold"
+  },
+  {
+   "x": 0.5,
+   "y": 107.4,
+   "z": -39.5,
+   "text": "Select a game with your compass or the people ahead",
+   "colour": "white"
+  },
+  {
+   "x": 0.5,
+   "y": 106.8,
+   "z": -39.5,
+   "text": "Thanks for playing - enjoy your time here!",
+   "colour": "gray"
+  },
+  {
+   "x": -10.5,
+   "y": 103,
+   "z": 26.5,
+   "text": "SERVER LINKS",
+   "colour": "aqua"
+  },
+  {
+   "x": -10.5,
+   "y": 102.5,
+   "z": 26.5,
+   "text": "type /links to join our community",
+   "colour": "gray"
+  },
+  {
+   "x": 0.5,
+   "y": 114,
+   "z": -59.5,
+   "text": "The Lantern Inn",
+   "colour": "gold"
+  }
+ ],
+ "mobs": [
+  {
+   "type": "villager",
+   "x": 3.5,
+   "y": 103,
+   "z": 28.5,
+   "yaw": 0,
+   "name": "Town Guide",
+   "profession": "cartographer",
+   "greeting": "Welcome! Talk to the people on the barrels ahead to pick a game, or use your compass.",
+   "still": true
+  },
+  {
+   "type": "cat",
+   "x": -7.5,
+   "y": 100,
+   "z": -7.5,
+   "yaw": 0
+  },
+  {
+   "type": "cat",
+   "x": 9.5,
+   "y": 100,
+   "z": 10.5,
+   "yaw": 0
+  },
+  {
+   "type": "villager",
+   "x": -2.5,
+   "y": 100,
+   "z": -59.5,
+   "yaw": 0,
+   "name": "Innkeeper",
+   "profession": "butcher",
+   "greeting": "Warm cider inside, traveller.",
+   "still": true
+  }
+ ],
+ "spawn": {
+  "x": 0.5,
+  "y": 103,
+  "z": 31.5,
+  "yaw": 180
+ },
+ "welcome": {
+  "x": 0.5,
+  "y": 108.5,
+  "z": -40.5
+ },
+ "parkour_board": {
+  "x": 0.5,
+  "y": 104,
+  "z": 20.5
+ },
+ "game_npcs": [
+  {
+   "game": "survival",
+   "x": -9.5,
+   "y": 101,
+   "z": -17.5,
+   "yaw": -68
+  },
+  {
+   "game": "bedwars",
+   "x": -6.5,
+   "y": 101,
+   "z": -21.5,
+   "yaw": -41
+  },
+  {
+   "game": "skywars",
+   "x": -2.5,
+   "y": 101,
+   "z": -24.5,
+   "yaw": -15
+  },
+  {
+   "game": "kitpvp",
+   "x": 3.5,
+   "y": 101,
+   "z": -24.5,
+   "yaw": 15
+  },
+  {
+   "game": "racing",
+   "x": 7.5,
+   "y": 101,
+   "z": -21.5,
+   "yaw": 41
+  },
+  {
+   "game": "anarchy",
+   "x": 10.5,
+   "y": 101,
+   "z": -17.5,
+   "yaw": 68
+  }
+ ],
+ "portals": [],
+ "parkour": [],
+ "border": 300,
+ "time": 13000,
+ "name": "EMBERVALE",
+ "theme": "town",
+ "tiles": [
+  {
+   "file": "tile_0_0",
+   "x": -80,
+   "y": 50,
+   "z": -84
+  },
+  {
+   "file": "tile_0_1",
+   "x": -80,
+   "y": 50,
+   "z": -28
+  },
+  {
+   "file": "tile_0_2",
+   "x": -80,
+   "y": 50,
+   "z": 28
+  },
+  {
+   "file": "tile_1_0",
+   "x": -24,
+   "y": 50,
+   "z": -84
+  },
+  {
+   "file": "tile_1_1",
+   "x": -24,
+   "y": 50,
+   "z": -28
+  },
+  {
+   "file": "tile_1_2",
+   "x": -24,
+   "y": 50,
+   "z": 28
+  },
+  {
+   "file": "tile_2_0",
+   "x": 32,
+   "y": 50,
+   "z": -84
+  },
+  {
+   "file": "tile_2_1",
+   "x": 32,
+   "y": 50,
+   "z": -28
+  },
+  {
+   "file": "tile_2_2",
+   "x": 32,
+   "y": 50,
+   "z": 28
+  }
+ ],
+ "bounds": {
+  "x1": -80,
+  "y1": 50,
+  "z1": -84,
+  "x2": 80,
+  "y2": 159,
+  "z2": 83
+ },
+ "version": "7aa0fe9ee924"
+}

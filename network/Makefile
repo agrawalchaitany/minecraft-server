@@ -8,8 +8,11 @@ RESOLVE = out=$$($(TOOL) resolve "$(call env_value,MC_VERSION)" "$(call env_valu
 	eval "$$out"; export MC_VERSION JAVA_VERSION; echo "==> Minecraft $$MC_VERSION (Paper) on Java $$JAVA_VERSION"
 
 # Every game is a compose profile named after it (see compose.yaml).
-GAMES := $(shell $(COMPOSE) config --profiles 2>/dev/null)
-ALL := $(foreach g,$(GAMES),--profile $(g))
+LOBBY_PROFILES := town
+GAMES := $(filter-out $(LOBBY_PROFILES) camera,$(shell $(COMPOSE) config --profiles 2>/dev/null))
+ALL_PROFILES := $(shell $(COMPOSE) config --profiles 2>/dev/null)
+ALL := $(foreach g,$(ALL_PROFILES),--profile $(g))
+LOBBIES := lobby $(LOBBY_PROFILES)
 CORE := proxy limbo lobby lobby-backup
 SERVERS := proxy limbo lobby $(GAMES)
 
@@ -21,11 +24,12 @@ need_paper = test -n "$(S)" && test -n "$(filter $(S),lobby $(GAMES))" \
 	|| { echo "usage: make $@ S=<one of: lobby $(GAMES)>"; exit 1; }
 
 .PHONY: help check-env secret up down status games on off logs console cmd restart \
-	backup backups restore plugins update-plugins update versions
+	backup backups restore plugins update-plugins update versions lobbies lobby-on lobby-off lobby-default
 
 help:
 	@echo "make up | down | status | games"
 	@echo "make on GAME=<id> | off GAME=<id>          games: $(GAMES)"
+	@echo "make lobbies | lobby-on L=<id> | lobby-off L=<id> | lobby-default L=<id>   lobbies: $(LOBBIES)"
 	@echo "make logs [S=<server>] | console S=<server> | cmd S=<server> C='say hi' | restart S=<server>"
 	@echo "make backup S=<server> | backups | restore S=<server> FILE=<file>"
 	@echo "make plugins S=<server> | update-plugins S=<server> | update | versions"
@@ -140,3 +144,39 @@ update: secret
 
 versions:
 	@$(TOOL) versions
+
+# ---- lobbies: several can run at once; players land in the first one in LOBBIES (.env) that is on ----
+need_lobby = test -n "$(L)" && test -n "$(filter $(L),$(LOBBIES))" \
+	|| { echo "usage: make $@ L=<one of: $(LOBBIES)>"; exit 1; }
+
+lobbies:
+	@order=$(call env_value,LOBBIES); echo "Players land in the first lobby that is on, in this order: $$order"
+	@for l in $(LOBBIES); do \
+	  state=$$($(COMPOSE) $(ALL) ps -a --format '{{.State}} {{.Health}}' $$l 2>/dev/null | head -n1); \
+	  case "$$state" in running*healthy*) s="ON" ;; running*) s="starting..." ;; *) s="off" ;; esac; \
+	  case "$$l" in lobby) n="Sky Island" ;; town) n="Town" ;; *) n="$$l" ;; esac; \
+	  printf '  %-8s %-12s %s\n' "$$l" "$$n" "$$s"; \
+	done
+	@echo "Switch with: make lobby-on L=<id> / make lobby-off L=<id>; default with: make lobby-default L=<id>"
+
+lobby-on: check-env
+	@$(need_lobby)
+	@mkdir -p backups/$(L)
+	@if [ "$(L)" = lobby ]; then $(COMPOSE) up -d lobby lobby-backup; else $(COMPOSE) --profile $(L) up -d $(L) $(L)-backup; fi
+	@echo "==> $(L) lobby is on (first start builds it: a minute or two)"
+
+# Players in it are moved to the next lobby first, then it saves and stops.
+lobby-off:
+	@$(need_lobby)
+	@$(COMPOSE) $(ALL) exec -T $(L) rcon-cli lobbyall 2>/dev/null && sleep 2 || true
+	@$(COMPOSE) $(ALL) stop $(L) $(L)-backup
+	@echo "==> $(L) lobby is off; players now land in the next lobby that is on"
+
+# Puts L first in LOBBIES and restarts the proxy (this briefly disconnects everyone).
+lobby-default: check-env
+	@$(need_lobby)
+	@cur=$(call env_value,LOBBIES); new=$$(printf '%s' "$(L),$$cur" | tr ',' '\n' | awk 'NF && !seen[$$0]++' | paste -sd, -); \
+	  sed -i.bak "s/^LOBBIES=.*/LOBBIES=$$new/" .env && rm -f .env.bak && echo "LOBBIES=$$new"
+	@$(COMPOSE) up -d --force-recreate proxy
+	@for l in $(LOBBIES); do $(COMPOSE) $(ALL) ps --status running -q $$l 2>/dev/null | grep -q . && $(COMPOSE) $(ALL) up -d --no-deps --force-recreate $$l >/dev/null 2>&1 || true; done
+	@echo "==> Players now land in $(L) first (when it is on)"

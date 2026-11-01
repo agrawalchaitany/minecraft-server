@@ -10,6 +10,10 @@ commands:
   menu:
     description: Open the game menu
     aliases: [games, play]
+  spawn:
+    description: Go to this server's spawn
+  links:
+    description: Show the network's community links
   lobbyall:
     description: Send every player on this server to the lobby (used before a game server is switched off)
     permission: network.admin
