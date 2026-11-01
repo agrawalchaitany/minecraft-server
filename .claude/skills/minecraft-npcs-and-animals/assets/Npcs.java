@@ -1,5 +1,7 @@
-// Paper plugin class: spawns the townsfolk and animals listed in a layout file. Register it as a listener
-// and call start() after the world is loaded:
+// Paper plugin class: spawns the townsfolk and animals listed in a layout file. Townsfolk ("villager" or
+// "wandering_trader" entries) are spawned as MANNEQUINS (Minecraft 1.21.9+): player-shaped, wearing one of
+// the nine built-in player skins, dressed and equipped for their role. Register it as a listener and call
+// start() after the world is loaded:
 //     Npcs npcs = new Npcs(world, listOfMaps, getLogger());
 //     getServer().getPluginManager().registerEvents(npcs, this);
 //     npcs.start();
@@ -44,7 +46,7 @@ final class Npcs implements Listener {
     static final String TAG = "lobby_npc";
 
     private record Spec(EntityType type, Location at, String name, String profession, boolean still, boolean baby,
-                        String greeting) {}
+                        String greeting, boolean person) {}
 
     private final World world;
     private final Logger log;
@@ -56,14 +58,17 @@ final class Npcs implements Listener {
         this.world = world;
         this.log = log;
         for (Map<?, ?> m : list) {
-            EntityType type = Registry.ENTITY_TYPE.get(NamespacedKey.minecraft(String.valueOf(m.get("type"))));
+            String kind = String.valueOf(m.get("type"));
+            // Townsfolk are people: player-shaped mannequins with player skins, not villagers.
+            boolean person = kind.equals("villager") || kind.equals("wandering_trader");
+            EntityType type = person ? EntityType.MANNEQUIN : Registry.ENTITY_TYPE.get(NamespacedKey.minecraft(kind));
             if (type == null || !type.isSpawnable()) {
                 log.warning("Unknown lobby mob type " + m.get("type"));
                 continue;
             }
             Location at = new Location(world, d(m, "x"), d(m, "y"), d(m, "z"), (float) d(m, "yaw"), 0f);
             specs.add(new Spec(type, at, s(m, "name"), s(m, "profession"), Boolean.TRUE.equals(m.get("still")),
-                    Boolean.TRUE.equals(m.get("baby")), s(m, "greeting")));
+                    Boolean.TRUE.equals(m.get("baby")), s(m, "greeting"), person));
             byChunk.computeIfAbsent(key(at.getBlockX() >> 4, at.getBlockZ() >> 4), k -> new ArrayList<>()).add(specs.size() - 1);
         }
         alive = new UUID[specs.size()];
@@ -101,6 +106,7 @@ final class Npcs implements Listener {
     }
 
     private Entity spawn(Spec s) {
+        if (s.person()) return spawnPerson(s);
         return world.spawnEntity(s.at(), s.type(), org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM, e -> {
             e.addScoreboardTag(TAG);
             e.setPersistent(false);
@@ -128,6 +134,98 @@ final class Npcs implements Listener {
         });
     }
 
+    // The nine built-in player skins; each in the wide (Steve-style) and slim (Alex-style) build.
+    private static final String[] SKINS = {"steve", "alex", "ari", "efe", "kai", "makena", "noor", "sunny", "zuri"};
+
+    private Entity spawnPerson(Spec s) {
+        String who = s.name() == null ? s.profession() == null ? "folk" : s.profession() : s.name();
+        int h = Math.abs(who.hashCode());
+        String skin = SKINS[h % SKINS.length];
+        boolean slim = (h / SKINS.length) % 2 == 1;
+        return world.spawn(s.at(), org.bukkit.entity.Mannequin.class, mq -> {
+            mq.addScoreboardTag(TAG);
+            mq.setPersistent(false);
+            mq.setInvulnerable(true);
+            mq.setRemoveWhenFarAway(false);
+            mq.setImmovable(true);
+            mq.setGravity(true);
+            mq.setProfile(io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile()
+                    .skinPatch(p -> p.body(net.kyori.adventure.key.Key.key("minecraft",
+                                    "entity/player/" + (slim ? "slim/" : "wide/") + skin))
+                            .model(slim ? org.bukkit.profile.PlayerTextures.SkinModel.SLIM
+                                    : org.bukkit.profile.PlayerTextures.SkinModel.CLASSIC))
+                    .build());
+            Role r = Role.of(who, s.profession());
+            mq.setDescription(Component.text(r.title, NamedTextColor.GRAY));
+            if (s.name() != null) {
+                mq.customName(Component.text(s.name(), NamedTextColor.GOLD));
+                mq.setCustomNameVisible(true);
+            }
+            r.dress(mq.getEquipment());
+        });
+    }
+
+    /** What a townsperson wears and carries, from their name or trade. */
+    private record Role(String title, String hand, String head, String chest, int colour, String offhand) {
+        static Role of(String name, String job) {
+            String n = name.toLowerCase();
+            if (n.contains("christmas")) return new Role("Father Christmas", "cake", "leather_helmet", "leather_chestplate", 0xB02E26, null);
+            if (n.contains("marshal")) return new Role("Track Marshal", "orange_banner", null, "leather_chestplate", 0xF9801D, null);
+            if (n.contains("mechanic")) return new Role("Mechanic", "iron_pickaxe", null, "leather_chestplate", 0x3C44AA, null);
+            if (n.contains("clerk")) return new Role("Clerk of the Course", "clock", null, "leather_chestplate", 0xFFFFFF, null);
+            if (n.contains("gaoler")) return new Role("Gaoler", "tripwire_hook", "chainmail_helmet", "chainmail_chestplate", 0, "lantern");
+            if (n.contains("prisoner")) return new Role("Prisoner", null, null, null, 0, null);
+            if (n.contains("swordsmith") || n.contains("brand")) return new Role("Swordsmith", "iron_sword", null, "leather_chestplate", 0x4E3A2A, null);
+            if (n.contains("smith") || n.contains("armourer")) return new Role("Blacksmith", "mace", null, "leather_chestplate", 0x4E3A2A, null);
+            if (n.contains("sergeant") || n.contains("gatewarden") || n.contains("gatekeeper") || n.contains("lanista"))
+                return new Role(n.contains("lanista") ? "Lanista" : "Guard", "iron_sword", "iron_helmet", "iron_chestplate", 0, "shield");
+            if (n.contains("cook") || n.contains("baker")) return new Role(n.contains("cook") ? "Master Cook" : "Baker", "bread", null, "leather_chestplate", 0xF9FFFE, null);
+            if (n.contains("butcher") || n.contains("cowherd")) return new Role("Butcher", "iron_axe", null, "leather_chestplate", 0xB02E26, null);
+            if (n.contains("milkmaid")) return new Role("Milkmaid", "milk_bucket", null, "leather_chestplate", 0x8932B8, null);
+            if (n.contains("goodwife")) return new Role("Hen-wife", "egg", null, "leather_chestplate", 0xFED83D, null);
+            if (n.contains("granger") || n.contains("reeve") || n.contains("gardener")) return new Role(n.contains("gardener") ? "Royal Gardener" : "Farmer", "iron_hoe", null, "leather_chestplate", 0x5E7C16, null);
+            if (n.contains("shepherd")) return new Role("Shepherd", "shears", null, "leather_chestplate", 0xF9FFFE, null);
+            if (n.contains("kennel")) return new Role("Kennelman", "bone", null, "leather_chestplate", 0x835432, null);
+            if (n.contains("master of horse")) return new Role("Master of Horse", "saddle", null, "leather_chestplate", 0x835432, null);
+            if (n.contains("falconer")) return new Role("Falconer", "feather", null, "leather_chestplate", 0x474F52, null);
+            if (n.contains("fisher") || n.contains("waterman")) return new Role(n.contains("waterman") ? "Waterman" : "Fisherman", "fishing_rod", null, "leather_chestplate", 0x169C9C, null);
+            if (n.contains("herald") || n.contains("crier")) return new Role(n.contains("crier") ? "Town Crier" : "Herald", "goat_horn", null, "leather_chestplate", 0x3C44AA, null);
+            if (n.contains("father") || n.contains("dean") || n.contains("brother") || n.contains("cleric"))
+                return new Role(n.contains("dean") ? "The Dean of York" : "Priest", "book", null, "leather_chestplate", 0x8932B8, null);
+            if (n.contains("herbwife") || n.contains("brewer") || n.contains("cellarer")) return new Role(n.contains("herb") ? "Herbalist" : n.contains("brewer") ? "Brewer" : "Cellarer", "glass_bottle", null, "leather_chestplate", 0x5E7C16, null);
+            if (n.contains("librarian") || n.contains("steward") || n.contains("chamberlain"))
+                return new Role(n.contains("librarian") ? "Royal Librarian" : n.contains("steward") ? "Steward" : "Lord Chamberlain", "book", null, "leather_chestplate", 0x1D1D21, null);
+            if (n.contains("cartographer") || n.contains("guide")) return new Role(n.contains("guide") ? "Guide" : "Cartographer", "map", null, "leather_chestplate", 0x3C44AA, null);
+            if (n.contains("coin") || n.contains("mayor")) return new Role(n.contains("mayor") ? "Lord Mayor of York" : "Master of the Coin", "gold_ingot", null, "leather_chestplate", 0xB02E26, null);
+            if (n.contains("councillor")) return new Role("Councillor", "writable_book", null, "leather_chestplate", 0x1D1D21, null);
+            if (n.contains("courtier")) return new Role("Courtier", "poppy", null, "leather_chestplate", 0xC74EBD, null);
+            if (n.contains("merchant") || n.contains("trader") || n.contains("stallholder")) return new Role("Merchant", "emerald", null, "leather_chestplate", 0x3AB3DA, null);
+            if (n.contains("serving")) return new Role("Servant", "mushroom_stew", null, "leather_chestplate", 0xF9FFFE, null);
+            if (n.contains("brand")) return new Role("Swordsmith", "iron_sword", null, "leather_chestplate", 0x4E3A2A, null);
+            if (n.contains("fletcher")) return new Role("Fletcher", "bow", null, "leather_chestplate", 0x5E7C16, null);
+            return new Role(job == null ? "Townsfolk" : Character.toUpperCase(job.charAt(0)) + job.substring(1), null, null, null, 0, null);
+        }
+
+        void dress(org.bukkit.inventory.EntityEquipment eq) {
+            if (eq == null) return;
+            if (hand != null) eq.setItemInMainHand(item(hand, 0));
+            if (offhand != null) eq.setItemInOffHand(item(offhand, 0));
+            if (head != null) eq.setHelmet(item(head, colour));
+            if (chest != null) eq.setChestplate(item(chest, colour));
+        }
+
+        private static org.bukkit.inventory.ItemStack item(String id, int rgb) {
+            org.bukkit.Material mat = org.bukkit.Material.matchMaterial(id);
+            if (mat == null) return null;
+            org.bukkit.inventory.ItemStack it = new org.bukkit.inventory.ItemStack(mat);
+            if (rgb != 0 && it.getItemMeta() instanceof org.bukkit.inventory.meta.LeatherArmorMeta lm) {
+                lm.setColor(org.bukkit.Color.fromRGB(rgb));
+                it.setItemMeta(lm);
+            }
+            return it;
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void onDamage(EntityDamageEvent e) {
         if (e.getEntity().getScoreboardTags().contains(TAG)) e.setCancelled(true);
@@ -142,7 +240,7 @@ final class Npcs implements Listener {
     public void onInteract(PlayerInteractEntityEvent e) {
         Entity t = e.getRightClicked();
         if (!t.getScoreboardTags().contains(TAG)) return;
-        if (t instanceof Villager || t.getType() == EntityType.WANDERING_TRADER) {
+        if (t instanceof Villager || t instanceof org.bukkit.entity.Mannequin || t.getType() == EntityType.WANDERING_TRADER) {
             e.setCancelled(true);
             for (Spec s : specs) {
                 if (s.greeting() != null && s.name() != null && t.customName() != null

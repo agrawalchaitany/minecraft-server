@@ -164,6 +164,25 @@ class World:
                         self.set(x, yy, z, p)
         return y + (width - 1) // 2
 
+    def cobwebs(self, x1, y1, z1, x2, y2, z2, chance=0.35, seed=7):
+        """Cobwebs in the neglected corners of a space: only in air cells with something solid overhead and
+        against a wall, and at least two blocks above the floor, so they are never in anyone's way."""
+        n = 0
+        for x in range(min(x1, x2), max(x1, x2) + 1):
+            for z in range(min(z1, z2), max(z1, z2) + 1):
+                for y in range(min(y1, y2), max(y1, y2) + 1):
+                    if self.get(x, y, z) not in (None, "minecraft:air"):
+                        continue
+                    if not self.solid(x, y + 1, z):
+                        continue
+                    walls = sum(self.solid(x + dx, y, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                    if walls == 0 or self.solid(x, y - 1, z) or self.solid(x, y - 2, z):
+                        continue
+                    if rnd(x * 7 + y, z, seed) < chance * (1.6 if walls >= 2 else 0.6):
+                        self.set(x, y, z, "cobweb")
+                        n += 1
+        return n
+
     def tiles(self, size):
         """Yields (tx, tz, structure) for each non-empty tile of size x size columns."""
         sx, sy, sz = self.s.size

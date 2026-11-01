@@ -1282,7 +1282,7 @@ def fill_small_pits():
         for (x, t, z) in c:
             tops = []
             for nx, nz in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
-                ts = [tt for tt in r.nodes.get((nx, nz), ()) if t <= tt <= t + 10]
+                ts = [tt for tt in r.nodes.get((nx, nz), ()) if t <= tt <= t + 30]
                 if ts:
                     tops.append(min(ts))
             if not tops:
@@ -1351,7 +1351,9 @@ def main():
     import lighting
     fx1, fz1, fx2, fz2 = circuit.FLAT[:4]
     on_circuit = lambda x, z: fx1 <= x <= fx2 and fz1 <= z <= fz2      # a race track is not lit with posts
-    lighting.light_all(W, (0, 68, 37), lambda x, y, z: not on_circuit(x, z))
+    import arena as _ar
+    in_arena = lambda x, z: ((x - _ar.CX) / (_ar.A + 3)) ** 2 + ((z - _ar.CZ) / (_ar.B + 3)) ** 2 <= 1   # lit by braziers
+    lighting.light_all(W, (0, 68, 37), lambda x, y, z: not on_circuit(x, z) and not in_arena(x, z))
     fill_small_pits()
     support_falling_blocks()
     from world import connect_all

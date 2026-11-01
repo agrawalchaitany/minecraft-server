@@ -47,6 +47,9 @@ for each place a player can stand (from the reachability search), skipping desig
 estimate = max over nearby sources of (level - |dx| - |dz| - max(0, |dy - 1| - 2))
 ```
 
+Leave out places that have their own lighting or where posts would be in the way: race tracks, arena
+floors and seating (light an arena with braziers round the rim instead), designed halls.
+
 Targets that worked: 9 indoors, ~5 beside paths outdoors. Report how many of each fixture you added; if
 the numbers run into the thousands for lawns or the exterior, the rules are too eager.
 

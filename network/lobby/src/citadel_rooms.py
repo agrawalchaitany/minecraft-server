@@ -143,3 +143,11 @@ def build(W, F, L):
     citadel_below.build(R)
     import citadel_farm
     citadel_farm.build(R)
+    # Cobwebs where nobody sweeps: the dungeon, the crypt, the undercroft, the barn rafters, the hermit's cell.
+    from citadel import G0, G1, G2
+    webs = 0
+    for box in ((-24, G1 + 1, -314, 24, G2 - 2, -276), (41, G0 + 1, -243, 57, G1 - 2, -209),
+                (-58, G0 + 1, -242, -40, G1 - 2, -200), (114, G0 + 3, -262, 134, G0 + 14, -228),
+                (13, G0 + 1, -339, 23, G0 + 5, -331)):
+        webs += W.cobwebs(*box, chance=0.16)
+    print(f"  citadel: {webs} cobwebs")

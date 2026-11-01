@@ -88,6 +88,14 @@ def build(I):
         top = Y + H + (12 if 2.2 < math.atan2(math.sin(a), math.cos(a)) < 2.8 else 0)
         W.box(x, top + 1, z, x, top + 5, z, "oak_fence")
         W.box(x, top + 4, z, x, top + 5, z, "red_wool" if i % 2 else "yellow_wool")
+    # Braziers round the rim light the arena at night (no posts on the sand), and two thousand years of
+    # cobwebs in the arcades and gate tunnels.
+    for i in range(24):
+        a = i * math.pi / 12
+        x, z = CX + round((A - 1.5) * math.cos(a)), CZ + round((B - 1.5) * math.sin(a))
+        top = Y + H + (12 if 2.2 < math.atan2(math.sin(a), math.cos(a)) < 2.8 else 0)
+        W.set(x, top + 1, z, "campfire[lit=true]")
+    print(f"  arena: {W.cobwebs(CX - A, Y + 1, CZ - B, CX + A, Y + H + 12, CZ + B, chance=0.3, seed=21)} cobwebs")
     for dx, dz in ((-10, -5), (10, 5), (0, 8), (-4, -8)):
         W.set(CX + dx, Y + 1, CZ + dz, "target")
         W.set(CX + dx, Y + 2, CZ + dz, "carved_pumpkin[facing=south]")

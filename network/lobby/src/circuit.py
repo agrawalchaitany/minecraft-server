@@ -21,7 +21,7 @@ from pathlib import Path
 Y = 64
 SCALE, ROT, CX, CZ = 6.0, 351, 206, 112          # chosen to fit the island best (see the design doc)
 HALF = 4.5                                        # half the track width
-FLAT = (113, -42, 305, 284, 12, Y)                # the flat the terrain gives the circuit: x1, z1, x2, z2, blend, y
+FLAT = (113, -82, 305, 284, 12, Y)                # the flat the terrain gives the circuit: x1, z1, x2, z2, blend, y
 
 # Approximate distance (m) from the line of each named corner on the real lap, to find it on the outline.
 CORNERS = [("Abbey", 300), ("Farm", 520), ("Village", 760), ("The Loop", 900), ("Aintree", 1050),
@@ -178,14 +178,44 @@ def build(I):
     I.label(round(x), Y + 12, round(z), "1:6 - the real circuit, 5.9 km, at the lobby's scale", "gray")
     I.CHECKS.append(("silverstone start line", round(x), Y + 1, round(z)))
 
-    # ------------------------------------------------------------ which side has room for the Wing
-    def room(side):
-        tot = 0
-        for jj in range(-60 * per, 40 * per, 4 * per):
-            x, z = at(jj, side * 40)
-            tot += 1 if (round(x), round(z)) in I.TOPS else 0
-        return tot
-    wing = 1 if room(1) >= room(-1) else -1
+    # ------------------------------------------------------------ where the Wing can stand
+    # The Wing, pit lane and paddock must keep clear of every other part of the lap. Mark the cells near
+    # any part of the track that is not the start/finish straight itself, then try sides, shifts along the
+    # straight and depths until every cell of the complex is clear.
+    own = set(j % m for j in range(-110 * per, 80 * per))
+    near_other = set()
+    for j, (s_, x, z, tx, tz, k) in enumerate(smp):
+        if j in own or j % 2:
+            continue
+        for d10 in range(-200, 201, 10):
+            d = d10 / 10
+            near_other.add((round(x - tz * d), round(z + tx * d)))
+
+    def complex_cells(wing, shift, depth):
+        cells = []
+        for jj in range((-74 + shift) * per, (49 + shift) * per, per // 2 or 1):
+            for d10 in range(int((HALF + 1) * 10), int((depth + 14) * 10), 10):
+                x, z = at(jj, wing * d10 / 10)
+                cells.append((round(x), round(z)))
+        return cells
+
+    choice = None
+    for depth in (34, 30, 26, 22):
+        for shift in (0, -6, 6, -12, 12, -20, 20, -30, 30):
+            for wing in (1, -1):
+                cells = complex_cells(wing, shift, depth)
+                if all(c not in near_other and c in I.TOPS for c in cells):
+                    choice = (wing, shift, depth)
+                    break
+            if choice:
+                break
+        if choice:
+            break
+    if choice is None:
+        choice = (1, 0, 22)
+        print("  circuit: no fully clear site for the Wing; using the smallest")
+    wing, shift, depth = choice
+    print(f"  circuit: the Wing on side {wing}, shifted {shift}, {depth} deep")
     stands = -wing
 
     def frame_box(j1, j2, d1, d2, y1, y2, st, hollow=False):
@@ -207,7 +237,7 @@ def build(I):
                 I.claim_circle(x, z, 0.8)
 
     # Pit lane and pit wall.
-    PL1, PL2 = -70 * per, 45 * per
+    PL1, PL2 = (-70 + shift) * per, (45 + shift) * per
     s1 = wing * (HALF + 2.5)
     frame_box(PL1, PL2, min(s1, wing * 13), max(s1, wing * 13), Y, Y, "gray_concrete")
     for jj in range(PL1, PL2 + 1):
@@ -220,8 +250,8 @@ def build(I):
     for jj in range(PL1, PL2 + 1, 2 * per):
         paint(jj, wing * 12.5, "yellow_concrete")        # the pit-lane line
     # The Wing: garages on the ground floor, two media floors, a wing-shaped roof.
-    WJ1, WJ2 = -64 * per, 38 * per
-    d0, d1 = wing * 14, wing * 34
+    WJ1, WJ2 = (-64 + shift) * per, (38 + shift) * per
+    d0, d1 = wing * 14, wing * depth
     lo, hi = min(d0, d1), max(d0, d1)
     frame_box(WJ1, WJ2, lo, hi, Y, Y + 18, "white_concrete", hollow=True)
     for y in (Y + 6, Y + 12):                                  # floors
@@ -367,11 +397,40 @@ def build(I):
         grandstand(best_j % m, 30, side, name, off=11)
 
     # ------------------------------------------------------------ paddock: race control, motorhomes, helipad
+    def clear_area(cx, cz, r):
+        return all((cx + dx, cz + dz) not in near_other and clear_of_track(cx + dx, cz + dz, HALF + 3)
+                   and (cx + dx, cz + dz) in I.TOPS for dx in range(-r, r + 1) for dz in range(-r, r + 1))
+
     x, z = at(WJ1 - 10 * per, wing * 24)
     x, z = round(x), round(z)
     g = I.ground(x, z)
-    for y in range(g + 1, g + 22):
+    rc = clear_area(x, z, 5)
+    for y in (range(g + 1, g + 22) if rc else ()):
         W.disk(x, y, z, 3.6, "white_concrete" if y < g + 17 else "light_blue_stained_glass", ring=1.0)
+    if rc:
+        race_control(W, I, x, z, g)
+    colours = ["red", "orange", "lime", "light_blue", "blue", "purple", "magenta", "yellow"]
+    for i, c in enumerate(colours):
+        jj = WJ1 + i * 12 * per + 4 * per
+        cx_, cz_ = at(jj + 4 * per, wing * (depth + 8))
+        if not clear_area(round(cx_), round(cz_), 6):
+            continue
+        frame_box(jj, jj + 9 * per, wing * (depth + 6), wing * (depth + 10), Y + 1, Y + 4, f"{c}_concrete", hollow=True)
+        frame_box(jj + 2 * per, jj + 7 * per, wing * (depth + 6), wing * (depth + 6), Y + 2, Y + 3, "light_blue_stained_glass")
+    x, z = at(WJ2 + 14 * per, wing * (depth + 6))
+    x, z = round(x), round(z)
+    g = I.ground(x, z)
+    if clear_area(x, z, 8):
+        helipad(W, I, x, z, g)
+    for k in range(6):
+        jj = PL1 + k * 18 * per
+        mx, mz = at(jj, stands * (HALF + 7))
+        I.mob("villager", round(mx), Y + 1, round(mz), name="Marshal", job="fletcher", still=True)
+    I.claim_box(FLAT[0], FLAT[1], FLAT[2], FLAT[3])           # no trees on the run-off or in the infield
+    return at, wing
+
+
+def race_control(W, I, x, z, g):
     W.disk(x, g + 22, z, 4.4, "smooth_quartz")
     W.disk(x, g + 17, z, 2.6, "smooth_quartz")
     for y in range(g + 1, g + 18):                            # up through a hole in the top floor
@@ -382,14 +441,9 @@ def build(I):
     I.label(x, g + 25, z, "Race Control", "red")
     I.mob("villager", x + 1, g + 18, z, name="Clerk of the Course", job="cartographer", still=True,
           say="Green flag! Keep it clean through Maggotts and Becketts.")
-    colours = ["red", "orange", "lime", "light_blue", "blue", "purple", "magenta", "yellow"]
-    for i, c in enumerate(colours):
-        jj = WJ1 + i * 12 * per + 4 * per
-        frame_box(jj, jj + 9 * per, wing * 40, wing * 44, Y + 1, Y + 4, f"{c}_concrete", hollow=True)
-        frame_box(jj + 2 * per, jj + 7 * per, wing * 40, wing * 40, Y + 2, Y + 3, "light_blue_stained_glass")
-    x, z = at(WJ2 + 14 * per, wing * 40)
-    x, z = round(x), round(z)
-    g = I.ground(x, z)
+
+
+def helipad(W, I, x, z, g):
     W.disk(x, g, z, 7, "light_gray_concrete")
     for dz in range(-3, 4):
         W.set(x - 2, g, z + dz, "white_concrete")
@@ -398,8 +452,4 @@ def build(I):
     W.set(x, g, z, "white_concrete")
     W.set(x + 1, g, z, "white_concrete")
     I.label(x, g + 3, z, "Helipad", "gray")
-    for k in range(6):
-        jj = PL1 + k * 18 * per
-        mx, mz = at(jj, stands * (HALF + 7))
-        I.mob("villager", round(mx), Y + 1, round(mz), name="Marshal", job="fletcher", still=True)
-    return at, wing
+
