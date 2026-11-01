@@ -92,4 +92,9 @@ docker run --rm -v "$PWD/network/lobby:/lobby" --entrypoint python local/lobby-d
 - Deploy: bump `HUB_VERSION` in `plugins/network/src/NetworkPlugin.java`, `docker compose build lobby`,
   back up (`docker compose exec -T lobby entrypoint backup-now`, check it succeeded), then
   `docker compose up -d --no-build --force-recreate --wait lobby`.
+- **Look in game** with the headless camera client (`network/camera`, see `network/mcp/README.md`): put it
+  in spectator, `tp` it to each room and take screenshots with `network/mcp/call.py`. Renders miss lighting
+  and walking problems; dark rooms, blocked doorways and cramped paths show up here.
+- Lobby players hold the menu compass: right-clicking an interactable block (door, chest, bell) uses the
+  block, so doors work; test them with the bot (it must open doors itself).
 - Never `forceload remove` areas in the lobby: the plugin force-loads the chunks that hold labels.

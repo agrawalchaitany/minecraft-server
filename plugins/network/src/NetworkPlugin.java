@@ -85,7 +85,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     private int menuSize = 27;
 
     // Lobby: see Hub for the layout. Bump HUB_VERSION to rebuild it on the next start.
-    private static final int HUB_Y = Hub.Y, HUB_VERSION = 8;
+    private static final int HUB_Y = Hub.Y, HUB_VERSION = 11;
     private static final Material[] PAD_COLORS = {
         Material.LIME_CONCRETE, Material.RED_CONCRETE, Material.LIGHT_BLUE_CONCRETE, Material.ORANGE_CONCRETE,
         Material.YELLOW_CONCRETE, Material.PURPLE_CONCRETE, Material.MAGENTA_CONCRETE, Material.CYAN_CONCRETE,
@@ -724,15 +724,20 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
             useParkourItem(e.getPlayer(), pk);
             return;
         }
+        // Right-clicking a door, chest, bell, lectern... with the menu item uses the block, not the menu.
+        boolean usesBlock = e.getAction() == Action.RIGHT_CLICK_BLOCK && e.getClickedBlock() != null
+                && e.getClickedBlock().getType().isInteractable() && !e.getPlayer().isSneaking();
         if (e.getHand() == EquipmentSlot.HAND && isMenuItem(e.getItem())
-                && e.getAction() != Action.PHYSICAL) {
+                && e.getAction() != Action.PHYSICAL && !usesBlock) {
             e.setCancelled(true);
             openMenu(e.getPlayer());
         } else if (e.getAction() == Action.PHYSICAL && e.getClickedBlock() != null) {
             org.bukkit.block.Block b = e.getClickedBlock();
             Integer plate = plates.get(key3(b.getX(), b.getY(), b.getZ()));
             if (plate != null) plate(e.getPlayer(), plate);
-            if (!canBuild(e.getPlayer())) e.setCancelled(true); // trampling farmland, pressure plates
+            // Stop trampling; other pressure plates (like the treasury's door plates) work as usual.
+            Material t = b.getType();
+            if (!canBuild(e.getPlayer()) && (t == Material.FARMLAND || t == Material.TURTLE_EGG)) e.setCancelled(true);
         }
     }
 

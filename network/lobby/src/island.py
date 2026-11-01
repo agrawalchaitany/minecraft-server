@@ -1166,10 +1166,12 @@ def main():
         if "castle" in jobs:
             c = crop(-46, -108, 46, -36, Y - 2)
             r.iso(c, scale=7, yaw=0).save("/lobby/renders/castle-se.png")
-            for cut, name in ((Y + 12, "ground"), (Y + 19, "floor1"), (Y + 26, "floor2")):
-                k = crop(-20, -94, 20, -64, Y + 5, cut)
-                r.iso(k, scale=12, yaw=0).save(f"/lobby/renders/keep-{name}.png")
-            r.iso(crop(-17, -91, 17, -67, Y - 1, Y + 4), scale=12, yaw=0).save("/lobby/renders/keep-dungeon.png")
+            # Plan cut-aways of the whole castle at ground level, then the upper ward and tower floors.
+            r.iso(crop(-36, -98, 36, -46, Y + 5, Y + 10), scale=8, yaw=0).save("/lobby/renders/castle-plan.png")
+            r.iso(crop(-33, -97, 33, -72, Y + 5, Y + 16), scale=9, yaw=0).save("/lobby/renders/castle-upper.png")
+            r.iso(crop(-33, -72, 33, -46, Y + 5, Y + 12), scale=9, yaw=0).save("/lobby/renders/castle-lower.png")
+            for cut, name in ((Y + 26, "treasury"), (Y + 33, "warroom"), (Y + 40, "study")):
+                r.iso(crop(-8, -98, 8, -83, cut - 7, cut), scale=16, yaw=0).save(f"/lobby/renders/tower-{name}.png")
             r.iso(crop(-30, -60, 30, -24, Y - 4, Y + 30), scale=9, yaw=0).save("/lobby/renders/castle-approach.png")
             r.iso(c, scale=7, yaw=180).save("/lobby/renders/castle-nw.png")
             print("castle renders done")

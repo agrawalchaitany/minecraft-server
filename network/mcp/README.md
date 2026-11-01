@@ -6,7 +6,7 @@ Two parts, each with an MCP server that Claude Code runs in Docker:
 | Part | Runs in | Gives Claude |
 |---|---|---|
 | Paper plugin (`MinecraftMcp.jar`) | the **lobby** container | console commands, server logs, online players and their positions, plugins, server API calls |
-| Fabric client mod | **your** Minecraft client (26.1.2) | screenshots of what your game shows, camera control, player state, chat |
+| Fabric client mod | the headless **camera** client in Docker (`network/camera`) | screenshots of what the camera sees, camera control, player state, chat |
 
 ## Security
 
@@ -15,8 +15,8 @@ Neither part has authentication, so both only listen on localhost:
 - The plugin listens on `127.0.0.1:25580` inside the lobby container (`server-config/config.yml`; 25575 is RCON).
   The MCP server joins the lobby's network namespace, so nothing else can reach it and no port is published.
   Reflection is limited to the Bukkit, Paper, Adventure and Minecraft packages and `java.util`.
-- The client mod listens on `127.0.0.1:25576` on your computer. The MCP server reaches it through
-  `host.docker.internal`.
+- The client mod listens on `127.0.0.1:25576` inside the camera container. The MCP server joins the
+  camera's network namespace the same way.
 
 ## Build and install
 
@@ -35,18 +35,34 @@ make restart S=lobby
 
 # Claude Code (run from the repo root)
 claude mcp add minecraft-paper --scope local -- docker run -i --rm --network container:mc-network-lobby-1 -e PAPER_WS_URL=ws://127.0.0.1:25580 local/minecraft-mcp paper
-claude mcp add minecraft-fabric --scope local -- docker run -i --rm -e FABRIC_WS_URL=ws://host.docker.internal:25576 local/minecraft-mcp fabric
+claude mcp add minecraft-fabric --scope local -- docker run -i --rm --network container:mc-network-camera-1 -e FABRIC_WS_URL=ws://127.0.0.1:25576 local/minecraft-mcp fabric
 ```
 
-### Client mod (screenshots)
+### Camera: a headless client in Docker (screenshots)
 
-1. In your launcher, create a **Minecraft 26.1.2** profile with **Fabric Loader** (Prism/MultiMC: add an
-   instance for 26.1.2 and pick Fabric; the official launcher: run the Fabric installer from fabricmc.net).
-2. Copy both files from `network/mcp/dist/client/` (`minecraft-mcp-fabric.jar` and `fabric-api.jar`) into
-   that profile's `mods` folder.
-3. Start it and join the server. A 26.1.2 client can join our 26.3 servers through ViaBackwards.
+This machine has no Minecraft to play with, so the client mod runs in `network/camera`: Minecraft 26.1.2
+with Fabric and the mod, on a virtual display (Xvfb) with software OpenGL. It downloads the game from Mojang
+into the `camera-data` volume on first start (about 1 GB) and joins the network as `CAMERA_NAME`
+(default `Tester1204`; a 26.1.2 client joins our 26.3 servers through ViaBackwards). Docker on Apple
+silicon runs ARM64 Linux, so the image adds LWJGL's official ARM64 natives, checked against Maven Central.
 
-Claude can take screenshots while that game is open. Close the game to cut the connection.
+```bash
+docker build -t local/mc-camera network/camera          # after local/minecraft-mcp
+cd network && docker compose --profile camera up -d camera
+# First time: register the account; afterwards log in after each (re)start
+python3 network/mcp/call.py fabric '{"name":"send_chat_message","arguments":{"message":"/login <password>"}}'
+docker compose stop camera                              # when done (it uses ~2-3 GB of RAM)
+```
+
+`network/mcp/call.py` calls the MCP tools from a shell, so screenshots work without restarting Claude Code:
+
+```bash
+docker compose -f network/compose.yaml exec -T lobby rcon-cli "gamemode spectator Tester1204"
+docker compose -f network/compose.yaml exec -T lobby rcon-cli "tp Tester1204 0.5 72 -50 180 0"
+python3 network/mcp/call.py fabric --shot shot.png '{"name":"take_screenshot","arguments":{}}'
+```
+
+The camera is disconnected whenever the lobby restarts; `docker compose restart camera` and log in again.
 
 ## Known limits
 

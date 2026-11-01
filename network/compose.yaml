@@ -315,7 +315,25 @@ services:
       anarchy:
         condition: service_healthy
 
+  # Optional headless Minecraft client used as a camera by Claude (screenshots through the minecraft-mcp mod).
+  # Start: docker compose --profile camera up -d camera   Stop: docker compose stop camera
+  camera:
+    <<: *logging
+    image: local/mc-camera
+    pull_policy: never
+    profiles: [camera]
+    restart: unless-stopped
+    environment:
+      CAMERA_NAME: ${CAMERA_NAME:-Tester1204}
+      SERVER_HOST: proxy
+    volumes:
+      - camera-data:/mc
+    mem_limit: ${CAMERA_RAM:-3G}
+    depends_on:
+      - proxy
+
 volumes:
+  camera-data:
   proxy-data:
   limbo-data:
   lobby-data:
