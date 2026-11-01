@@ -16,15 +16,23 @@ from world import fbm, rnd
 
 Y = 64
 G0, G1, G2 = Y + 2, Y + 12, Y + 22              # ground blocks of the three wards (feet one higher)
-ICX, ICZ, IA, IB = 0, -222, 120, 110            # the island: an ellipse
-OUTER = [(-52, -140), (52, -140), (100, -178), (104, -262), (56, -314), (-56, -314), (-104, -262), (-100, -178)]
+ICX, ICZ, IA, IB = 0, -224, 185, 124            # the island: an ellipse, narrowed to 120 at its south end
+OUTER = [(-52, -140), (52, -140), (130, -178), (150, -240), (118, -300), (58, -326), (-58, -326), (-118, -300),
+         (-150, -240), (-130, -178)]
 MID = (-64, -248, 64, -172)                      # middle castle walls (outer faces): x1, z1, x2, z2
-HIGH = (-56, -314, 56, -249)                     # high castle plateau
+HIGH = (-56, -326, 56, -249)                     # high castle plateau
 CHECKS = []
+MOBS = []                                        # townsfolk and animals: written to layout.json
+
+
+def isle_a(z):
+    """Half-width of the island at z: 185 over the wards, narrowing to 120 by the Bridge Gate (south), clear of
+    the skywars islets."""
+    return 120 + (IA - 120) * min(1.0, max(0.0, (-150 - z) / 50))
 
 
 def isle_e(x, z):
-    return math.hypot((x - ICX) / IA, (z - ICZ) / IB) + 0.05 * fbm(x, z, 10, 301)
+    return math.hypot((x - ICX) / isle_a(z), (z - ICZ) / IB) + 0.05 * fbm(x, z, 10, 301)
 
 
 def in_rect(x, z, r):

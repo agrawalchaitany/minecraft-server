@@ -112,6 +112,24 @@ class Rooms:
     def check(self, name, x, y, z):
         self.L.check(name, x, y, z)
 
+    def mob(self, kind, x, y, z, yaw=0, name=None, job=None, still=False, baby=False, say=None, n=1, spread=0):
+        """A villager, golem or animal for the plugin to keep here (x, z block; y feet). n>1 scatters a herd
+        over +-spread blocks."""
+        import citadel
+        from world import rnd
+        for i in range(n):
+            ox = int((rnd(x + i, z, 911) - 0.5) * 2 * spread) if spread else 0
+            oz = int((rnd(x, z + i, 912) - 0.5) * 2 * spread) if spread else 0
+            m = {"type": kind, "x": x + ox + 0.5, "y": y, "z": z + oz + 0.5, "yaw": yaw}
+            for k, v in (("name", name), ("profession", job), ("greeting", say)):
+                if v:
+                    m[k] = v
+            if still:
+                m["still"] = True
+            if baby and i % 3 == 2:
+                m["baby"] = True
+            citadel.MOBS.append(m)
+
 
 def build(W, F, L):
     R = Rooms(W, F, L)
@@ -123,3 +141,5 @@ def build(W, F, L):
     citadel_high.build(R)
     import citadel_below
     citadel_below.build(R)
+    import citadel_farm
+    citadel_farm.build(R)

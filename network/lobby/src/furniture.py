@@ -127,13 +127,13 @@ class Furnisher:
 
     # ---- light and decoration ----
 
-    def chandelier(self, x, y_ceiling, z, drop=2, metal="chain"):
+    def chandelier(self, x, y_ceiling, z, drop=2, metal="iron_chain"):
         for yy in range(y_ceiling - drop, y_ceiling):
             self.s(x, yy, z, metal)
         y = y_ceiling - drop - 1
         self.s(x, y, z, "lantern[hanging=true]")
         for d in DIRS.values():
-            self.s(x + d[0], y + 1, z + d[1], "chain")
+            self.s(x + d[0], y + 1, z + d[1], "iron_chain")
             self.s(x + d[0], y, z + d[1], "lantern[hanging=true]")
 
     def rug(self, x1, z1, x2, z2, y, edge, middle):

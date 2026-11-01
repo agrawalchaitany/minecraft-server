@@ -179,7 +179,7 @@ class World:
 
 
 # ----------------------------------------------------------------------------- connecting blocks
-_NOT_STURDY = ("stairs", "slab", "fence", "_wall", "pane", "iron_bars", "door", "carpet", "lantern", "chain",
+_NOT_STURDY = ("stairs", "slab", "fence", "_wall", "pane", "iron_bars", "door", "carpet", "lantern", "iron_chain",
                "torch", "sign", "banner", "button", "pressure_plate", "rod", "candle", "_bed", "chest", "lectern",
                "anvil", "campfire", "cauldron", "leaves", "flower_pot", "potted_", "head", "skull", "scaffolding",
                "ladder", "vine", "bell", "cake", "grindstone", "brewing_stand", "enchanting_table", "amethyst_cluster",

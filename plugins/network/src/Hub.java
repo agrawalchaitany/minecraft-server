@@ -65,6 +65,11 @@ final class Hub {
 
     int border() { return layout.getInt("border", 230); }
 
+    /** The lobby's people and animals: [{type, x, y, z, yaw, name?, profession?, still?, baby?, variant?}]. */
+    List<Map<?, ?>> mobs() {
+        return layout.getMapList("mobs");
+    }
+
     List<Portal> portals() {
         List<Portal> out = new ArrayList<>();
         for (Map<?, ?> m : layout.getMapList("portals")) {

@@ -373,7 +373,7 @@ class Lib:
         self.spiral(cx, cz, y0 + 1, t)
         W.set(cx, t + 1, cz, "lantern")
         W.set(cx, t + 2, cz, "air")
-        W.set(cx, t + 3, cz, "chain")
+        W.set(cx, t + 3, cz, "iron_chain")
         if roof == "cone":
             tip = W.cone(cx, t + 4, cz, r + 0.6, ROOF, RSTAIRS, step=0.4, top=None)
         else:                                            # pyramid for octagonal towers
@@ -474,8 +474,6 @@ class Lib:
                              for px, pz in pillars) and dp <= dw
                 for y in range(s, crown + 2):
                     W.set(x, y, z, rib if (is_rib and y == s) else mat)
-                if s >= crown and (x + z) % 3 == 0:
-                    W.set(x, s, z, "sea_lantern")              # lights set into the vault's crowns
         for px, pz in pillars:
             W.set(px, spring - 1, pz, "chiseled_quartz_block")
 
@@ -500,10 +498,13 @@ class Lib:
         for yy in range(s, s + 4):
             W.set(x + fx, yy, z + fz, "iron_bars" if yy < s + 3 else trim)
 
-    def lamp(self, x, y, z, h=4, post="polished_andesite_wall"):
+    def lamp(self, x, y, z, h=4, post="andesite_wall"):
+        """A street lamp: a redstone lamp kept lit by a redstone torch in the post under it, capped."""
         W = self.W
-        W.box(x, y, z, x, y + h - 2, z, post)
-        W.set(x, y + h - 1, z, "lantern")
+        W.box(x, y, z, x, y + h - 4, z, post)
+        W.set(x, y + h - 3, z, "redstone_torch[lit=true]")
+        W.set(x, y + h - 2, z, "redstone_lamp[lit=true]")
+        W.set(x, y + h - 1, z, "stone_brick_slab[type=bottom]")
 
     def banner(self, x, y, z, colours):
         for i, c in enumerate(colours):

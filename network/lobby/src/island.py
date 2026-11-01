@@ -15,12 +15,12 @@ from furniture import Furnisher, DIRS, OPP  # noqa: E402
 import citadel  # noqa: E402
 
 Y = 64
-W = World(-160, 20, -350, 320, 180, 510)
+W = World(-200, 20, -370, 400, 180, 530)
 OUT = Path("/lobby/island")
 SPIRE = (0, -4)
 claims = []          # (kind, a, b, c, d): areas trees and rocks stay out of
 labels = []          # floating text: x, y, z, text, colour
-layout = {"labels": labels}
+layout = {"labels": labels, "mobs": []}   # mobs: townsfolk and animals the plugin spawns (see Npcs.java)
 CHECKS = []          # (name, x, feet y, z): places a player must be able to walk to from spawn
 
 
@@ -378,12 +378,12 @@ def spawn_terrace():
     # Flagpoles and lamps.
     for sx in (-7, 7):
         for y in range(Y + 4, Y + 13):
-            W.set(cx + sx, y, cz + 4, "oak_fence" if y > Y + 4 else "polished_andesite_wall")
+            W.set(cx + sx, y, cz + 4, "oak_fence" if y > Y + 4 else "andesite_wall")
         for fy in range(Y + 10, Y + 13):
             for fx in range(1, 5):
                 W.set(cx + sx + (fx if sx > 0 else -fx), fy, cz + 4, "light_blue_wool" if fy != Y + 11 else "white_wool")
     for sx in (-4, 4):
-        W.set(cx + sx, Y + 4, cz - 4, "polished_andesite_wall")
+        W.set(cx + sx, Y + 4, cz - 4, "andesite_wall")
         W.set(cx + sx, Y + 5, cz - 4, "lantern")
     layout["spawn"] = {"x": cx + 0.5, "y": Y + 4, "z": cz + 3.5, "yaw": 180}
     layout["welcome"] = {"x": cx + 0.5, "y": Y + 9.5, "z": cz - 3.5}
@@ -681,7 +681,7 @@ def market_town():
     for x, z in ((cx - 1, cz - 1), (cx + 1, cz - 1), (cx - 1, cz + 1), (cx + 1, cz + 1)):
         W.box(x, gy + 2, z, x, gy + 3, z, "oak_fence")
     W.box(cx - 1, gy + 4, cz - 1, cx + 1, gy + 4, cz + 1, "spruce_slab[type=bottom]")
-    W.set(cx, gy + 3, cz, "chain")
+    W.set(cx, gy + 3, cz, "iron_chain")
     for y in range(Y - 14, gy + 1):
         W.set(cx, y, cz, "air")
         W.set(cx, y, cz + 1, "mossy_cobblestone")
@@ -733,7 +733,7 @@ def racing_pits():
         W.set(gx, Y + 6, z, "black_concrete" if z % 2 else "white_concrete")
     for z in (cz + R - 3, cz + R + 3):
         for y in range(Y + 1, Y + 6):
-            W.set(gx, y, z, "iron_block" if y == Y + 1 else "polished_andesite_wall")
+            W.set(gx, y, z, "iron_block" if y == Y + 1 else "andesite_wall")
     # Pit garages along the north side.
     colours = ["red", "blue", "lime", "yellow"]
     for i, c in enumerate(colours):
@@ -824,7 +824,7 @@ def airship():
     for dx in (-6, 6):
         for dz in (-2, 2):
             for y in range(sy + 2, by - 4):
-                W.set(sx + dx, y, sz + dz, "chain")
+                W.set(sx + dx, y, sz + dz, "iron_chain")
     label(sx, by + 8, sz, "Airship (racing)", "yellow")
     CHECKS.append(("airship deck", sx + 5, sy + 1, sz))
 
@@ -893,8 +893,10 @@ def royal_avenue():
             for x in (-6, 6):
                 if (x, z) in TOPS:
                     g = ground(x, z)
-                    W.box(x, g + 1, z, x, g + 3, z, "polished_andesite_wall")
-                    W.set(x, g + 4, z, "lantern")
+                    W.box(x, g + 1, z, x, g + 2, z, "andesite_wall")
+                    W.set(x, g + 3, z, "redstone_torch[lit=true]")                 # keeps the lamp above lit
+                    W.set(x, g + 4, z, "redstone_lamp[lit=true]")
+                    W.set(x, g + 5, z, "stone_brick_slab[type=bottom]")
         elif z % 8 == 4 and z > hz + 3:
             for x in (-7, 7):
                 if (x, z) in TOPS:
@@ -1298,6 +1300,8 @@ def main():
     bedwars()
     anarchy()
     crystal_cave()
+    import citadel_below
+    citadel_below.link_to_main(W, label, CHECKS)          # the Underway's last stretch, into the Crystal Cave
     print("paths")
     stone = "dirt_path*5,coarse_dirt*1,gravel*1"
     path([(-25, -4), (-40, 0)], 2, stone)            # plaza to the town
@@ -1312,6 +1316,10 @@ def main():
         if (x, z) in TOPS:
             lamp(x, z)
     trees()
+    import lighting
+    in_citadel = lambda x, y, z: -160 <= x <= 160 and -350 <= z <= -100
+    in_underway = lambda x, y, z: -22 <= x <= 3 and -143 <= z <= 2 and y < 62
+    lighting.light_all(W, (0, 68, 37), lambda x, y, z: in_citadel(x, y, z) or in_underway(x, y, z))
     from world import connect_all
     print(f"  connected {connect_all(W)} fences, walls, panes and bars")
     print(f"blocks: {len(W.s.blocks)}")
@@ -1326,6 +1334,9 @@ def main():
     layout["tiles"] = tiles
     layout["bounds"] = {"x1": W.x0, "y1": W.y0, "z1": W.z0, "x2": W.x0 + W.s.size[0] - 1, "y2": W.y0 + W.s.size[1] - 1, "z2": W.z0 + W.s.size[2] - 1}
     layout["border"] = 720
+    import citadel as _c
+    import citadel_farm
+    layout["mobs"] = citadel_farm.settle(W, layout["mobs"] + _c.MOBS)
     (OUT / "layout.json").write_text(json.dumps(layout, indent=1))
     print(f"wrote {len(tiles)} tiles and layout.json")
     if "noreach" not in sys.argv:
@@ -1342,8 +1353,10 @@ def main():
                 for k in range(-3, 4):
                     for m in range(-1, 2):
                         avoid.add((pt["x"] + k * tx + m * pt["ux"], pt["z"] + k * tz + m * pt["uz"]))
-            for st in layout.get("parkour", []):
-                avoid.add((st["x"], st["z"]))
+            for st in layout.get("parkour", []):             # and a margin round every parkour step: brushing
+                for ox in (-1, 0, 1):                           # the start plate starts the course
+                    for oz in (-1, 0, 1):
+                        avoid.add((st["x"] + ox, st["z"] + oz))
             start = (0, 68, 37)
             if "from" in sys.argv:
                 start = tuple(int(v) for v in sys.argv[sys.argv.index("from") + 1].split(","))
@@ -1369,8 +1382,8 @@ def main():
             # Plan cut-aways of the whole castle at ground level, then the upper ward and tower floors.
             r.iso(crop(-66, -250, 66, -170, Y + 11, Y + 19), scale=6, yaw=0).save("/lobby/renders/citadel-middle-plan.png")
             r.iso(crop(-106, -316, 106, -138, Y + 1, Y + 9), scale=4, yaw=0).save("/lobby/renders/citadel-outer-plan.png")
-            for fl, name in ((86, "keep-0"), (94, "keep-1-throne"), (110, "keep-2"), (118, "keep-3"), (126, "keep-4")):
-                r.iso(crop(-20, -309, 20, -269, fl, fl + 6), scale=12, yaw=0).save(f"/lobby/renders/{name}.png")
+            for fl, name in ((86, "keep-0-ground"), (110, "keep-1-royal"), (118, "keep-2-library"), (126, "keep-3-ballroom")):
+                r.iso(crop(-31, -321, 31, -265, fl, fl + 6), scale=8, yaw=0).save(f"/lobby/renders/{name}.png")
             r.iso(crop(-20, -175, 20, -110, Y - 30, Y + 40), scale=6, yaw=0).save("/lobby/renders/citadel-approach.png")
             r.iso(c, scale=7, yaw=180).save("/lobby/renders/castle-nw.png")
             print("castle renders done")

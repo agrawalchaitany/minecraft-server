@@ -17,9 +17,9 @@ def build(R):
     chapel(R)
     refectory(R)
     arcade(R)
-    chapel_porch(R)
     guardrooms(R)
     courtyard(R)
+    chapel_porch(R)
 
 
 # ===================================================================== the Great Hall (Westminster Hall's plan)
@@ -105,7 +105,7 @@ def great_hall(R):
                 F.chandelier(x, G1 + 33, z, drop=10)
     for z in range(HZ1 + 8, HZ2 - 6, 4):                                # lamp standards down both sides
         for x in (HX1 + 2, HX2 - 2):
-            W.box(x, g, z, x, g + 3, z, "polished_andesite_wall")
+            W.box(x, g, z, x, g + 3, z, "andesite_wall")
             W.set(x, g + 4, z, "lantern")
         W.set(HX1 + 1, G1 + 10, z, "sea_lantern")
         W.set(HX2 - 1, G1 + 10, z, "sea_lantern") if W.get(HX2, G1 + 10, z) and "glass" not in (W.get(HX2, G1 + 10, z) or "") else None
@@ -202,7 +202,7 @@ def services_and_kitchen(R):
         W.set(x, g, -189, "barrel[facing=up]")
     for x in range(-56, -42, 4):
         for z in (-188, -180):
-            W.set(x, G1 + 9, z, "chain")
+            W.set(x, G1 + 9, z, "iron_chain")
             W.set(x, G1 + 8, z, "lantern[hanging=true]")
     for x in (-50, -49, -48):                                          # louvre on the ridge
         for z in (-185, -184, -183):
@@ -219,11 +219,20 @@ def privy_stair(R):
     """A private stair from the dais up to the high castle: a turret on the hall's north-east corner."""
     W, L = R.W, R.L
     cx, cz = -43, -247
-    for y in range(G1 - 2, G2 + 5):
-        W.disk(cx, y, cz, 2.6, "stone_bricks" if y <= G2 + 4 else "air", ring=1.0)
-        W.disk(cx, y, cz, 1.6, "air" if y > G1 else "stone_bricks")
+    top = G2 + 23                                   # the turret rises clear of the Great Hall's roof (ridge ~108)
+    for y in range(G1 - 2, top + 1):
+        band = (y - G1) % 8 == 0
+        W.disk(cx, y, cz, 2.6, "polished_andesite" if band else "stone_bricks", ring=1.0)
+        W.disk(cx, y, cz, 1.6, "air" if G1 < y < G2 + 5 else "stone_bricks" if y <= G1 or y == G2 + 5 else "air")
+    for y in range(top - 3, top):                  # a ring of slit windows under the eaves, and two lower down
+        for dx, dz in ((2, 0), (-2, 0), (0, 2)):
+            W.set(cx + dx, y, cz + dz, "glass_pane")
+    for y in (G2 + 10, G2 + 16):
+        W.set(cx + 2, y, cz, "glass_pane")
+        W.set(cx - 2, y, cz, "glass_pane")
+    W.disk(cx, top, cz, 3.2, "stone_brick_slab[type=top]", ring=0.7)   # eaves course the cone sits on
     L.spiral(cx, cz, g, G2)
-    W.cone(cx, G2 + 5, cz, 3.2, "deepslate_tiles", "deepslate_tile_stairs", step=0.5, top="lightning_rod")
+    W.cone(cx, top + 1, cz, 3.2, "deepslate_tiles", "deepslate_tile_stairs", step=0.5, top="lightning_rod")
     for y in (g + 1, g + 2, g + 3):                                     # from the dais (one step up) into the turret
         W.set(cx, y, HZ1, "air")
     for y in (g, g + 1, g + 2):
@@ -245,7 +254,8 @@ CX1, CZ1, CX2, CZ2 = 40, -244, 58, -208
 
 def chapel(R):
     W, F, L = R.W, R.F, R.L
-    R.building(CX1, CZ1, CX2, CZ2, G1, 24, LIGHT, "z", floor="polished_diorite", base_mat=STONE, ceiling="lapis_block")
+    roof_ridge = R.building(CX1, CZ1, CX2, CZ2, G1, 24, LIGHT, "z", floor="polished_diorite", base_mat=STONE,
+                            ceiling="lapis_block")
     for x in range(CX1 + 1, CX2):
         for z in range(CZ1 + 1, CZ2):
             W.set(x, G1, z, "polished_diorite" if (x + z) % 2 else "polished_andesite")
@@ -276,10 +286,10 @@ def chapel(R):
         W.set(CX2 + 2, G1 + 14, z, "quartz_stairs[facing=west]")
     # The west front (south end): a rose window over a pointed portal flanked by statues.
     L.rose(49, G1 + 16, CZ2, 5, "x")
-    for x in range(46, 53):
-        for y in range(g, g + 7 - (1 if x in (46, 52) else 0) - (1 if x in (46, 52) else 0)):
-            W.set(x, y, CZ2, "air")
-        W.set(x, g + 7, CZ2, "chiseled_quartz_block")
+    for x in range(47, 52):                                             # a tall lancet under the rose (the
+        for y in range(g + 1, g + 10 - (1 if x in (47, 51) else 0)):    # chapel's door is in the porch, on the court)
+            W.set(x, y, CZ2, "purple_stained_glass_pane[east=true,west=true]" if x == 49 else "white_stained_glass_pane[east=true,west=true]")
+        W.set(x, g, CZ2, "polished_andesite")
     # The chapel close: a paved court in front of the facade, reached from the arcade.
     for x in range(CX1, CX2 + 1):
         for z in range(CZ2 + 1, FZ1):
@@ -290,7 +300,11 @@ def chapel(R):
         L.statue(sx, g, CZ2 + 4, facing="south", metal="quartz_block", trim="gold_block")
     for x in (CX1 + 1, CX2 - 1):
         L.lamp(x, g, CZ2 + 6, h=4)
-    R.door(49, G1, CZ2, "south", wood="dark_oak", wide=3, tall=True)
+    for x in range(44, 55):                                              # the close becomes a garden
+        for z in range(CZ2 + 2, CZ2 + 7):
+            if x not in (48, 49, 50) and (x + z) % 2 == 0 and W.get(x, g, z) in (None, "minecraft:air"):
+                W.set(x, G1, z, "grass_block")
+                W.set(x, g, z, ["white_tulip", "lily_of_the_valley", "allium"][(x + z) % 3])
     for x in (46, 52):
         for y in range(g, g + 7):
             W.set(x, y, CZ2, "quartz_pillar")
@@ -320,10 +334,28 @@ def chapel(R):
     for z in range(-236, -208, 7):
         F.chandelier(49, G1 + 21, z, drop=5)
     # The flèche: a slender spire on the ridge.
-    ridge = G1 + 25 + (CX2 + 1 - (CX1 - 1)) // 2
-    for y in range(ridge - 2, ridge + 10):
-        W.disk(49, y, -225, 1.6, "dark_oak_planks" if y < ridge + 4 else "air", ring=0.8)
-    W.cone(49, ridge + 10, -225, 2.2, "deepslate_tiles", "deepslate_tile_stairs", step=0.18, top="gold_block")
+    # Seated on the roof's ridge: a boarded base, an open belfry on four oak posts with a bell, then the spire.
+    ridge = roof_ridge
+    fx, fz = 49, -225
+    for y in range(ridge - 6, ridge + 3):                          # the base, rising out of the roof slopes
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                W.set(fx + dx, y, fz + dz, "dark_oak_planks" if max(abs(dx), abs(dz)) == 2 else "air")
+    for dx in range(-2, 3):
+        for dz in range(-2, 3):
+            W.set(fx + dx, ridge + 3, fz + dz, "dark_oak_slab[type=top]" if max(abs(dx), abs(dz)) == 2 else "dark_oak_planks")
+    for y in range(ridge + 4, ridge + 9):                          # the belfry: corner posts, open between
+        for dx in range(-2, 3):
+            for dz in range(-2, 3):
+                post = abs(dx) == 2 and abs(dz) == 2
+                W.set(fx + dx, y, fz + dz, "stripped_dark_oak_log" if post else "air")
+    for dx in range(-2, 3):
+        for dz in range(-2, 3):
+            if max(abs(dx), abs(dz)) == 2 and not (abs(dx) == 2 and abs(dz) == 2):
+                W.set(fx + dx, ridge + 4, fz + dz, "dark_oak_fence")
+            W.set(fx + dx, ridge + 9, fz + dz, "dark_oak_planks")
+    W.set(fx, ridge + 8, fz, "bell[attachment=ceiling,facing=north]")
+    W.cone(fx, ridge + 10, fz, 2.6, "deepslate_tiles", "deepslate_tile_stairs", step=0.22, top="gold_block")
     L.label(49, ridge + 4, -205, "Royal Chapel", "light_purple")
     R.check("chapel nave", 49, g, -215)
     R.check("chapel sanctuary", 47, g + 2, -240)
@@ -385,8 +417,8 @@ def chapel_porch(R):
     """The chapel's main entrance from the court: a gabled porch through the arcade, a tall pointed arch
     with quartz shafts and a gold tympanum, and a 5-wide pointed portal with double doors into the nave."""
     W, L = R.W, R.L
-    px1, px2, pz1, pz2, cz = 31, 39, -230, -220, -225
-    h = 11
+    px1, px2, pz1, pz2, cz = 30, 39, -232, -218, -225
+    h = 13
     for x in range(px1, px2 + 1):
         for z in range(pz1, pz2 + 1):
             edge = x == px1 or z in (pz1, pz2)
@@ -413,9 +445,13 @@ def chapel_porch(R):
                 W.set(x, y, z, "air")
     for x in range(px1 - 1, px1 + 1):                                   # pinnacles at the front corners
         pass
-    for z in (pz1, pz2):
-        W.box(px1, G1 + h + 1, z, px1, G1 + h + 4, z, "quartz_bricks")
-        W.set(px1, G1 + h + 5, z, "lightning_rod")
+    for z in (pz1, pz2):                                               # corner buttresses with pinnacles
+        for x in (px1 - 1, px1):
+            for zz in (z, z + (-1 if z == pz1 else 1)):
+                W.box(x, G1 + 1, zz, x, G1 + h + 2, zz, "smooth_quartz")
+        W.box(px1 - 1, G1 + h + 3, z, px1 - 1, G1 + h + 6, z, "quartz_bricks")
+        W.set(px1 - 1, G1 + h + 7, z, "lightning_rod")
+    L.rose(px1, G1 + h + 4, cz, 2, "z")                                # a small rose in the front gable
     # The inner portal into the nave: 5 wide, 8 high, double doors under a gold arch.
     for z in range(cz - 2, cz + 3):
         top = G1 + 8 - (1 if abs(z - cz) == 2 else 0)
@@ -432,7 +468,7 @@ def chapel_porch(R):
     for y in range(G1 + 3, G1 + 8):                                    # candles and banners in the porch
         W.set(px2 - 1, y, pz1 + 1, "purple_wool" if y < G1 + 7 else "gold_block")
         W.set(px2 - 1, y, pz2 - 1, "purple_wool" if y < G1 + 7 else "gold_block")
-    W.set(34, G1 + h, cz, "chain")
+    W.set(34, G1 + h, cz, "iron_chain")
     W.set(34, G1 + h - 1, cz, "lantern[hanging=true]")
     L.label(px1 - 1, G1 + h + 3, cz, "Royal Chapel", "light_purple")
     R.check("chapel porch", 35, g, cz)

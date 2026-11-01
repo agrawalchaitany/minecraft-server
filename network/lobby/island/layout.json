@@ -85,7 +85,7 @@
    "colour": "gold"
   },
   {
-   "x": 84.5,
+   "x": 124.5,
    "y": 90,
    "z": -244.5,
    "text": "Great Tithe Barn",
@@ -118,13 +118,6 @@
    "z": -266.5,
    "text": "Falconry Mews",
    "colour": "gray"
-  },
-  {
-   "x": -71.5,
-   "y": 72,
-   "z": -274.5,
-   "text": "Herb Garden",
-   "colour": "green"
   },
   {
    "x": -48.5,
@@ -169,13 +162,6 @@
    "colour": "gold"
   },
   {
-   "x": 30.5,
-   "y": 90,
-   "z": -224.5,
-   "text": "Royal Chapel",
-   "colour": "light_purple"
-  },
-  {
    "x": -28.5,
    "y": 85,
    "z": -183.5,
@@ -197,121 +183,184 @@
    "colour": "green"
   },
   {
+   "x": 29.5,
+   "y": 92,
+   "z": -224.5,
+   "text": "Royal Chapel",
+   "colour": "light_purple"
+  },
+  {
    "x": 0.5,
-   "y": 103,
-   "z": -267.5,
+   "y": 104,
+   "z": -263.5,
    "text": "The Great Keep",
    "colour": "gold"
   },
   {
-   "x": 26.5,
+   "x": 17.5,
    "y": 91,
-   "z": -283.5,
+   "z": -274.5,
    "text": "Grand Staircase",
    "colour": "yellow"
   },
   {
-   "x": -5.5,
-   "y": 92,
-   "z": -275.5,
+   "x": 0.5,
+   "y": 93,
+   "z": -271.5,
    "text": "Entrance Hall",
    "colour": "gold"
   },
   {
-   "x": 16.5,
-   "y": 91,
-   "z": -280.5,
-   "text": "Grand Staircase",
-   "colour": "yellow"
+   "x": -21.5,
+   "y": 93,
+   "z": -271.5,
+   "text": "Guard Hall",
+   "colour": "gray"
   },
   {
-   "x": 0.5,
-   "y": 106,
-   "z": -291.5,
-   "text": "Throne Room",
-   "colour": "gold"
+   "x": -23.5,
+   "y": 99,
+   "z": -299.5,
+   "text": "Royal Armoury",
+   "colour": "gray"
   },
   {
-   "x": -9.5,
-   "y": 117,
-   "z": -295.5,
-   "text": "King's Bedchamber",
-   "colour": "light_purple"
-  },
-  {
-   "x": 10.5,
-   "y": 117,
-   "z": -295.5,
-   "text": "Queen's Bedchamber",
-   "colour": "light_purple"
-  },
-  {
-   "x": -7.5,
-   "y": 116,
-   "z": -276.5,
-   "text": "Royal Bath",
-   "colour": "aqua"
-  },
-  {
-   "x": 0.5,
-   "y": 124,
-   "z": -295.5,
-   "text": "Royal Library",
-   "colour": "aqua"
-  },
-  {
-   "x": -11.5,
-   "y": 124,
-   "z": -277.5,
+   "x": 24.5,
+   "y": 97,
+   "z": -294.5,
    "text": "Treasury",
    "colour": "gold"
   },
   {
    "x": 0.5,
+   "y": 107,
+   "z": -299.5,
+   "text": "Throne Room",
+   "colour": "gold"
+  },
+  {
+   "x": -18.5,
+   "y": 116,
+   "z": -305.5,
+   "text": "King's Bedchamber",
+   "colour": "light_purple"
+  },
+  {
+   "x": -23.5,
+   "y": 115,
+   "z": -290.5,
+   "text": "King's Closet",
+   "colour": "light_purple"
+  },
+  {
+   "x": -14.5,
+   "y": 115,
+   "z": -289.5,
+   "text": "King's Study",
+   "colour": "gray"
+  },
+  {
+   "x": 0.5,
+   "y": 116,
+   "z": -301.5,
+   "text": "Long Gallery",
+   "colour": "gold"
+  },
+  {
+   "x": 19.5,
+   "y": 116,
+   "z": -305.5,
+   "text": "Queen's Bedchamber",
+   "colour": "light_purple"
+  },
+  {
+   "x": 19.5,
+   "y": 115,
+   "z": -290.5,
+   "text": "Queen's Solar",
+   "colour": "light_purple"
+  },
+  {
+   "x": -19.5,
+   "y": 115,
+   "z": -273.5,
+   "text": "Royal Bath",
+   "colour": "aqua"
+  },
+  {
+   "x": 1.5,
+   "y": 115,
+   "z": -273.5,
+   "text": "Royal Oratory",
+   "colour": "light_purple"
+  },
+  {
+   "x": -13.5,
+   "y": 124,
+   "z": -299.5,
+   "text": "Royal Library",
+   "colour": "aqua"
+  },
+  {
+   "x": 14.5,
+   "y": 124,
+   "z": -289.5,
+   "text": "Council Chamber",
+   "colour": "blue"
+  },
+  {
+   "x": -19.5,
    "y": 123,
-   "z": -277.5,
-   "text": "Study",
+   "z": -273.5,
+   "text": "Map Room",
+   "colour": "gray"
+  },
+  {
+   "x": 1.5,
+   "y": 123,
+   "z": -272.5,
+   "text": "Scriptorium",
    "colour": "gray"
   },
   {
    "x": 0.5,
    "y": 132,
-   "z": -295.5,
-   "text": "Council Chamber",
-   "colour": "blue"
+   "z": -301.5,
+   "text": "Grand Ballroom",
+   "colour": "gold"
   },
   {
-   "x": -7.5,
+   "x": -4.5,
    "y": 131,
-   "z": -277.5,
-   "text": "Map Room",
+   "z": -272.5,
+   "text": "Ballroom Antechamber",
    "colour": "gray"
   },
   {
    "x": 0.5,
-   "y": 147,
-   "z": -284.5,
+   "y": 148,
+   "z": -285.5,
    "text": "Observatory",
    "colour": "aqua"
   },
   {
-   "x": -35.5,
+   "x": -45.5,
    "y": 98,
-   "z": -286.5,
+   "z": -299.5,
    "text": "Queen's Garden",
    "colour": "light_purple"
   },
   {
    "x": 44.5,
    "y": 102,
-   "z": -291.5,
+   "z": -298.5,
    "text": "Orangery",
    "colour": "gold"
   },
   {
-   "x": 44.5,
+   "x": 46.5,
    "y": 91,
-   "z": -273.5,
+   "z": -274.5,
    "text": "Herb Beds",
    "colour": "green"
   },
@@ -337,39 +386,186 @@
    "colour": "aqua"
   },
   {
-   "x": 12.5,
+   "x": 49.5,
+   "y": 71,
+   "z": -225.5,
+   "text": "Royal Crypt",
+   "colour": "light_purple"
+  },
+  {
+   "x": 55.5,
+   "y": 80,
+   "z": -208.5,
+   "text": "Stair to the Crypt",
+   "colour": "gray"
+  },
+  {
+   "x": -18.5,
+   "y": 58,
+   "z": -153.5,
+   "text": "Storeroom",
+   "colour": "gray"
+  },
+  {
+   "x": 18.5,
+   "y": 58,
+   "z": -153.5,
+   "text": "Storeroom",
+   "colour": "gray"
+  },
+  {
+   "x": 0.5,
+   "y": 60,
+   "z": -153.5,
+   "text": "The Crossing",
+   "colour": "gold"
+  },
+  {
+   "x": 18.5,
    "y": 79,
-   "z": -282.5,
+   "z": -278.5,
    "text": "Oubliette",
    "colour": "dark_red"
   },
   {
-   "x": -13.5,
+   "x": -21.5,
    "y": 92,
-   "z": -275.5,
+   "z": -272.5,
    "text": "Down to the Dungeon",
    "colour": "dark_red"
   },
   {
+   "x": -26.5,
+   "y": 80,
+   "z": -285.5,
+   "text": "To the King's Stair",
+   "colour": "light_purple"
+  },
+  {
    "x": 0.5,
    "y": 80,
-   "z": -289.5,
+   "z": -299.5,
    "text": "Dungeon",
    "colour": "dark_red"
   },
   {
+   "x": 0.5,
+   "y": 70,
+   "z": -239.5,
+   "text": "North Passage",
+   "colour": "gray"
+  },
+  {
    "x": 18.5,
    "y": 73,
-   "z": -323.5,
+   "z": -334.5,
    "text": "Hermit's Cell",
    "colour": "gray"
   },
   {
    "x": 7.5,
    "y": 64,
-   "z": -323.5,
+   "z": -334.5,
    "text": "Escape Tunnel",
    "colour": "dark_red"
+  },
+  {
+   "x": 0.5,
+   "y": 57,
+   "z": -99.5,
+   "text": "The Underway",
+   "colour": "gold"
+  },
+  {
+   "x": 86.5,
+   "y": 70,
+   "z": -244.5,
+   "text": "Farm Road",
+   "colour": "yellow"
+  },
+  {
+   "x": 95.5,
+   "y": 73,
+   "z": -253.5,
+   "text": "Farmyard",
+   "colour": "yellow"
+  },
+  {
+   "x": 114.5,
+   "y": 79,
+   "z": -211.5,
+   "text": "Cattle Byre",
+   "colour": "yellow"
+  },
+  {
+   "x": 113.5,
+   "y": 71,
+   "z": -186.5,
+   "text": "Horse & Sheep Paddocks",
+   "colour": "green"
+  },
+  {
+   "x": 104.5,
+   "y": 75,
+   "z": -287.5,
+   "text": "Hen House",
+   "colour": "yellow"
+  },
+  {
+   "x": 104.5,
+   "y": 74,
+   "z": -287.5,
+   "text": "eggs for the castle kitchens",
+   "colour": "gray"
+  },
+  {
+   "x": 89.5,
+   "y": 74,
+   "z": -279.5,
+   "text": "Bee Garden",
+   "colour": "yellow"
+  },
+  {
+   "x": -119.5,
+   "y": 72,
+   "z": -220.5,
+   "text": "Sheepfold",
+   "colour": "green"
+  },
+  {
+   "x": -115.5,
+   "y": 74,
+   "z": -266.5,
+   "text": "Kennels",
+   "colour": "gray"
+  },
+  {
+   "x": -125.5,
+   "y": 72,
+   "z": -248.5,
+   "text": "Cow Pasture",
+   "colour": "green"
+  },
+  {
+   "x": -125.5,
+   "y": 71,
+   "z": -248.5,
+   "text": "milk and butter for the castle",
+   "colour": "gray"
+  },
+  {
+   "x": -84.5,
+   "y": 72,
+   "z": -282.5,
+   "text": "Physic Garden",
+   "colour": "green"
+  },
+  {
+   "x": -84.5,
+   "y": 71,
+   "z": -282.5,
+   "text": "herbs for the kitchens and the infirmary",
+   "colour": "gray"
   },
   {
    "x": -64.5,
@@ -433,6 +629,1410 @@
    "z": -97.5,
    "text": "Anarchy Ruins",
    "colour": "dark_red"
+  },
+  {
+   "x": -8.5,
+   "y": 57,
+   "z": -11.5,
+   "text": "The Underway to the Citadel",
+   "colour": "gold"
+  }
+ ],
+ "mobs": [
+  {
+   "type": "copper_golem",
+   "x": 124.5,
+   "y": 67,
+   "z": -255.5,
+   "yaw": 0
+  },
+  {
+   "type": "villager",
+   "x": 124.5,
+   "y": 69,
+   "z": -243.5,
+   "yaw": 90,
+   "name": "Granger Piers",
+   "profession": "farmer",
+   "greeting": "Every tenth sheaf comes here. The tithe barn never sleeps at harvest.",
+   "still": true
+  },
+  {
+   "type": "cat",
+   "x": 121.5,
+   "y": 67,
+   "z": -237.5,
+   "yaw": 0,
+   "name": "Barn Cat"
+  },
+  {
+   "type": "villager",
+   "x": 18.5,
+   "y": 67,
+   "z": -337.5,
+   "yaw": 0,
+   "name": "Brother Anselm",
+   "profession": "cleric",
+   "greeting": "Few come this way... and fewer should know of it. Mind the hatch.",
+   "still": true
+  },
+  {
+   "type": "frog",
+   "x": 84.5,
+   "y": 67,
+   "z": -237.5,
+   "yaw": 0
+  },
+  {
+   "type": "frog",
+   "x": 82.5,
+   "y": 67,
+   "z": -229.5,
+   "yaw": 0
+  },
+  {
+   "type": "frog",
+   "x": 85.5,
+   "y": 68,
+   "z": -234.5,
+   "yaw": 0
+  },
+  {
+   "type": "rabbit",
+   "x": 105.5,
+   "y": 67,
+   "z": -233.5,
+   "yaw": 0
+  },
+  {
+   "type": "rabbit",
+   "x": 105.5,
+   "y": 67,
+   "z": -231.5,
+   "yaw": 0
+  },
+  {
+   "type": "rabbit",
+   "x": 105.5,
+   "y": 67,
+   "z": -231.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "rabbit",
+   "x": 105.5,
+   "y": 67,
+   "z": -233.5,
+   "yaw": 0
+  },
+  {
+   "type": "chicken",
+   "x": 85.5,
+   "y": 67,
+   "z": -251.5,
+   "yaw": 0
+  },
+  {
+   "type": "chicken",
+   "x": 86.5,
+   "y": 67,
+   "z": -253.5,
+   "yaw": 0
+  },
+  {
+   "type": "chicken",
+   "x": 83.5,
+   "y": 67,
+   "z": -249.5,
+   "yaw": 0
+  },
+  {
+   "type": "cat",
+   "x": 82.5,
+   "y": 67,
+   "z": -253.5,
+   "yaw": 0,
+   "name": "Mouser"
+  },
+  {
+   "type": "villager",
+   "x": 96.5,
+   "y": 67,
+   "z": -249.5,
+   "yaw": 180,
+   "name": "Reeve Godric",
+   "profession": "farmer",
+   "greeting": "Grain to the barn, beasts to the byre, and mind you shut the gates.",
+   "still": true
+  },
+  {
+   "type": "cow",
+   "x": 104.5,
+   "y": 67,
+   "z": -218.5,
+   "yaw": 0
+  },
+  {
+   "type": "cow",
+   "x": 104.5,
+   "y": 67,
+   "z": -218.5,
+   "yaw": 0
+  },
+  {
+   "type": "cow",
+   "x": 104.5,
+   "y": 67,
+   "z": -204.5,
+   "yaw": 0
+  },
+  {
+   "type": "cow",
+   "x": 104.5,
+   "y": 67,
+   "z": -204.5,
+   "yaw": 0
+  },
+  {
+   "type": "cow",
+   "x": 109.5,
+   "y": 67,
+   "z": -218.5,
+   "yaw": 0
+  },
+  {
+   "type": "cow",
+   "x": 109.5,
+   "y": 67,
+   "z": -218.5,
+   "yaw": 0
+  },
+  {
+   "type": "mooshroom",
+   "x": 109.5,
+   "y": 67,
+   "z": -204.5,
+   "yaw": 0
+  },
+  {
+   "type": "pig",
+   "x": 114.5,
+   "y": 67,
+   "z": -218.5,
+   "yaw": 0
+  },
+  {
+   "type": "pig",
+   "x": 114.5,
+   "y": 67,
+   "z": -218.5,
+   "yaw": 0
+  },
+  {
+   "type": "pig",
+   "x": 114.5,
+   "y": 67,
+   "z": -204.5,
+   "yaw": 0
+  },
+  {
+   "type": "pig",
+   "x": 114.5,
+   "y": 67,
+   "z": -204.5,
+   "yaw": 0
+  },
+  {
+   "type": "goat",
+   "x": 119.5,
+   "y": 67,
+   "z": -218.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": 119.5,
+   "y": 67,
+   "z": -204.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": 119.5,
+   "y": 67,
+   "z": -204.5,
+   "yaw": 0
+  },
+  {
+   "type": "llama",
+   "x": 124.5,
+   "y": 67,
+   "z": -218.5,
+   "yaw": 0
+  },
+  {
+   "type": "donkey",
+   "x": 124.5,
+   "y": 67,
+   "z": -204.5,
+   "yaw": 0
+  },
+  {
+   "type": "villager",
+   "x": 114.5,
+   "y": 67,
+   "z": -211.5,
+   "yaw": 90,
+   "name": "Cowherd Edwy",
+   "profession": "butcher",
+   "greeting": "Ten stalls and never a quiet one. The mooshroom's the Queen's, mind.",
+   "still": true
+  },
+  {
+   "type": "cat",
+   "x": 120.5,
+   "y": 67,
+   "z": -210.5,
+   "yaw": 0
+  },
+  {
+   "type": "horse",
+   "x": 107.5,
+   "y": 67,
+   "z": -186.5,
+   "yaw": 0
+  },
+  {
+   "type": "horse",
+   "x": 105.5,
+   "y": 67,
+   "z": -187.5,
+   "yaw": 0
+  },
+  {
+   "type": "horse",
+   "x": 106.5,
+   "y": 67,
+   "z": -184.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": 119.5,
+   "y": 67,
+   "z": -187.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": 121.5,
+   "y": 67,
+   "z": -188.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": 119.5,
+   "y": 67,
+   "z": -184.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "sheep",
+   "x": 119.5,
+   "y": 67,
+   "z": -187.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": 118.5,
+   "y": 67,
+   "z": -186.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": 120.5,
+   "y": 67,
+   "z": -185.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "chicken",
+   "x": 106.5,
+   "y": 67,
+   "z": -280.5,
+   "yaw": 0
+  },
+  {
+   "type": "chicken",
+   "x": 109.5,
+   "y": 67,
+   "z": -276.5,
+   "yaw": 0
+  },
+  {
+   "type": "chicken",
+   "x": 106.5,
+   "y": 67,
+   "z": -277.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "chicken",
+   "x": 107.5,
+   "y": 67,
+   "z": -277.5,
+   "yaw": 0
+  },
+  {
+   "type": "chicken",
+   "x": 107.5,
+   "y": 67,
+   "z": -276.5,
+   "yaw": 0
+  },
+  {
+   "type": "chicken",
+   "x": 106.5,
+   "y": 67,
+   "z": -277.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "chicken",
+   "x": 103.5,
+   "y": 67,
+   "z": -277.5,
+   "yaw": 0
+  },
+  {
+   "type": "chicken",
+   "x": 107.5,
+   "y": 67,
+   "z": -275.5,
+   "yaw": 0
+  },
+  {
+   "type": "chicken",
+   "x": 105.5,
+   "y": 67,
+   "z": -276.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "chicken",
+   "x": 109.5,
+   "y": 67,
+   "z": -280.5,
+   "yaw": 0
+  },
+  {
+   "type": "chicken",
+   "x": 103.5,
+   "y": 67,
+   "z": -287.5,
+   "yaw": 0
+  },
+  {
+   "type": "chicken",
+   "x": 105.5,
+   "y": 67,
+   "z": -288.5,
+   "yaw": 0
+  },
+  {
+   "type": "chicken",
+   "x": 104.5,
+   "y": 67,
+   "z": -288.5,
+   "yaw": 0
+  },
+  {
+   "type": "villager",
+   "x": 97.5,
+   "y": 67,
+   "z": -277.5,
+   "yaw": 90,
+   "name": "Goodwife Joan",
+   "profession": "farmer",
+   "greeting": "Eggs for the kitchens, feathers for the fletcher. Shut the gate behind you!",
+   "still": true
+  },
+  {
+   "type": "bee",
+   "x": 90.5,
+   "y": 68,
+   "z": -281.5,
+   "yaw": 0
+  },
+  {
+   "type": "bee",
+   "x": 90.5,
+   "y": 68,
+   "z": -281.5,
+   "yaw": 0
+  },
+  {
+   "type": "bee",
+   "x": 89.5,
+   "y": 68,
+   "z": -279.5,
+   "yaw": 0
+  },
+  {
+   "type": "bee",
+   "x": 91.5,
+   "y": 68,
+   "z": -278.5,
+   "yaw": 0
+  },
+  {
+   "type": "bee",
+   "x": 90.5,
+   "y": 68,
+   "z": -281.5,
+   "yaw": 0
+  },
+  {
+   "type": "bee",
+   "x": 89.5,
+   "y": 68,
+   "z": -281.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": -115.5,
+   "y": 67,
+   "z": -223.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": -116.5,
+   "y": 67,
+   "z": -220.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": -116.5,
+   "y": 67,
+   "z": -227.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "sheep",
+   "x": -126.5,
+   "y": 67,
+   "z": -220.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": -121.5,
+   "y": 67,
+   "z": -219.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": -126.5,
+   "y": 67,
+   "z": -218.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "sheep",
+   "x": -115.5,
+   "y": 67,
+   "z": -215.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": -115.5,
+   "y": 67,
+   "z": -220.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": -126.5,
+   "y": 67,
+   "z": -216.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "sheep",
+   "x": -114.5,
+   "y": 67,
+   "z": -218.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": -120.5,
+   "y": 67,
+   "z": -218.5,
+   "yaw": 0
+  },
+  {
+   "type": "sheep",
+   "x": -122.5,
+   "y": 67,
+   "z": -218.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "wolf",
+   "x": -111.5,
+   "y": 67,
+   "z": -215.5,
+   "yaw": 0,
+   "name": "Shep"
+  },
+  {
+   "type": "villager",
+   "x": -105.5,
+   "y": 67,
+   "z": -220.5,
+   "yaw": 90,
+   "name": "Shepherd Tom",
+   "profession": "shepherd",
+   "greeting": "Two dozen ewes and every one with a name. That one's Bluebell.",
+   "still": true
+  },
+  {
+   "type": "wolf",
+   "x": -115.5,
+   "y": 67,
+   "z": -266.5,
+   "yaw": 0,
+   "name": "Hound"
+  },
+  {
+   "type": "wolf",
+   "x": -114.5,
+   "y": 67,
+   "z": -263.5,
+   "yaw": 0,
+   "name": "Hound"
+  },
+  {
+   "type": "wolf",
+   "x": -115.5,
+   "y": 67,
+   "z": -264.5,
+   "yaw": 0,
+   "name": "Hound"
+  },
+  {
+   "type": "wolf",
+   "x": -115.5,
+   "y": 67,
+   "z": -262.5,
+   "yaw": 0,
+   "name": "Hound"
+  },
+  {
+   "type": "villager",
+   "x": -106.5,
+   "y": 67,
+   "z": -263.5,
+   "yaw": 90,
+   "name": "Kennelman Hob",
+   "profession": "leatherworker",
+   "greeting": "The King's hounds. Don't let the big one see you've a sausage.",
+   "still": true
+  },
+  {
+   "type": "cow",
+   "x": -119.5,
+   "y": 67,
+   "z": -245.5,
+   "yaw": 0
+  },
+  {
+   "type": "cow",
+   "x": -122.5,
+   "y": 67,
+   "z": -242.5,
+   "yaw": 0
+  },
+  {
+   "type": "cow",
+   "x": -122.5,
+   "y": 67,
+   "z": -242.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "cow",
+   "x": -124.5,
+   "y": 67,
+   "z": -245.5,
+   "yaw": 0
+  },
+  {
+   "type": "cow",
+   "x": -123.5,
+   "y": 67,
+   "z": -253.5,
+   "yaw": 0
+  },
+  {
+   "type": "cow",
+   "x": -124.5,
+   "y": 67,
+   "z": -248.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "cow",
+   "x": -131.5,
+   "y": 67,
+   "z": -249.5,
+   "yaw": 0
+  },
+  {
+   "type": "cow",
+   "x": -121.5,
+   "y": 67,
+   "z": -242.5,
+   "yaw": 0
+  },
+  {
+   "type": "cow",
+   "x": -131.5,
+   "y": 67,
+   "z": -247.5,
+   "yaw": 0,
+   "baby": true
+  },
+  {
+   "type": "cow",
+   "x": -121.5,
+   "y": 67,
+   "z": -243.5,
+   "yaw": 0
+  },
+  {
+   "type": "villager",
+   "x": -109.5,
+   "y": 67,
+   "z": -250.5,
+   "yaw": 90,
+   "name": "Milkmaid Bess",
+   "profession": "farmer",
+   "greeting": "Ten cows, ten pails, every dawn. The brindled one kicks.",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": -92.5,
+   "y": 67,
+   "z": -294.5,
+   "yaw": 90,
+   "name": "Herbwife Maud",
+   "profession": "cleric",
+   "greeting": "Feverfew, rue and sage. Mind the foxglove, it bites back.",
+   "still": true
+  },
+  {
+   "type": "bee",
+   "x": -88.5,
+   "y": 69,
+   "z": -284.5,
+   "yaw": 0
+  },
+  {
+   "type": "bee",
+   "x": -79.5,
+   "y": 69,
+   "z": -282.5,
+   "yaw": 0
+  },
+  {
+   "type": "bee",
+   "x": -89.5,
+   "y": 69,
+   "z": -284.5,
+   "yaw": 0
+  },
+  {
+   "type": "bee",
+   "x": -90.5,
+   "y": 69,
+   "z": -288.5,
+   "yaw": 0
+  },
+  {
+   "type": "rabbit",
+   "x": -75.5,
+   "y": 67,
+   "z": -271.5,
+   "yaw": 0
+  },
+  {
+   "type": "iron_golem",
+   "x": -5.5,
+   "y": 67,
+   "z": -148.5,
+   "yaw": 180,
+   "still": true
+  },
+  {
+   "type": "iron_golem",
+   "x": 6.5,
+   "y": 67,
+   "z": -148.5,
+   "yaw": 180,
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 4.5,
+   "y": 67,
+   "z": -150.5,
+   "yaw": 270,
+   "name": "Gatewarden",
+   "profession": "weaponsmith",
+   "greeting": "Welcome to the Citadel. Up the Great Stair to the Court of Honour, the Keep beyond.",
+   "still": true
+  },
+  {
+   "type": "horse",
+   "x": 20.5,
+   "y": 67,
+   "z": -160.5,
+   "yaw": 0
+  },
+  {
+   "type": "mule",
+   "x": 20.5,
+   "y": 67,
+   "z": -152.5,
+   "yaw": 0
+  },
+  {
+   "type": "donkey",
+   "x": 28.5,
+   "y": 67,
+   "z": -160.5,
+   "yaw": 0
+  },
+  {
+   "type": "horse",
+   "x": 28.5,
+   "y": 67,
+   "z": -152.5,
+   "yaw": 0
+  },
+  {
+   "type": "horse",
+   "x": 36.5,
+   "y": 67,
+   "z": -160.5,
+   "yaw": 0
+  },
+  {
+   "type": "mule",
+   "x": 36.5,
+   "y": 67,
+   "z": -152.5,
+   "yaw": 0
+  },
+  {
+   "type": "donkey",
+   "x": 44.5,
+   "y": 67,
+   "z": -160.5,
+   "yaw": 0
+  },
+  {
+   "type": "horse",
+   "x": 44.5,
+   "y": 67,
+   "z": -152.5,
+   "yaw": 0
+  },
+  {
+   "type": "villager",
+   "x": 30.5,
+   "y": 67,
+   "z": -156.5,
+   "yaw": 90,
+   "name": "Master of Horse",
+   "profession": "leatherworker",
+   "greeting": "Finest horses in the realm. The grey's for the tilt, the bay's the Queen's.",
+   "still": true
+  },
+  {
+   "type": "horse",
+   "x": -47.5,
+   "y": 67,
+   "z": -159.5,
+   "yaw": 0
+  },
+  {
+   "type": "horse",
+   "x": -29.5,
+   "y": 67,
+   "z": -153.5,
+   "yaw": 0
+  },
+  {
+   "type": "villager",
+   "x": 80.5,
+   "y": 67,
+   "z": -213.5,
+   "yaw": 270,
+   "name": "Smith Wayland",
+   "profession": "armorer",
+   "greeting": "Mail for the guard, shoes for the horses, hinges for every door in the place.",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 87.5,
+   "y": 67,
+   "z": -219.5,
+   "yaw": 180,
+   "name": "Swordsmith Brand",
+   "profession": "weaponsmith",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 84.5,
+   "y": 67,
+   "z": -209.5,
+   "yaw": 90,
+   "name": "Fletcher Ilsa",
+   "profession": "fletcher",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 80.5,
+   "y": 68,
+   "z": -189.5,
+   "yaw": 90,
+   "name": "Sergeant Hal",
+   "profession": "weaponsmith",
+   "greeting": "Barracks. Fifty men-at-arms and not one can make his bed.",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": -79.5,
+   "y": 67,
+   "z": -191.5,
+   "yaw": 270,
+   "name": "Baker Hilde",
+   "profession": "farmer",
+   "greeting": "Bread for three hundred mouths, every morning before the bell.",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": -79.5,
+   "y": 67,
+   "z": -195.5,
+   "yaw": 270,
+   "name": "Brewer Alys",
+   "profession": "cleric",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": -77.5,
+   "y": 67,
+   "z": -241.5,
+   "yaw": 270,
+   "name": "Fisher Ned",
+   "profession": "fisherman",
+   "greeting": "Carp for Fridays. The pike's the size of a dog, I swear it.",
+   "still": true
+  },
+  {
+   "type": "cod",
+   "x": -83.5,
+   "y": 66.1,
+   "z": -241.5,
+   "yaw": 0
+  },
+  {
+   "type": "salmon",
+   "x": -83.5,
+   "y": 66.1,
+   "z": -241.5,
+   "yaw": 0
+  },
+  {
+   "type": "tropical_fish",
+   "x": -83.5,
+   "y": 66.1,
+   "z": -241.5,
+   "yaw": 0
+  },
+  {
+   "type": "salmon",
+   "x": -83.5,
+   "y": 66.1,
+   "z": -241.5,
+   "yaw": 0
+  },
+  {
+   "type": "parrot",
+   "x": 72.5,
+   "y": 68,
+   "z": -274.5,
+   "yaw": 0
+  },
+  {
+   "type": "parrot",
+   "x": 71.5,
+   "y": 68,
+   "z": -276.5,
+   "yaw": 0
+  },
+  {
+   "type": "parrot",
+   "x": 72.5,
+   "y": 68,
+   "z": -276.5,
+   "yaw": 0
+  },
+  {
+   "type": "villager",
+   "x": 68.5,
+   "y": 67,
+   "z": -274.5,
+   "yaw": 90,
+   "name": "Falconer Wat",
+   "profession": "leatherworker",
+   "still": true
+  },
+  {
+   "type": "iron_golem",
+   "x": -9.5,
+   "y": 77,
+   "z": -176.5,
+   "yaw": 180,
+   "still": true
+  },
+  {
+   "type": "iron_golem",
+   "x": 10.5,
+   "y": 77,
+   "z": -176.5,
+   "yaw": 180,
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": -48.5,
+   "y": 77,
+   "z": -185.5,
+   "yaw": 0,
+   "name": "Master Cook",
+   "profession": "butcher",
+   "greeting": "Three spits, two ovens and one cook. Out of my kitchen!",
+   "still": true
+  },
+  {
+   "type": "cat",
+   "x": -45.5,
+   "y": 78,
+   "z": -183.5,
+   "yaw": 0,
+   "name": "Kitchen Cat"
+  },
+  {
+   "type": "villager",
+   "x": -48.5,
+   "y": 77,
+   "z": -227.5,
+   "yaw": 180,
+   "name": "Steward Osric",
+   "profession": "librarian",
+   "greeting": "The Great Hall seats four hundred. The King dines on the dais at noon.",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": -51.5,
+   "y": 77,
+   "z": -211.5,
+   "yaw": 90,
+   "name": "Serving Man",
+   "profession": "nitwit",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 47.5,
+   "y": 78,
+   "z": -237.5,
+   "yaw": 0,
+   "name": "Father Bede",
+   "profession": "cleric",
+   "greeting": "Peace be with you. The royal tombs lie below the nave.",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 46.5,
+   "y": 77,
+   "z": -189.5,
+   "yaw": 90,
+   "name": "Brother Cuthbert",
+   "profession": "librarian",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 4.5,
+   "y": 77,
+   "z": -204.5,
+   "yaw": 180,
+   "name": "Herald",
+   "profession": "cartographer",
+   "greeting": "Hear ye! The Court of Honour. The Keep and the Throne Room lie up the Royal Stair.",
+   "still": true
+  },
+  {
+   "type": "cat",
+   "x": -6.5,
+   "y": 78,
+   "z": -212.5,
+   "yaw": 0
+  },
+  {
+   "type": "cat",
+   "x": 7.5,
+   "y": 77,
+   "z": -222.5,
+   "yaw": 0
+  },
+  {
+   "type": "allay",
+   "x": 0.5,
+   "y": 80,
+   "z": -200.5,
+   "yaw": 0,
+   "still": true
+  },
+  {
+   "type": "iron_golem",
+   "x": -5.5,
+   "y": 87,
+   "z": -262.5,
+   "yaw": 180,
+   "still": true
+  },
+  {
+   "type": "iron_golem",
+   "x": 6.5,
+   "y": 87,
+   "z": -262.5,
+   "yaw": 180,
+   "still": true
+  },
+  {
+   "type": "iron_golem",
+   "x": -9.5,
+   "y": 87,
+   "z": -308.5,
+   "yaw": 0,
+   "still": true
+  },
+  {
+   "type": "iron_golem",
+   "x": 10.5,
+   "y": 87,
+   "z": -308.5,
+   "yaw": 0,
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 4.5,
+   "y": 87,
+   "z": -305.5,
+   "yaw": 0,
+   "name": "Lord Chamberlain",
+   "profession": "librarian",
+   "greeting": "You stand before the Throne. Bow, if you please.",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": -22.5,
+   "y": 87,
+   "z": -295.5,
+   "yaw": 90,
+   "name": "Master Armourer",
+   "profession": "armorer",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 22.5,
+   "y": 87,
+   "z": -293.5,
+   "yaw": 270,
+   "name": "Master of the Coin",
+   "profession": "cartographer",
+   "greeting": "Every coin counted twice. The vault is behind the bars, and stays there.",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": -13.5,
+   "y": 119,
+   "z": -289.5,
+   "yaw": 180,
+   "name": "Royal Librarian",
+   "profession": "librarian",
+   "greeting": "Twelve thousand volumes. Quiet, please.",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": -19.5,
+   "y": 119,
+   "z": -273.5,
+   "yaw": 0,
+   "name": "Royal Cartographer",
+   "profession": "cartographer",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 10.5,
+   "y": 119,
+   "z": -291.5,
+   "yaw": 180,
+   "name": "Councillor",
+   "profession": "mason",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 18.5,
+   "y": 119,
+   "z": -291.5,
+   "yaw": 180,
+   "name": "Councillor",
+   "profession": "mason",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 14.5,
+   "y": 119,
+   "z": -287.5,
+   "yaw": 180,
+   "name": "Councillor",
+   "profession": "mason",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": -5.5,
+   "y": 127,
+   "z": -295.5,
+   "yaw": 180,
+   "name": "Courtier",
+   "profession": "nitwit",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 6.5,
+   "y": 127,
+   "z": -303.5,
+   "yaw": 180,
+   "name": "Courtier",
+   "profession": "nitwit",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 0.5,
+   "y": 127,
+   "z": -293.5,
+   "yaw": 180,
+   "name": "Courtier",
+   "profession": "nitwit",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 39.5,
+   "y": 87,
+   "z": -296.5,
+   "yaw": 90,
+   "name": "Royal Gardener",
+   "profession": "farmer",
+   "greeting": "Oranges, in this climate! The Queen insists.",
+   "still": true
+  },
+  {
+   "type": "parrot",
+   "x": 44.5,
+   "y": 88,
+   "z": -297.5,
+   "yaw": 0
+  },
+  {
+   "type": "parrot",
+   "x": 44.5,
+   "y": 88,
+   "z": -297.5,
+   "yaw": 0
+  },
+  {
+   "type": "cat",
+   "x": -45.5,
+   "y": 87,
+   "z": -297.5,
+   "yaw": 0,
+   "name": "The Queen's Cat"
+  },
+  {
+   "type": "villager",
+   "x": -48.5,
+   "y": 67,
+   "z": -229.5,
+   "yaw": 180,
+   "name": "Cellarer",
+   "profession": "cleric",
+   "greeting": "Wine, ale and salt pork for a siege of a year.",
+   "still": true
+  },
+  {
+   "type": "copper_golem",
+   "x": -48.5,
+   "y": 67,
+   "z": -207.5,
+   "yaw": 0
+  },
+  {
+   "type": "copper_golem",
+   "x": -49.5,
+   "y": 67,
+   "z": -207.5,
+   "yaw": 0
+  },
+  {
+   "type": "villager",
+   "x": 9.5,
+   "y": 77,
+   "z": -278.5,
+   "yaw": 270,
+   "name": "Gaoler Grim",
+   "profession": "nitwit",
+   "greeting": "Nobody leaves without the King's word. Nobody.",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": -7.5,
+   "y": 77,
+   "z": -304.5,
+   "yaw": 90,
+   "name": "Prisoner",
+   "profession": "nitwit",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 9.5,
+   "y": 77,
+   "z": -294.5,
+   "yaw": 90,
+   "name": "Prisoner",
+   "profession": "nitwit",
+   "still": true
+  },
+  {
+   "type": "axolotl",
+   "x": 7.5,
+   "y": 66.1,
+   "z": -219.5,
+   "yaw": 0
+  },
+  {
+   "type": "axolotl",
+   "x": 8.5,
+   "y": 66.1,
+   "z": -222.5,
+   "yaw": 0
+  },
+  {
+   "type": "axolotl",
+   "x": 7.5,
+   "y": 66.1,
+   "z": -218.5,
+   "yaw": 0
+  },
+  {
+   "type": "glow_squid",
+   "x": -6.5,
+   "y": 66.1,
+   "z": -205.5,
+   "yaw": 0
+  },
+  {
+   "type": "glow_squid",
+   "x": -8.5,
+   "y": 66.1,
+   "z": -205.5,
+   "yaw": 0
+  },
+  {
+   "type": "wandering_trader",
+   "x": 6.5,
+   "y": 55,
+   "z": -149.5,
+   "yaw": 270,
+   "name": "Wandering Merchant",
+   "greeting": "Rare goods from beyond the Underway! ...Not for sale today, alas.",
+   "still": true
+  },
+  {
+   "type": "trader_llama",
+   "x": 9.5,
+   "y": 55,
+   "z": -147.5,
+   "yaw": 0,
+   "still": true
+  },
+  {
+   "type": "trader_llama",
+   "x": 9.5,
+   "y": 55,
+   "z": -151.5,
+   "yaw": 0,
+   "still": true
   }
  ],
  "lookout": {
@@ -948,256 +2548,316 @@
  "tiles": [
   {
    "file": "island_0_1",
-   "x": -160,
+   "x": -200,
    "y": 20,
-   "z": -294
+   "z": -314
   },
   {
    "file": "island_0_2",
-   "x": -160,
+   "x": -200,
    "y": 20,
-   "z": -238
+   "z": -258
   },
   {
    "file": "island_0_3",
-   "x": -160,
+   "x": -200,
    "y": 20,
-   "z": -182
-  },
-  {
-   "file": "island_0_4",
-   "x": -160,
-   "y": 20,
-   "z": -126
+   "z": -202
   },
   {
    "file": "island_1_0",
-   "x": -104,
+   "x": -144,
    "y": 20,
-   "z": -350
+   "z": -370
   },
   {
    "file": "island_1_1",
-   "x": -104,
+   "x": -144,
    "y": 20,
-   "z": -294
+   "z": -314
   },
   {
    "file": "island_1_2",
-   "x": -104,
+   "x": -144,
    "y": 20,
-   "z": -238
+   "z": -258
   },
   {
    "file": "island_1_3",
-   "x": -104,
+   "x": -144,
    "y": 20,
-   "z": -182
+   "z": -202
   },
   {
    "file": "island_1_4",
-   "x": -104,
+   "x": -144,
    "y": 20,
-   "z": -126
+   "z": -146
   },
   {
    "file": "island_1_5",
-   "x": -104,
+   "x": -144,
    "y": 20,
-   "z": -70
-  },
-  {
-   "file": "island_1_6",
-   "x": -104,
-   "y": 20,
-   "z": -14
-  },
-  {
-   "file": "island_1_7",
-   "x": -104,
-   "y": 20,
-   "z": 42
+   "z": -90
   },
   {
    "file": "island_2_0",
-   "x": -48,
+   "x": -88,
    "y": 20,
-   "z": -350
+   "z": -370
   },
   {
    "file": "island_2_1",
-   "x": -48,
+   "x": -88,
    "y": 20,
-   "z": -294
+   "z": -314
   },
   {
    "file": "island_2_2",
-   "x": -48,
+   "x": -88,
    "y": 20,
-   "z": -238
+   "z": -258
   },
   {
    "file": "island_2_3",
-   "x": -48,
+   "x": -88,
    "y": 20,
-   "z": -182
+   "z": -202
   },
   {
    "file": "island_2_4",
-   "x": -48,
+   "x": -88,
    "y": 20,
-   "z": -126
+   "z": -146
   },
   {
    "file": "island_2_5",
-   "x": -48,
+   "x": -88,
    "y": 20,
-   "z": -70
+   "z": -90
   },
   {
    "file": "island_2_6",
-   "x": -48,
+   "x": -88,
    "y": 20,
-   "z": -14
+   "z": -34
   },
   {
    "file": "island_2_7",
-   "x": -48,
+   "x": -88,
    "y": 20,
-   "z": 42
+   "z": 22
   },
   {
    "file": "island_3_0",
-   "x": 8,
+   "x": -32,
    "y": 20,
-   "z": -350
+   "z": -370
   },
   {
    "file": "island_3_1",
-   "x": 8,
+   "x": -32,
    "y": 20,
-   "z": -294
+   "z": -314
   },
   {
    "file": "island_3_2",
-   "x": 8,
+   "x": -32,
    "y": 20,
-   "z": -238
+   "z": -258
   },
   {
    "file": "island_3_3",
-   "x": 8,
+   "x": -32,
    "y": 20,
-   "z": -182
+   "z": -202
   },
   {
    "file": "island_3_4",
-   "x": 8,
+   "x": -32,
    "y": 20,
-   "z": -126
+   "z": -146
   },
   {
    "file": "island_3_5",
-   "x": 8,
+   "x": -32,
    "y": 20,
-   "z": -70
+   "z": -90
   },
   {
    "file": "island_3_6",
-   "x": 8,
+   "x": -32,
    "y": 20,
-   "z": -14
+   "z": -34
   },
   {
    "file": "island_3_7",
-   "x": 8,
+   "x": -32,
    "y": 20,
-   "z": 42
+   "z": 22
+  },
+  {
+   "file": "island_3_8",
+   "x": -32,
+   "y": 20,
+   "z": 78
   },
   {
    "file": "island_4_0",
-   "x": 64,
+   "x": 24,
    "y": 20,
-   "z": -350
+   "z": -370
   },
   {
    "file": "island_4_1",
-   "x": 64,
+   "x": 24,
    "y": 20,
-   "z": -294
+   "z": -314
   },
   {
    "file": "island_4_2",
-   "x": 64,
+   "x": 24,
    "y": 20,
-   "z": -238
+   "z": -258
   },
   {
    "file": "island_4_3",
-   "x": 64,
+   "x": 24,
    "y": 20,
-   "z": -182
+   "z": -202
   },
   {
    "file": "island_4_4",
-   "x": 64,
+   "x": 24,
    "y": 20,
-   "z": -126
+   "z": -146
   },
   {
    "file": "island_4_5",
-   "x": 64,
+   "x": 24,
    "y": 20,
-   "z": -70
+   "z": -90
   },
   {
    "file": "island_4_6",
-   "x": 64,
+   "x": 24,
    "y": 20,
-   "z": -14
+   "z": -34
   },
   {
    "file": "island_4_7",
-   "x": 64,
+   "x": 24,
    "y": 20,
-   "z": 42
+   "z": 22
   },
   {
    "file": "island_4_8",
-   "x": 64,
+   "x": 24,
    "y": 20,
-   "z": 98
+   "z": 78
+  },
+  {
+   "file": "island_5_0",
+   "x": 80,
+   "y": 20,
+   "z": -370
+  },
+  {
+   "file": "island_5_1",
+   "x": 80,
+   "y": 20,
+   "z": -314
   },
   {
    "file": "island_5_2",
-   "x": 120,
+   "x": 80,
    "y": 20,
-   "z": -238
+   "z": -258
+  },
+  {
+   "file": "island_5_3",
+   "x": 80,
+   "y": 20,
+   "z": -202
   },
   {
    "file": "island_5_4",
-   "x": 120,
+   "x": 80,
    "y": 20,
-   "z": -126
+   "z": -146
+  },
+  {
+   "file": "island_5_5",
+   "x": 80,
+   "y": 20,
+   "z": -90
+  },
+  {
+   "file": "island_5_6",
+   "x": 80,
+   "y": 20,
+   "z": -34
   },
   {
    "file": "island_5_7",
-   "x": 120,
+   "x": 80,
    "y": 20,
-   "z": 42
+   "z": 22
   },
   {
    "file": "island_5_8",
-   "x": 120,
+   "x": 80,
    "y": 20,
-   "z": 98
+   "z": 78
+  },
+  {
+   "file": "island_5_9",
+   "x": 80,
+   "y": 20,
+   "z": 134
+  },
+  {
+   "file": "island_6_1",
+   "x": 136,
+   "y": 20,
+   "z": -314
+  },
+  {
+   "file": "island_6_2",
+   "x": 136,
+   "y": 20,
+   "z": -258
+  },
+  {
+   "file": "island_6_3",
+   "x": 136,
+   "y": 20,
+   "z": -202
+  },
+  {
+   "file": "island_6_4",
+   "x": 136,
+   "y": 20,
+   "z": -146
+  },
+  {
+   "file": "island_6_5",
+   "x": 136,
+   "y": 20,
+   "z": -90
+  },
+  {
+   "file": "island_6_8",
+   "x": 136,
+   "y": 20,
+   "z": 78
   }
  ],
  "bounds": {
-  "x1": -160,
+  "x1": -200,
   "y1": 20,
-  "z1": -350,
-  "x2": 159,
+  "z1": -370,
+  "x2": 199,
   "y2": 199,
   "z2": 159
  },

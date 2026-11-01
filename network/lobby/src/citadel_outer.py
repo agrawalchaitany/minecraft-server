@@ -34,7 +34,8 @@ def build(R):
             W.set(x, g, z, "oak_fence")
     for z in range(lz1 - 1, lz2 + 2):
         for x in (lx1 - 1, lx2 + 1):
-            W.set(x, g, z, "oak_fence" if z not in (-158, -157, -156) else "air")
+            W.set(x, g, z, "oak_fence" if z not in (-158, -157, -156) else
+                  f"oak_fence_gate[facing={'west' if x == lx1 - 1 else 'east'},open=false]")
     for x in range(lx1 + 4, lx2 - 3):                              # the tilt barrier down the middle
         W.set(x, g, -157, "oak_fence")
         W.set(x, g + 1, -157, "red_wool" if (x // 3) % 2 else "white_wool")
@@ -96,6 +97,13 @@ def build(R):
         W.set(x + 2, g, sz1 + 1, "water_cauldron[level=3]")
         W.set(x + 1, g, sz2 - 1, "hay_block")
         W.set(x + 2, g, sz2 - 1, "water_cauldron[level=3]")
+    for x in range(sx1 + 2, sx2 - 4, 4):                           # stall fronts: rails and a gate
+        for zf, face in ((sz1 + 5, "south"), (sz2 - 5, "north")):
+            W.set(x + 1, g, zf, "spruce_fence")
+            W.set(x + 2, g, zf, f"spruce_fence_gate[facing={face},open=false]")
+            W.set(x + 3, g, zf, "spruce_fence")
+            W.set(x, g, zf, "spruce_fence")
+            W.set(x + 4, g, zf, "spruce_fence")
     for x in range(sx1 + 3, sx2 - 1, 6):
         W.set(x, G0 + 7, -158, "lantern[hanging=true]")
     W.set(sx2 - 2, g, -158, "barrel[facing=up]")                     # tack room corner
@@ -207,15 +215,7 @@ def build(R):
     W.set(77, g, -274, "barrel[facing=up]")
     L.label(72, g + 9, -267, "Falconry Mews", "gray")
     R.check("mews", 68, g, -275)
-    for x in range(-80, -63):
-        for z in range(-282, -267):
-            if (x + z) % 3 == 0 and -79 <= x <= -65 and -281 <= z <= -269:
-                W.set(x, G0, z, "farmland[moisture=7]")
-                W.set(x, g, z, ["wheat[age=7]", "carrots[age=7]", "potatoes[age=7]", "beetroots[age=3]"][(x * 7) % 4])
-    for x, z in ((-79, -282), (-65, -282), (-79, -268), (-65, -268)):
-        W.set(x, g, z, "beehive[facing=south]")
-    L.label(-72, g + 5, -275, "Herb Garden", "green")
-    R.check("herb garden", -72, g, -266)
+    # (the herb garden is the Physic Garden in citadel_farm)
 
 
 def great_barn(R):
@@ -223,7 +223,7 @@ def great_barn(R):
     frame, wagon porches): bays of grain and hay either side of a threshing floor between two wagon doors,
     a hay cart, a hoist, a hayloft reached by a stair."""
     W, F, L = R.W, R.F, R.L
-    x1, z1, x2, z2 = 74, -262, 94, -228                     # 21 x 35 outside
+    x1, z1, x2, z2 = 114, -262, 134, -228                   # 21 x 35 outside, at the end of the Farm Road
     h = 9
     stone = W.mix("stone_bricks*5,andesite*2,cobblestone*1,mossy_stone_bricks*1")
     for x in range(x1, x2 + 1):
@@ -296,7 +296,7 @@ def great_barn(R):
     W.box(cx - 1, G0 + 3, cz, cx + 1, G0 + 3, cz, "hay_block")
     W.set(cx + 3, G0 + 2, cz, "oak_fence")
     W.set(cx + 4, G0 + 2, cz, "oak_fence")
-    W.box(cx, G0 + 6, cz - 3, cx, G0 + h - 1, cz - 3, "chain")
+    W.box(cx, G0 + 6, cz - 3, cx, G0 + h - 1, cz - 3, "iron_chain")
     W.set(cx, G0 + 5, cz - 3, "hay_block")
     W.set(x1 + 2, G0 + 1, -243, "lectern[facing=east]")
     W.set(x1 + 2, G0 + 1, -247, "grindstone[face=floor,facing=east]")
@@ -323,8 +323,18 @@ def great_barn(R):
             W.set(x, G0 + h - 1, z + 2, "sea_lantern")
     for z in range(z1 + 8, z2 - 2, 8):                          # lanterns hung from the tie beams
         for x in (x1 + 8, x2 - 8):
-            W.set(x, G0 + h - 1, z, "chain")
+            W.set(x, G0 + h - 1, z, "iron_chain")
             W.set(x, G0 + h - 2, z, "lantern[hanging=true]")
     L.label((x1 + x2) // 2, ridge + 3, (z1 + z2) // 2, "Great Tithe Barn", "yellow")
     R.check("tithe barn threshing floor", cx, G0 + 1, -243)
     R.check("hayloft", (x1 + x2) // 2, G0 + 6, lz1 + 2)
+    W.set(x2 - 8, G0 + 1, -258, "copper_chest[facing=west]")     # a copper golem sorts the grain store
+    for z in (-257, -256, -255):
+        W.set(x2 - 8, G0 + 1, z, "chest[facing=west]")
+    for z in range(-258, -254):
+        for y in range(G0 + 2, G0 + 5):
+            W.set(x2 - 8, y, z, "air")
+    R.mob("copper_golem", x2 - 10, G0 + 1, -256)
+    R.mob("villager", cx, G0 + 1, -244, yaw=90, name="Granger Piers", job="farmer", still=True,
+          say="Every tenth sheaf comes here. The tithe barn never sleeps at harvest.")
+    R.mob("cat", cx - 3, G0 + 1, -238, name="Barn Cat")

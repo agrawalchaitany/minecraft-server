@@ -25,15 +25,17 @@ def _boxes(state: str):
     props = state[state.index("[") + 1:-1] if "[" in state else ""
     if name in ("lava",):
         return (0.0, 1.0)
-    if name.startswith(CLIMB) or name == "iron_door" or name.endswith("_door"):
+    if name.startswith(CLIMB) or name == "iron_door" or name.endswith("_door") or name.endswith("fence_gate"):
         return None
-    if is_open(state) or name in ("lantern", "soul_lantern", "chain", "bell", "end_rod", "flower_pot",
+    if is_open(state) or name in ("lantern", "soul_lantern", "iron_chain", "bell", "end_rod", "flower_pot",
                                   "lightning_rod") or name.startswith("potted_") or name.endswith("_candle_cake"):
         return None
     if name.endswith("_slab"):
         return (0.5, 1.0) if "type=top" in props else (0.0, 1.0) if "type=double" in props else (0.0, 0.5)
     if name.endswith("_trapdoor"):
-        if "open=true" in props:
+        if "open=true" in props or name == "dark_oak_trapdoor":       # dark oak = a hatch a player opens
+            return None
+        if False:
             return None
         return (0.8125, 1.0) if "half=top" in props else (0.0, 0.1875)
     if name.endswith(("_fence", "_wall", "fence_gate")) and not name.endswith("_wall_sign"):

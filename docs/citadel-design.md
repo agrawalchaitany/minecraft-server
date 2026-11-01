@@ -52,9 +52,50 @@ a porch barn): stone walls with stepped buttresses and slit vents, two rows of a
 tie beams under an open roof, wagon porches on both sides of a threshing floor, bays of hay and grain bins,
 a hay cart, a hoist and a hayloft up a stair.
 
+## The Underground network
+
+| Place | Where | Notes |
+|---|---|---|
+| Undercroft, Cistern | under the Great Hall and the Court of Honour | copper golems sort the cellar stores (copper chest + chests) |
+| Royal Crypt | under the chapel | royal tombs between two rows of quartz piers; spiral stair up to the nave |
+| North Passage | cistern -> dungeon | 5 wide, 5 high, 5 blocks of head room over every step of its stair |
+| Dungeon | under the keep | guard room, cells, oubliette; stair turret from the keep's Guard Hall; the King's Stair (secret, from a redstone iron door in the King's Closet) comes down beside it |
+| Escape Tunnel | dungeon -> outside the north wall | comes up under a dark-oak trapdoor hatch in the floor of a hermit's cell, bedded on rock so nothing shows outside |
+| The Crossing and The Underway | deep level (y 54) | a vaulted hall where the passages meet; an enclosed gallery under the viaduct to the main island's Crystal Cave and up the well |
+
+## The Home Farm (east ward) and the west ward
+
+The outer curtain was pushed out to x ~ +-150 (the island widens north of z -150, clear of the skywars islets).
+
+- **Farm Road**, 7 wide, from the east road straight to the **Great Tithe Barn**'s wagon doors; a **Farm Lane** crosses it.
+- **Farmyard** (haystacks, well, frog pond, rabbit hutch, hay wain), **Cattle Byre** (ten gated stalls: cows,
+  pigs, goats, sheep, llamas, a donkey, the Queen's mooshroom), **Horse & Sheep Paddocks**, **Hen House** with a
+  fenced run, **Bee Garden** (cherry and birch, hives and nests).
+- West: **Cow Pasture** with a milking shed, **Sheepfold** with a shepherd's hut, **Kennels**, and the
+  **Physic Garden** (about 39 x 35: hedged herb beds, a walled basin, the herbalist's still-room).
+
+## Townsfolk and animals
+
+The generator lists them in `layout.json` (`mobs`); the plugin (`Npcs.java`) spawns each when its chunk loads,
+never saves them (so restarts never duplicate them), and makes them invulnerable. People stand at their work
+(no AI) and greet you when clicked; animals roam inside their pens, stalls and gates. Every spot is checked
+against the blocks (floor below, head room, water for fish) before it is written. Stand people beside a passage,
+never in it.
+
+## Lighting
+
+Rooms keep their designed light (chandeliers, wall lights, the throne room's crowns). The lighting pass then adds
+fixtures only where a place would be dark: a lantern hung on a chain under high ceilings, a wall torch in low
+passages, a lamp post on the verge beside a path (lawns stay dark). It never sets light blocks into floors or
+ceilings, never hangs from roof overhangs, and keeps posts clear of doors. Street lamps are redstone lamps kept
+lit by a redstone torch in the post.
+
 ## Rules for the build
 
 - Real sizes: doors 2-3 m, halls 8-22 m high, stairs 1:1 with three blocks of head room.
 - Every room, wall-walk and tower top can be walked to from spawn. The generator checks this with
   `src/reach.py` and the bot walks the main route in game.
 - Walls are never flat: plinths, string courses, buttresses, machicolations, recessed windows, banding.
+- Only real block names: check new ones against the server (`execute if block 0 0 0 <name>`); an unknown name
+  silently becomes air (`polished_andesite_wall` and `chain` did).
+- Water anyone can step into must have a way out (no rims 1.5 above the water floor).

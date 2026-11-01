@@ -84,18 +84,22 @@ def main():
 
     doors = {}
 
+    clicked = {}
+
     def door_closed(x, y, z):
+        """Is there a closed (wooden) door here? Doors are looked up again every time, since a click may not
+        have landed; other blocks are remembered."""
         k = (x, y, z)
-        if k not in doors:
-            try:
-                b = json.loads(c.text("get_block_at", x=x, y=y, z=z))
-            except ValueError:
-                b = {}
-            name = str(b.get("block", b.get("type", "")))
-            props = b.get("properties", b.get("state", {})) or {}
-            doors[k] = ("door" in name and "trapdoor" not in name and "iron" not in name, str(props.get("open", "")).lower() == "true")
-        is_door, is_open = doors[k]
-        return is_door and not is_open
+        if k in doors and not doors[k]:
+            return False
+        try:
+            b = json.loads(c.text("get_block_at", x=x, y=y, z=z))
+        except ValueError:
+            b = {}
+        name = str(b.get("block", b.get("type", "")))
+        props = b.get("properties", b.get("state", {})) or {}
+        doors[k] = "door" in name and "trapdoor" not in name and "iron" not in name
+        return doors[k] and str(props.get("open", "")).lower() != "true"
 
     results = []
     try:
@@ -126,9 +130,11 @@ def main():
                 # open a closed door just ahead
                 for j in range(idx, min(idx + 3, len(nodes))):
                     dx_, dy_, dz_ = nodes[j]
-                    if door_closed(dx_, dy_, dz_):
+                    if math.hypot(x - dx_ - 0.5, z - dz_ - 0.5) > 3 or abs(y - dy_) > 2:
+                        continue                                    # only doors within reach
+                    if time.time() - clicked.get((dx_, dy_, dz_), 0) > 1.5 and door_closed(dx_, dy_, dz_):
                         c.call("player_interact", x=dx_, y=dy_, z=dz_)
-                        doors[(dx_, dy_, dz_)] = (True, True)
+                        clicked[(dx_, dy_, dz_)] = time.time()
                         time.sleep(0.3)
                 # straight and level for a few nodes: walk; otherwise sneak for precision
                 ahead = nodes[max(0, idx - 1):idx + 3]

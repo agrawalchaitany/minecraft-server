@@ -14,6 +14,14 @@ description: >-
 Builds are generated in Python (`network/lobby/src/`) into structure tiles plus `layout.json`, which the
 Network plugin places in the lobby. Everything runs in Docker; never install tools on the host.
 
+## Companion skills (general, publishable)
+
+- `minecraft-castle-design`: precedents, scale, wards, keep programme, underground, secret ways, roofs that sit.
+- `minecraft-structure-generation`: block-state rules, block-name validation, section/top-down/name tools.
+- `minecraft-walkability-testing`: reachability and trap check, routes, real-client walks.
+- `minecraft-lighting-design`: fixture lighting, falloff, the fill-the-dark pass, street lamps.
+- `minecraft-npcs-and-animals`: townsfolk and penned animals from the layout (Npcs.java).
+
 ## Workflow: plan, build, look, fix
 
 1. **Brief.** Write the building's purpose and room programme first: which rooms, how big, which
