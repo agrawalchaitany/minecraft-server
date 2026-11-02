@@ -1107,6 +1107,13 @@
    "colour": "gold"
   },
   {
+   "x": 134.5,
+   "y": 68,
+   "z": 15.5,
+   "text": "Silverstone - follow the track to the start line",
+   "colour": "yellow"
+  },
+  {
    "x": -23.5,
    "y": 71,
    "z": 32.5,
@@ -1116,15 +1123,15 @@
   {
    "x": 35.5,
    "y": 70,
-   "z": -21.5,
+   "z": -18.5,
    "text": "Archery Range",
    "colour": "gold"
   },
   {
    "x": 35.5,
    "y": 69.5,
-   "z": -21.5,
-   "text": "Bow in the barrel - 10 arrows, a round",
+   "z": -18.5,
+   "text": "Bow in the barrel - 10 arrows, a round - shoot from behind the fence",
    "colour": "gray"
   },
   {
@@ -1144,7 +1151,7 @@
   {
    "x": -37.5,
    "y": 73,
-   "z": -29.5,
+   "z": -26.5,
    "text": "Fishing Pier",
    "colour": "aqua"
   },
@@ -1254,14 +1261,14 @@
    "colour": "yellow"
   },
   {
-   "x": 13.5,
+   "x": 9.5,
    "y": 79,
    "z": 56.5,
    "text": "Scenic Railway",
    "colour": "gold"
   },
   {
-   "x": 13.5,
+   "x": 9.5,
    "y": 78.5,
    "z": 56.5,
    "text": "Step on the plate to ride - sneak to get off",
@@ -1416,7 +1423,7 @@
   },
   {
    "type": "villager",
-   "x": -169.5,
+   "x": -177.5,
    "y": 66,
    "z": 61.5,
    "yaw": 0,
@@ -1427,7 +1434,7 @@
   },
   {
    "type": "villager",
-   "x": -152.5,
+   "x": -160.5,
    "y": 66,
    "z": 61.5,
    "yaw": 0,
@@ -1451,7 +1458,7 @@
    "type": "villager",
    "x": -159.5,
    "y": 66,
-   "z": 45.5,
+   "z": 46.5,
    "yaw": 0,
    "name": "Shambles Guide",
    "profession": "librarian",
@@ -1492,9 +1499,9 @@
   },
   {
    "type": "cat",
-   "x": -213.5,
+   "x": -215.5,
    "y": 66,
-   "z": 30.5,
+   "z": 29.5,
    "yaw": 0
   },
   {
@@ -3747,20 +3754,20 @@
   },
   {
    "type": "villager",
-   "x": 35.5,
+   "x": 34.5,
    "y": 65,
-   "z": -23.5,
+   "z": -18.5,
    "yaw": 90,
    "name": "Range Master",
    "profession": "fletcher",
-   "greeting": "Gold ten, red five, blue three, white one. Best round of ten goes in the Hall of Champions.",
+   "greeting": "Gold ten, red five, blue three. Stay behind the fence. Best round of ten goes in the Hall of Champions.",
    "still": true
   },
   {
    "type": "villager",
    "x": -36.5,
    "y": 65,
-   "z": -29.5,
+   "z": -26.5,
    "yaw": 90,
    "name": "Dock Master",
    "profession": "fisherman",
@@ -6438,30 +6445,34 @@
   {
    "x": 35,
    "y": 65,
-   "z": -28,
+   "z": -24,
    "item": "bow",
-   "name": "Archery Bow"
+   "name": "Archery Bow",
+   "zone": "Archery Range"
   },
   {
    "x": 35,
    "y": 65,
-   "z": -16,
+   "z": -14,
    "item": "bow",
-   "name": "Archery Bow"
+   "name": "Archery Bow",
+   "zone": "Archery Range"
   },
   {
    "x": -46,
    "y": 65,
    "z": -27,
    "item": "fishing_rod",
-   "name": "Fishing Rod"
+   "name": "Fishing Rod",
+   "zone": "Fishing Pier"
   },
   {
    "x": -38,
    "y": 65,
-   "z": -34,
+   "z": -30,
    "item": "fishing_rod",
-   "name": "Fishing Rod"
+   "name": "Fishing Rod",
+   "zone": "Fishing Pier"
   }
  ],
  "launchers": [
@@ -6495,9 +6506,9 @@
   {
    "name": "Archery Range",
    "x1": 34,
-   "z1": -30,
-   "x2": 62,
-   "z2": -14
+   "z1": -25,
+   "x2": 57,
+   "z2": -13
   },
   {
    "name": "Hedge Maze",
@@ -6516,7 +6527,7 @@
   {
    "name": "Bounce Park",
    "x1": 8,
-   "z1": -58,
+   "z1": -55,
    "x2": 32,
    "z2": -36
   },
@@ -6543,9 +6554,9 @@
   },
   {
    "name": "Scenic Railway",
-   "x1": 10,
+   "x1": 6,
    "z1": 55,
-   "x2": 24,
+   "x2": 20,
    "z2": 56
   }
  ],
@@ -6574,12 +6585,13 @@
  ],
  "archery": [
   {
-   "x1": 61,
+   "x1": 56,
    "y1": 65,
-   "z1": -30,
-   "x2": 61,
+   "z1": -25,
+   "x2": 56,
    "y2": 71,
-   "z2": -14
+   "z2": -13,
+   "line": 37
   }
  ],
  "maze": [
@@ -6594,10 +6606,10 @@
  ],
  "ride": [
   {
-   "px": 13,
+   "px": 9,
    "py": 73,
    "pz": 56,
-   "x": 13.5,
+   "x": 9.5,
    "y": 73,
    "z": 58.5,
    "vx": -0.6,

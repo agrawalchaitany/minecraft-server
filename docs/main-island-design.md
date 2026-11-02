@@ -19,9 +19,11 @@ Crystal Cave) stays on its green; the airship moors on the new east cliff.
 
 ## How it is built
 
-- The island is a shell (`world.shell_land`): surface layers, cliffs and underside, solid only where
-  something is dug in (the Crystal Cave, the Underway). The Citadel's island is solid down to y 48 for its
-  undercroft, cistern, crypt, dungeon and passages.
+- While generating, the island is kept as a shell (`world.shell_land`: surface layers, cliffs, underside) to save
+  memory; `World.tiles` fills the middle with rock as tiles are written, so the placed island is solid. Anything
+  dug or built inside stays (the Crystal Cave, the Underway, the Citadel's undercroft and passages).
+- `audit_paths` walks the centre line of every path and reports cells that are blocked or no longer path;
+  `clear_paths` removes posts and crowns that later passes put on them. Keep the audit at zero real breaks.
 - Every district registers checkpoints; `reach.py` checks all of them from the spawn, and a final pass
   fills any pit of three cells or fewer (`fill_small_pits`).
 - Lighting: fixtures only where dark (see `minecraft-lighting-design`); the circuit is left unlit.
@@ -43,7 +45,7 @@ it now holds a walking promenade and things to do within about a minute's walk o
 |---|---|---|
 | Plaza benches, promenade | rim of the plaza; a ring round it | click a seat to sit, sneak to stand |
 | Food Court | beside the spawn, x -34..-13, z 20..44 | stalls, vendors, tables with seats (decorative food) |
-| Archery Range | x 34..62, z -30..-14 | bow from a barrel; 10 arrows make a round: gold 10, red 5, blue 3, white 1 |
+| Archery Range | x 34..57, z -25..-13 | bow from a barrel; 10 arrows make a round: gold 10, red 5, blue 3. Only arrows shot from behind the fence count; the bow is taken back at the end of the round or on leaving the range (the fishing rod likewise) |
 | Hedge Maze | x -44..-8, z 62..98 | plate at the gate starts the clock, plate at the centre stops it |
 | Fishing Pier | Moonlit Lake | rod from a barrel; catches are counted |
 | Bounce Park | x 8..32, z -58..-36 | slime pools, launch plates, a diving tower |

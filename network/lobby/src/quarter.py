@@ -58,9 +58,10 @@ def seat(I, x, y, z, facing, wood=BENCH):
     I.layout["seats"].append({"x": x, "y": y, "z": z})
 
 
-def give(I, x, y, z, item, name):
+def give(I, x, y, z, item, name, zone_name):
+    """A barrel that hands out `item`; it is taken back when the player leaves the zone."""
     I.W.set(x, y, z, "barrel[facing=up]")
-    I.layout["gives"].append({"x": x, "y": y, "z": z, "item": item, "name": name})
+    I.layout["gives"].append({"x": x, "y": y, "z": z, "item": item, "name": name, "zone": zone_name})
 
 
 def spur(I, a, b, mat="dirt_path*5,coarse_dirt*1,gravel*1", width=2):
@@ -120,7 +121,7 @@ def food_court(I):
     for x, z in ((x1, z1 + 7), (x2, z1 + 7), (x1, z2), (x2, z2)):
         lamp_post(I, x, z)
     I.label((x1 + x2) // 2, G + 6, (z1 + z2) // 2, "Food Court", "gold")
-    spur(I, (-16, 18), (-20, 24), "polished_andesite*3,stone_bricks*2")
+    I.path([(-16, 18), (-11, 20), (-11, 34)], 1, "polished_andesite*3,stone_bricks*2")   # in from the plaza, its open east side
     spur(I, (-24, 44), (-24, 52), "polished_andesite*3,stone_bricks*2")
     I.CHECKS.append(("food court", x1 + 8, G, z1 + 7))
 
@@ -128,37 +129,35 @@ def food_court(I):
 # ------------------------------------------------------------------------------------------ archery
 def archery(I):
     W = I.W
-    x1, z1, x2, z2 = 34, -30, 62, -14
+    x1, z1, x2, z2 = 34, -25, 57, -13
     pad(I, x1, z1, x2, z2, "grass_block", clear=10)
     zone(I, "Archery Range", x1, z1, x2, z2)
     for z in range(z1, z2 + 1):
-        W.set(x1 + 3, G, z, "spruce_fence" if z not in (-22, -21) else "air")      # the firing line, a gap to walk in
+        W.set(x1 + 3, G, z, "spruce_fence")                    # the firing line: nobody walks downrange
     for x in range(x1, x1 + 3):
         for z in range(z1, z2 + 1):
             W.set(x, Y, z, "spruce_planks")
     for x in range(x1 + 3, x2):
         W.set(x, G, z1, "spruce_fence")
         W.set(x, G, z2, "spruce_fence")
-    rings = ["gold_block", "red_concrete", "blue_concrete", "white_concrete"]
+    rings = ["gold_block", "red_concrete", "blue_concrete"]
     tx = x2 - 1
-    for tz in (-26, -18):                                       # two targets, 7 x 7, on a back wall
-        for dz in range(-3, 4):
-            for dy in range(-3, 4):
+    for tz in (-22, -16):                                       # two targets, 5 x 5, on a back wall
+        for dz in range(-2, 3):
+            for dy in range(-2, 3):
                 W.set(tx, G + 3 + dy, tz + dz, rings[max(abs(dz), abs(dy))])
     for z in range(z1, z2 + 1):                                 # the backstop
         for y in range(G, G + 8):
             W.set(x2, y, z, "stone_bricks")
-    for x in (x1 + 1,):
-        give(I, x, G, -28, "bow", "Archery Bow")
-        give(I, x, G, -16, "bow", "Archery Bow")
-    W.gable(x1, z1, x1 + 2, z2, G + 4, "z", "spruce_stairs", "spruce_planks", overhang=1) if False else None
-    I.layout["archery"].append({"x1": tx, "y1": G, "z1": z1, "x2": tx, "y2": G + 6, "z2": z2})
-    I.label(x1 + 1, G + 5, -22, "Archery Range", "gold")
-    I.label(x1 + 1, G + 4.5, -22, "Bow in the barrel - 10 arrows, a round", "gray")
-    I.mob("villager", x1 + 1, G, -24, yaw=90, name="Range Master", job="fletcher", still=True,
-          say="Gold ten, red five, blue three, white one. Best round of ten goes in the Hall of Champions.")
-    spur(I, (32, -14), (36, -11))
-    I.CHECKS.append(("archery line", x1 + 1, G, -22))
+    give(I, x1 + 1, G, -24, "bow", "Archery Bow", "Archery Range")
+    give(I, x1 + 1, G, -14, "bow", "Archery Bow", "Archery Range")
+    I.layout["archery"].append({"x1": tx, "y1": G, "z1": z1, "x2": tx, "y2": G + 6, "z2": z2, "line": x1 + 3})
+    I.label(x1 + 1, G + 5, -19, "Archery Range", "gold")
+    I.label(x1 + 1, G + 4.5, -19, "Bow in the barrel - 10 arrows, a round - shoot from behind the fence", "gray")
+    I.mob("villager", x1, G, -19, yaw=90, name="Range Master", job="fletcher", still=True,
+          say="Gold ten, red five, blue three. Stay behind the fence. Best round of ten goes in the Hall of Champions.")
+    spur(I, (35, -8), (35, -12))
+    I.CHECKS.append(("archery line", x1 + 2, G, -21))
 
 
 # ------------------------------------------------------------------------------------------ hedge maze
@@ -249,7 +248,7 @@ def fishing(I):
     for z in (lz - 1, lz + 1):
         W.box(lx, Y + 2, z, lx, Y + 4, z, "spruce_fence")
     # The dock hut, on the promenade's far side.
-    x1, z1, x2, z2 = -41, lz - 5, -34, lz + 4
+    x1, z1, x2, z2 = -41, lz - 1, -34, lz + 8
     pad(I, x1, z1, x2, z2, "spruce_planks", clear=7)
     for x in (x1, x2):
         for z in (z1, z2):
@@ -257,26 +256,26 @@ def fishing(I):
     W.gable(x1, z1, x2, z2, G + 4, "z", "spruce_stairs", "spruce_planks", overhang=1)
     for z in range(z1 + 1, z2):
         W.set(x2, G, z, "spruce_slab[type=top]")
-    W.set(x2 - 2, G + 3, lz, "lantern[hanging=true]")
-    give(I, -46, Y + 1, lz + 3, "fishing_rod", "Fishing Rod")
-    give(I, -38, G, z1 + 1, "fishing_rod", "Fishing Rod")
-    I.mob("villager", -37, G, lz, yaw=90, name="Dock Master", job="fisherman", still=True,
+    W.set(x2 - 2, G + 3, lz + 3, "lantern[hanging=true]")
+    give(I, -46, Y + 1, lz + 3, "fishing_rod", "Fishing Rod", "Fishing Pier")
+    give(I, -38, G, z1 + 1, "fishing_rod", "Fishing Rod", "Fishing Pier")
+    I.mob("villager", -37, G, lz + 3, yaw=90, name="Dock Master", job="fisherman", still=True,
           say="Rod's in the barrel. Most catches of the day goes in the Hall of Champions.")
-    I.label((x1 + x2) // 2, G + 8, lz, "Fishing Pier", "aqua")
+    I.label((x1 + x2) // 2, G + 8, lz + 3, "Fishing Pier", "aqua")
     I.label(-46, Y + 4, lz + 3, "Rod in the barrel", "gray")
     for kind in ("cod", "salmon", "tropical_fish"):
         I.mob(kind, lx, Y, lz + 3, n=2, spread=2)
-    spur(I, (-41, lz), (-46, lz), "spruce_planks")
+    spur(I, (-41, lz + 3), (-46, lz), "spruce_planks")
     I.CHECKS.append(("fishing pier end", lx + 1, Y + 2, lz))
 
 
 # ------------------------------------------------------------------------------------------ bounce park
 def bounce(I):
     W = I.W
-    x1, z1, x2, z2 = 8, -58, 32, -36
+    x1, z1, x2, z2 = 8, -55, 32, -36
     pad(I, x1, z1, x2, z2, "moss_block*2,grass_block*3", clear=14)
     zone(I, "Bounce Park", x1, z1, x2, z2)
-    for x, z, r, st in ((14, -47, 5, "slime_block"), (25, -44, 4, "slime_block"), (25, -53, 3, "honey_block")):
+    for x, z, r, st in ((14, -46, 5, "slime_block"), (25, -43, 4, "slime_block"), (25, -51, 3, "honey_block")):
         for dx in range(-r, r + 1):
             for dz in range(-r, r + 1):
                 d = math.hypot(dx, dz)
@@ -289,7 +288,7 @@ def bounce(I):
         W.set(x, G, z, "light_weighted_pressure_plate")
         I.layout["launchers"].append({"x": x, "y": G, "z": z, "power": pw})
     # A diving tower over the big pool: a stair round a post, a board at 12 high.
-    tx, tz = 14, -54
+    tx, tz = 14, -52
     for i in range(12):
         ang = i * math.pi / 2
         for r in (1, 2):
@@ -299,8 +298,8 @@ def bounce(I):
     W.box(tx, G, tz, tx, G + 12, tz, "stripped_spruce_log")
     I.label(19, G + 3, -40, "Launch plates", "yellow")
     I.label(20, G + 11, -47, "Bounce Park", "green")
-    spur(I, (20, -58), (20, -60))
-    spur(I, (20, -36), (24, -30))
+    spur(I, (20, -56), (20, -58))
+    spur(I, (20, -35), (24, -24))
     I.CHECKS.append(("bounce park", 18, G, -38))
 
 
@@ -308,7 +307,7 @@ def bounce(I):
 def bandstand(I):
     W = I.W
     cx, cz = -46, 22
-    pad(I, cx - 11, cz - 9, cx + 11, cz + 11, "grass_block", clear=11)
+    pad(I, cx - 10, cz - 9, cx + 11, cz + 10, "grass_block", clear=11)
     zone(I, "Bandstand", cx - 11, cz - 9, cx + 11, cz + 11)
     W.disk(cx, G, cz, 5.3, "polished_diorite")
     W.disk(cx, G + 1, cz, 4.6, "smooth_quartz_slab[type=bottom]")
@@ -362,8 +361,6 @@ def farm(I):
           say="Mind the gates. The lambs bite, but only a bit.")
     I.label(22, G + 5, 75, "Petting Farm", "green")
     spur(I, (22, 54), (22, 61))
-    for z in range(61, 64):                                     # through to the middle walk, between the pens
-        W.set(22, G, z, "air")
     for z in range(62, 76):
         W.set(22, Y, z, "dirt_path")
         W.set(22, G, z, "air")
@@ -407,6 +404,12 @@ def hall(I):
 def build(I):
     _lists(I)
     I.path(PROMENADE, 2, "polished_andesite*2,stone_bricks*2,andesite*1")
+    for tx in (-7, 7):                                          # the avenue tree where the promenade crosses it
+        for x in range(tx - 3, tx + 4):
+            for z in range(-63, -56):
+                for y in range(G, G + 12):
+                    if "spruce" in (I.W.get(x, y, z) or ""):
+                        I.W.set(x, y, z, "air")
     plaza_seats(I)
     food_court(I)
     archery(I)
@@ -463,14 +466,14 @@ def railway(I):
             W.set(x, RIDE_Y, z, f"powered_rail[shape={shape},powered=true]")
         else:
             W.set(x, RIDE_Y, z, f"rail[shape={shape}]")
-        if i % 8 == 0 and (x, z) in I.TOPS:
+        if i % 8 == 0 and (x, z) in I.TOPS and not any((x + a, z + b) in I.PATH_CELLS for a in (-1, 0, 1) for b in (-1, 0, 1)):
             g = I.ground(x, z)
             if W.get(x, g, z) != "minecraft:water":
                 W.box(x, g + 1, z, x, deck - 1, z, "stripped_spruce_log")
         if i % 16 == 4 and (x, z) not in corners:               # hanging lanterns under the deck
             W.set(x, deck - 1, z, "lantern[hanging=true]")
     # The station, on the south run, a stair up from the promenade.
-    sx1, sx2, sz = 10, 16, 56
+    sx1, sx2, sz = 6, 12, 56
     for x in range(sx1, sx2 + 1):
         for z in (sz - 1, sz):
             W.box(x, Y, z, x, deck - 1, z, "stone_bricks") if x in (sx1, sx2) else None
@@ -479,7 +482,7 @@ def railway(I):
                 W.set(x, y, z, "air")
     W.set(sx1, deck, sz + 1, "spruce_planks")
     for i in range(8):                                          # 8 steps, rising west to the platform
-        x = 24 - i
+        x = 20 - i
         y = G + i
         for z in (sz - 1, sz):
             for yy in range(Y, y):
@@ -489,14 +492,14 @@ def railway(I):
                 W.set(x, yy, z, "air")
     for x in range(sx1, sx2 + 1):
         W.set(x, RIDE_Y, sz - 1, "spruce_fence" if x != sx2 else "air")
-    W.set(13, RIDE_Y, sz, "light_weighted_pressure_plate")
+    W.set(9, RIDE_Y, sz, "light_weighted_pressure_plate")
     for x in (sx1, sx2):
         W.box(x, RIDE_Y, sz, x, RIDE_Y + 3, sz, "stripped_spruce_log")
     for x in range(sx1, sx2 + 1):
         W.set(x, RIDE_Y + 4, sz, "spruce_slab[type=bottom]")
-    W.set(13, RIDE_Y + 3, sz, "lantern[hanging=true]")
-    I.label(13, RIDE_Y + 6, sz, "Scenic Railway", "gold")
-    I.label(13, RIDE_Y + 5.5, sz, "Step on the plate to ride - sneak to get off", "gray")
-    I.layout["ride"].append({"px": 13, "py": RIDE_Y, "pz": sz, "x": 13.5, "y": RIDE_Y, "z": z2 + 0.5, "vx": -0.6, "vz": 0.0})
+    W.set(9, RIDE_Y + 3, sz, "lantern[hanging=true]")
+    I.label(9, RIDE_Y + 6, sz, "Scenic Railway", "gold")
+    I.label(9, RIDE_Y + 5.5, sz, "Step on the plate to ride - sneak to get off", "gray")
+    I.layout["ride"].append({"px": 9, "py": RIDE_Y, "pz": sz, "x": 9.5, "y": RIDE_Y, "z": z2 + 0.5, "vx": -0.6, "vz": 0.0})
     zone(I, "Scenic Railway", sx1, sz - 1, sx2 + 8, sz)
-    I.CHECKS.append(("railway station", 12, RIDE_Y, sz))
+    I.CHECKS.append(("railway station", 12, RIDE_Y, sz - 1))

@@ -229,8 +229,57 @@ def surface(x, z, st):
         W.set(x, ground(x, z), z, st)
 
 
+PATHS = []           # every path drawn, for audit_paths()
+PATH_CELLS = set()   # their cells: nothing may be put on them later (posts, lamps)
+
+
+def clear_paths():
+    """Passes that run after the paths (lamp posts on verges, trees' crowns, corner boards) must not stand on them."""
+    n = 0
+    for (x, z) in PATH_CELLS:
+        g = ground(x, z)
+        for y in range(g + 1, g + 6):
+            st = W.get(x, y, z) or ""
+            if any(k in st for k in ("andesite_wall", "lantern", "_leaves", "dark_oak_fence", "iron_chain")):
+                W.set(x, y, z, "air")
+                n += 1
+    print(f"  cleared {n} things off the paths")
+
+
+def audit_paths():
+    """Walk every path's centre line: report where the surface is not path any more or something blocks it."""
+    bad_total = 0
+    ALL_MATS = {m.split("*")[0] for _, _, st in PATHS for m in st.split(",")}
+    for pts, width, st in PATHS:
+        mats = ALL_MATS
+        breaks = []
+        for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+            n = int(max(abs(bx - ax), abs(bz - az))) + 1
+            for i in range(n + 1):
+                x, z = round(ax + (bx - ax) * i / n), round(az + (bz - az) * i / n)
+                if (x, z) not in TOPS:
+                    breaks.append((x, z, "off the island"))
+                    continue
+                g = ground(x, z)
+                top = (W.get(x, g, z) or "air").split("[")[0].split(":")[-1]
+                above = [(W.get(x, y, z) or "air").split("[")[0].split(":")[-1] for y in (g + 1, g + 2)]
+                block = [b for b in above if b not in ("air", "short_grass", "fern", "poppy", "dandelion", "snow", "rail")]
+                if block:
+                    breaks.append((x, z, "blocked by " + block[0]))
+                elif top not in mats:
+                    breaks.append((x, z, "surface " + top))
+        if breaks:
+            bad_total += len(breaks)
+            c = {}
+            for b in breaks:
+                c.setdefault(b[2], []).append(b[:2])
+            print(f"  PATH {pts[0]}..{pts[-1]}: " + "; ".join(f"{k} x{len(v)} near {v[len(v) // 2]}" for k, v in c.items()))
+    print(f"paths: {len(PATHS)} drawn, {bad_total} centre-line cells broken")
+
+
 def path(points, width, st):
     p = W.P(st)
+    PATHS.append((list(points), width, st))
     for (ax, az), (bx, bz) in zip(points, points[1:]):
         n = int(max(abs(bx - ax), abs(bz - az))) + 1
         for i in range(n + 1):
@@ -243,6 +292,7 @@ def path(points, width, st):
                         if (xx, zz) in TOPS:
                             W.set(xx, ground(xx, zz), zz, p)
                             claim_circle(xx, zz, 0.6)
+                            PATH_CELLS.add((xx, zz))
 
 
 # ===================================================================== the Sky Spire, gallery and parkour
@@ -1322,7 +1372,7 @@ def main():
     import york
     york.build(I)
     print("silverstone")
-    circuit.build(I)
+    circuit_at, circuit_wing = circuit.build(I)
     print("giants, winter market, stonehenge, white horse")
     import giants
     giants.build(I)
@@ -1339,12 +1389,15 @@ def main():
     stone = "dirt_path*5,coarse_dirt*1,gravel*1"
     path([(-25, -4), (-40, 0)], 2, stone)            # plaza to the Old Well
     path([(-54, 4), (-75, 30), (-96, 40)], 3, stone)  # on to York, Micklegate Bar
-    path([(25, -4), (80, -12), (150, -14), (186, -16)], 3, stone)   # plaza to Silverstone's start line
-    path([(0, 46), (0, 196)], 4, "polished_andesite*3,stone_bricks*2")   # the Giants' Avenue
-    path([(-4, 120), (-20, 128)], 2, stone)          # to the Winter Market
-    path([(-20, 236), (-60, 262), (-80, 280)], 2, stone)   # to Stonehenge
-    path([(20, 236), (40, 256), (55, 262)], 2, stone)      # to the foot of White Horse Hill
-    path([(-30, 210), (-90, 220), (-145, 230)], 3, stone)  # to the Arena
+    # To Silverstone: it meets the track just before the Wing (the pit building stands on the straight beyond).
+    ex, ez = circuit_at(-84 * 2, circuit_wing * 6)
+    path([(25, -4), (80, -12), (round(ex), round(ez))], 3, stone)
+    label(round(ex), Y + 4, round(ez), "Silverstone - follow the track to the start line", "yellow")
+    path([(0, 46), (0, 240)], 4, "polished_andesite*3,stone_bricks*2")   # the Giants' Avenue, on between the colossi
+    path([(-4, 132), (-18, 132)], 2, stone)          # to the Winter Market, between its huts
+    path([(-4, 240), (-62, 262), (-74, 270), (-80, 280)], 2, stone)   # to Stonehenge, past the Heel Stone
+    path([(4, 240), (40, 256), (55, 262)], 2, stone)       # to the foot of White Horse Hill
+    path([(-4, 240), (-90, 236), (-145, 230)], 3, stone)   # to the Arena's east gate
     path([(16, -18), (40, -32)] + [SKY_HEAD], 2, stone)        # to the SkyWars bridge
     path([(16, 12), (36, 40), (60, 170), (110, 240), (125, 290), (165, 330)] + [BED_HEAD], 2, stone)   # round the circuit to BedWars
     path([(-16, -18), (-40, -40)] + [ANARCHY_HEAD], 2, stone)  # to the anarchy bridge
@@ -1352,9 +1405,6 @@ def main():
     import quarter
     quarter.build(I)
     castle_grounds()
-    for x, z in ((-30, -2), (-38, 2), (28, -2), (36, 4), (-18, 22), (-24, 30), (24, -24), (34, -32), (24, 20), (32, 28), (-24, -26), (-34, -34)):
-        if (x, z) in TOPS:
-            lamp(x, z)
     trees()
     quarter.railway(I)
     import lighting
@@ -1363,6 +1413,8 @@ def main():
     import arena as _ar
     in_arena = lambda x, z: ((x - _ar.CX) / (_ar.A + 3)) ** 2 + ((z - _ar.CZ) / (_ar.B + 3)) ** 2 <= 1   # lit by braziers
     lighting.light_all(W, (0, 68, 37), lambda x, y, z: not on_circuit(x, z) and not in_arena(x, z))
+    clear_paths()
+    audit_paths()
     fill_small_pits()
     support_falling_blocks()
     from world import connect_all

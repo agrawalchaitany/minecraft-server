@@ -117,8 +117,6 @@ def build_ground(W, plan):
         e = max(abs(x), abs(z)) / 57
         depth = int(14 + 26 * (1 - e * e) + 3 * rnd(x, z, 5))
         for y in range(G - depth, G - 3):
-            if y < G - 12 and not (x % 7 == 0 or z % 7 == 0 or y == G - depth):
-                continue                                           # hollow underneath, with ribs
             W.set(x, y, z, rock)
         for y in range(G - 3, G):
             W.set(x, y, z, "dirt")

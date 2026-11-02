@@ -54,6 +54,7 @@ class World:
         self.s = Structure(size=(sx, sy, sz), data_version=DATA_VERSIONS["1.21.10"])
         self._seed = 1
         self._norm: dict[str, str] = {}
+        self._fills = {}        # (x, z) -> (y1, y2, top, bottom, block_at): solid rock added when tiles are written
 
     def mix(self, text: str) -> Pattern:
         self._seed += 1
@@ -190,16 +191,28 @@ class World:
         for (x, y, z), st in self.s.blocks.items():
             tx, tz = x - x % size, z - z % size
             buckets.setdefault((tx, tz), {})[(x - tx, y, z - tz)] = st
-        for (tx, tz) in sorted(buckets):
+        # Land interiors (world.shell_land) are filled in here, a tile at a time, so the checks and passes while
+        # generating work on the small shell but the island that gets placed is solid rock all through.
+        fills = {}
+        for (x, z), f in self._fills.items():
+            lx, lz = x - self.x0, z - self.z0
+            fills.setdefault((lx - lx % size, lz - lz % size), []).append((lx, lz, f))
+        for key in sorted(set(buckets) | set(fills)):
+            tx, tz = key
             t = Structure(size=(min(size, sx - tx), sy, min(size, sz - tz)), data_version=self.s.data_version)
-            t.blocks = buckets.pop((tx, tz))
+            t.blocks = buckets.pop(key, {})
+            for lx, lz, (y1, y2, top, bot, block_at) in fills.pop(key, ()):
+                for y in range(y1, y2 + 1):
+                    k = (lx - tx, y - self.y0, lz - tz)
+                    if k not in t.blocks:          # anything dug or built there stays
+                        t.blocks[k] = self._state(block_at(lx + self.x0, y, lz + self.z0, top, bot))
             yield tx, tz, t
 
 
 def shell_land(W, cols, block_at, solid_to=None, top_skin=7, bottom_skin=3):
-    """Write a floating landmass as a closed shell instead of solid columns: the surface layers, the
-    underside, and every column at the edge (the cliffs). The hidden middle stays empty, which cuts the
-    block count several times over for a big island.
+    """Write a floating landmass as a shell while generating: the surface layers, the underside and every
+    column at the edge (the cliffs). The hidden middle is kept out of the generator's memory and filled with
+    rock when the tiles are written (World.tiles), so the placed island is solid.
 
     cols: {(x, z): (top, bottom)} absolute heights (inclusive). block_at(x, y, z, top, bottom) -> state.
     solid_to(x, z) -> a height the column must be solid down to (tunnels, caves, cellars), or None.
@@ -221,6 +234,7 @@ def shell_land(W, cols, block_at, solid_to=None, top_skin=7, bottom_skin=3):
             ys = range(bot, top + 1)
         else:
             ys = list(range(lo_top, top + 1)) + list(range(bot, hi_bot + 1))
+            W._fills[(x, z)] = (hi_bot + 1, lo_top - 1, top, bot, block_at)
         for y in ys:
             W.set(x, y, z, block_at(x, y, z, top, bot))
             n += 1

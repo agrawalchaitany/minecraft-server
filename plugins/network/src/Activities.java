@@ -66,7 +66,9 @@ final class Activities implements Listener {
     private long mazeS, mazeE, ridePlate;
     private Location rideAt;
     private Vector rideVel = new Vector();
-    private int ax1, ay1, az1, ax2, ay2, az2;
+    private int ax1, ay1, az1, ax2, ay2, az2, firingLine;
+    /** Items lent out, with the zone they must stay in: leave it and they are taken back. */
+    private final Map<Material, Map<?, ?>> lent = new HashMap<>();
     private boolean hasArchery;
     private final File file;
     private final YamlConfiguration data;
@@ -90,9 +92,16 @@ final class Activities implements Listener {
         for (Map<?, ?> m : hub.list("archery")) {
             ax1 = (int) num(m, "x1"); ay1 = (int) num(m, "y1"); az1 = (int) num(m, "z1");
             ax2 = (int) num(m, "x2"); ay2 = (int) num(m, "y2"); az2 = (int) num(m, "z2");
+            firingLine = (int) num(m, "line");
             hasArchery = true;
         }
         zones = hub.list("zones");
+        for (Map<?, ?> g : hub.list("gives")) {
+            Material mat = Material.matchMaterial(String.valueOf(g.get("item")));
+            for (Map<?, ?> z : zones) {
+                if (mat != null && String.valueOf(z.get("name")).equals(String.valueOf(g.get("zone")))) lent.put(mat, z);
+            }
+        }
         boards = hub.list("boards");
         file = new File(plugin.getDataFolder(), "activities.yml");
         data = file.isFile() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
@@ -275,6 +284,19 @@ final class Activities implements Listener {
         p.playSound(p.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1f, 1f);
     }
 
+    private static boolean inZone(Location l, Map<?, ?> z) {
+        return l.getX() >= num(z, "x1") && l.getX() <= num(z, "x2") + 1 && l.getZ() >= num(z, "z1") && l.getZ() <= num(z, "z2") + 1;
+    }
+
+    /** Take a lent item back, with its arrows, and end the round it was for. */
+    private void takeBack(Player p, Material mat) {
+        p.getInventory().remove(mat);
+        if (mat == Material.BOW) {
+            p.getInventory().remove(Material.ARROW);
+            round.remove(p.getUniqueId());
+        }
+    }
+
     // ---- the railway ----
 
     private void ride(Player p) {
@@ -311,6 +333,16 @@ final class Activities implements Listener {
 
     // ---- archery ----
 
+    /** Only arrows loosed from behind the firing line count: walking up to the target scores nothing. */
+    @EventHandler
+    public void onShoot(org.bukkit.event.entity.ProjectileLaunchEvent e) {
+        if (!hasArchery || !(e.getEntity() instanceof Arrow a) || !(a.getShooter() instanceof Player p)) return;
+        if (p.getLocation().getX() > firingLine) {
+            a.addScoreboardTag("network-foul");
+            p.sendActionBar(Component.text("Shoot from behind the fence, or it won't count", NamedTextColor.RED));
+        }
+    }
+
     @EventHandler
     public void onHit(ProjectileHitEvent e) {
         if (!(e.getEntity() instanceof Arrow a) || !hasArchery) return;
@@ -318,11 +350,11 @@ final class Activities implements Listener {
         if (!(a.getShooter() instanceof Player p) || e.getHitBlock() == null) return;
         Block b = e.getHitBlock();
         if (b.getX() < ax1 || b.getX() > ax2 || b.getY() < ay1 || b.getY() > ay2 || b.getZ() < az1 || b.getZ() > az2) return;
+        if (a.getScoreboardTags().contains("network-foul")) return;
         int pts = switch (b.getType()) {
             case GOLD_BLOCK -> 10;
             case RED_CONCRETE -> 5;
             case BLUE_CONCRETE -> 3;
-            case WHITE_CONCRETE -> 1;
             default -> 0;
         };
         int[] r = round.computeIfAbsent(p.getUniqueId(), k -> new int[2]);
@@ -333,7 +365,8 @@ final class Activities implements Listener {
         if (r[0] >= 10) {
             p.sendMessage(Component.text("Round over: " + r[1] + " points.", NamedTextColor.GOLD));
             score(p, "archery", r[1], false);
-            round.remove(p.getUniqueId());
+            takeBack(p, Material.BOW);
+            p.sendMessage(Component.text("The bow goes back in the barrel. Take it again for another round.", NamedTextColor.GRAY));
         }
     }
 
@@ -361,6 +394,13 @@ final class Activities implements Listener {
         Location to = e.getTo();
         if (to == null || (to.getBlockX() == e.getFrom().getBlockX() && to.getBlockZ() == e.getFrom().getBlockZ())) return;
         if (!to.getWorld().equals(world)) return;
+        for (var lend : lent.entrySet()) {
+            if (e.getPlayer().getInventory().contains(lend.getKey()) && !inZone(to, lend.getValue())) {
+                takeBack(e.getPlayer(), lend.getKey());
+                e.getPlayer().sendMessage(Component.text("You left the " + lend.getValue().get("name") + ", so your "
+                    + lend.getKey().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ') + " stays there.", NamedTextColor.GRAY));
+            }
+        }
         for (Map<?, ?> z : zones) {
             if (to.getX() < num(z, "x1") || to.getX() > num(z, "x2") + 1 || to.getZ() < num(z, "z1") || to.getZ() > num(z, "z2") + 1) continue;
             String name = String.valueOf(z.get("name"));

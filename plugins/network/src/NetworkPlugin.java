@@ -94,7 +94,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     private final Map<String, List<ArmorStand>> npcLabels = new LinkedHashMap<>();
 
     // Lobby: see Hub for the layout. Bump HUB_VERSION to rebuild it on the next start.
-    private static final int HUB_Y = Hub.Y, HUB_VERSION = 35;
+    private static final int HUB_Y = Hub.Y, HUB_VERSION = 36;
     private static final Material[] PAD_COLORS = {
         Material.LIME_CONCRETE, Material.RED_CONCRETE, Material.LIGHT_BLUE_CONCRETE, Material.ORANGE_CONCRETE,
         Material.YELLOW_CONCRETE, Material.PURPLE_CONCRETE, Material.MAGENTA_CONCRETE, Material.CYAN_CONCRETE,

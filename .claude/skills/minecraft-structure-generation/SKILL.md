@@ -51,9 +51,12 @@ running (a game client, a server) or give the container more memory; an OOM kill
   updates them, then fall. A gravel path laid over a hollow floor, or a hollow statue with concrete powder in
   its skin, caves in the first time a player walks by. Run a last pass that puts a solid block under every
   gravity block that has air beneath it.
-- **Hollow builds and shells**: writing a big island or statue as a shell (surface, cliffs, underside) cuts
-  the block count several times over; keep it solid wherever something is dug in, and never leave a hollow
-  directly under a floor people walk on.
+- **Shells are for the generator's memory, not the world**: keep a big island as a shell (surface, cliffs,
+  underside) while generating, but fill the middle with rock as tiles are written. A hollow island looks
+  blasted to anyone who looks underground, and sky can show through it.
+- **Audit paths**: record every path you draw and, after all passes, walk its centre line reporting anything
+  blocked or overwritten. Later venues, lamp passes and posts cut paths silently; a reachability check will not
+  notice, because players can walk round on the grass.
 - **Water** placed in a structure stays put until updated; contain it, and give every pool a way out (a rim
   more than 1.25 above the water floor is a trap).
 - **Redstone**: a redstone lamp is lit only while powered; in a structure, give it a power source that is
