@@ -98,6 +98,7 @@ def smooth(t):
 import circuit  # noqa: E402  (its placement is fixed geometry, needed by the terrain)
 
 FLATS = [  # x, z, radius, blend, level
+    (0, 20, 92, 12, Y),         # the Spire Quarter's ground (later flats win)
     (0, -4, 27, 6, Y),          # spire plaza
     (0, 33, 10, 5, Y),          # spawn terrace
     (-48, 2, 12, 6, Y + 1),     # the Old Well green
@@ -1348,11 +1349,14 @@ def main():
     path([(16, 12), (36, 40), (60, 170), (110, 240), (125, 290), (165, 330)] + [BED_HEAD], 2, stone)   # round the circuit to BedWars
     path([(-16, -18), (-40, -40)] + [ANARCHY_HEAD], 2, stone)  # to the anarchy bridge
     path([(0, 22), (0, 27)], 2, "polished_andesite")    # spawn steps to the plaza
+    import quarter
+    quarter.build(I)
     castle_grounds()
     for x, z in ((-30, -2), (-38, 2), (28, -2), (36, 4), (-18, 22), (-24, 30), (24, -24), (34, -32), (24, 20), (32, 28), (-24, -26), (-34, -34)):
         if (x, z) in TOPS:
             lamp(x, z)
     trees()
+    quarter.railway(I)
     import lighting
     fx1, fz1, fx2, fz2 = circuit.FLAT[:4]
     on_circuit = lambda x, z: fx1 <= x <= fx2 and fz1 <= z <= fz2      # a race track is not lit with posts

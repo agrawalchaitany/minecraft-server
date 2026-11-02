@@ -76,6 +76,9 @@ final class Hub {
     /** The game people on their pedestals: [{game, x, y, z, yaw}]. */
     List<Map<?, ?>> gameNpcs() { return layout.getMapList("game_npcs"); }
 
+    /** Any list of objects in the layout (the Spire Quarter's seats, zones, boards...). */
+    List<Map<?, ?>> list(String key) { return layout.getMapList(key); }
+
     /** Cells that send a player to a random spot in the wild (a survival spawn's Wild Gate). */
     java.util.Set<Long> rtpCells() {
         java.util.Set<Long> out = new java.util.HashSet<>();

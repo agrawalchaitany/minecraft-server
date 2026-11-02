@@ -94,7 +94,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
     private final Map<String, List<ArmorStand>> npcLabels = new LinkedHashMap<>();
 
     // Lobby: see Hub for the layout. Bump HUB_VERSION to rebuild it on the next start.
-    private static final int HUB_Y = Hub.Y, HUB_VERSION = 34;
+    private static final int HUB_Y = Hub.Y, HUB_VERSION = 35;
     private static final Material[] PAD_COLORS = {
         Material.LIME_CONCRETE, Material.RED_CONCRETE, Material.LIGHT_BLUE_CONCRETE, Material.ORANGE_CONCRETE,
         Material.YELLOW_CONCRETE, Material.PURPLE_CONCRETE, Material.MAGENTA_CONCRETE, Material.CYAN_CONCRETE,
@@ -535,6 +535,11 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
         Npcs npcs = new Npcs(hub, builder.mobs(), getLogger());
         getServer().getPluginManager().registerEvents(npcs, this);
         npcs.start();
+        if (!builder.list("zones").isEmpty()) {
+            Activities activities = new Activities(this, hub, builder);
+            getServer().getPluginManager().registerEvents(activities, this);
+            activities.start();
+        }
         for (Hub.Label l : builder.labels()) {
             long k = key((int) Math.floor(l.x()) >> 4, (int) Math.floor(l.z()) >> 4);
             chunkLabels.computeIfAbsent(k, x -> new ArrayList<>()).add(l);
@@ -989,6 +994,7 @@ public final class NetworkPlugin extends JavaPlugin implements Listener {
                 && e.getClickedBlock().getType().isInteractable() && !e.getPlayer().isSneaking();
         if (e.getHand() == EquipmentSlot.HAND && isMenuItem(e.getItem())
                 && e.getAction() != Action.PHYSICAL && !usesBlock) {
+            if (e.useInteractedBlock() == org.bukkit.event.Event.Result.DENY && e.getAction() == Action.RIGHT_CLICK_BLOCK) return;   // a seat or a barrel took the click
             e.setCancelled(true);
             openMenu(e.getPlayer());
         } else if (e.getAction() == Action.PHYSICAL && e.getClickedBlock() != null) {

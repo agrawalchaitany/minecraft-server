@@ -27,3 +27,30 @@ Crystal Cave) stays on its green; the airship moors on the new east cliff.
 - Lighting: fixtures only where dark (see `minecraft-lighting-design`); the circuit is left unlit.
 - People: market traders, the Dean, the Lord Mayor, a waterman, butchers in the Shambles, marshals and
   mechanics at Silverstone, Father Christmas, a lanista at the arena; sheep on Salisbury Plain.
+
+## The Spire Quarter
+
+The land round the central plaza was plain forest with nothing to do for 100 blocks. Without enlarging the island,
+it now holds a walking promenade and things to do within about a minute's walk of the spawn
+(`src/quarter.py`, run by `Activities.java`). What it draws on:
+
+- **Hypixel's main lobby**: themed zones, a fishing hut, leaderboards, an event pavilion, exploring as a goal.
+- **William Whyte's plaza studies**: people gather at edges, seats and food, and around something that gives
+  strangers a shared point of interest; seating of about 6-10% of a plaza.
+- **The "Power of 10"**: a good place offers ten or more reasons to be there.
+
+| Venue | Where | How it works |
+|---|---|---|
+| Plaza benches, promenade | rim of the plaza; a ring round it | click a seat to sit, sneak to stand |
+| Food Court | beside the spawn, x -34..-13, z 20..44 | stalls, vendors, tables with seats (decorative food) |
+| Archery Range | x 34..62, z -30..-14 | bow from a barrel; 10 arrows make a round: gold 10, red 5, blue 3, white 1 |
+| Hedge Maze | x -44..-8, z 62..98 | plate at the gate starts the clock, plate at the centre stops it |
+| Fishing Pier | Moonlit Lake | rod from a barrel; catches are counted |
+| Bounce Park | x 8..32, z -58..-36 | slime pools, launch plates, a diving tower |
+| Bandstand | around (-46, 22) | note blocks and a bell anyone can play, seats round it |
+| Petting Farm | x 10..34, z 62..92 | gated pens of animals |
+| Hall of Champions | x 34..54, z 8..28 | live top-5 boards for archery, maze and fishing |
+| Scenic Railway | loop x -70..72, z -66..58, rails at y 73 | station stair off the promenade; step on the plate to ride, sneak to get off |
+| Explorer | all of them | each place found shows a title and counts towards finding all 9 |
+
+Scores and explorer progress are saved in `plugins/Network/activities.yml`.
