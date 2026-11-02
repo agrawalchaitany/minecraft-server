@@ -12,7 +12,7 @@ import math
 from world import FACE, rnd
 
 Y = 64
-CX, CZ, A, B = -195, 230, 45, 37
+CX, CZ, A, B = -80, 172, 45, 37
 
 
 def build(I):

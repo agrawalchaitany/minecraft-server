@@ -21,9 +21,9 @@ from pathlib import Path
 from world import rnd
 
 Y = 64
-SCALE, ROT, CX, CZ = 6.0, 351, 206, 112          # chosen to fit the island best (see the design doc)
+SCALE, ROT, CX, CZ = 6.0, 351, 166, 112          # chosen to fit the island best (see the design doc)
 HALF = 4.5                                        # half the track width
-FLAT = (113, -82, 305, 284, 12, Y)                # the flat the terrain gives the circuit: x1, z1, x2, z2, blend, y
+FLAT = (73, -82, 265, 284, 12, Y)                # the flat the terrain gives the circuit: x1, z1, x2, z2, blend, y
 
 # Approximate distance (m) from the line of each named corner on the real lap, to find it on the outline.
 CORNERS = [("Abbey", 300), ("Farm", 520), ("Village", 760), ("The Loop", 900), ("Aintree", 1050),
@@ -490,8 +490,79 @@ def build(I):
         jj = PL1 + k * 18 * per
         mx, mz = at(jj, stands * (HALF + 7))
         I.mob("villager", round(mx), Y + 1, round(mz), name="Marshal", job="fletcher", still=True)
-    I.claim_box(FLAT[0], FLAT[1], FLAT[2], FLAT[3])           # no trees on the run-off or in the infield
+    CAMP.update(smp=smp, best=best)
+    I.claim_box(FLAT[0], FLAT[1], FLAT[2], FLAT[3])           # no forest on the run-off; the infield is the camp
     return at, wing
+
+
+CAMP = {}             # what build() leaves for fan_camp, which runs once the paths exist
+
+
+def fan_camp(I):
+    """The land between the loops of the track, like Silverstone's own: fans camped everywhere it is clear,
+    tents, campfires, flags and shade trees, a big screen in the middle. Runs after the paths, so it keeps off them."""
+    W = I.W
+    best = CAMP["best"]
+    poly = [(s[1], s[2]) for s in CAMP["smp"][::6]]
+
+    def inside(x, z):
+        hit = False
+        for (ax, az), (bx, bz) in zip(poly, poly[1:] + poly[:1]):
+            if (az > z) != (bz > z) and x < ax + (z - az) * (bx - ax) / (bz - az):
+                hit = not hit
+        return hit
+
+    def free(x, z, r):
+        for a in range(-r, r + 1):
+            for b in range(-r, r + 1):
+                c = (x + a, z + b)
+                if c not in I.TOPS or c in I.PATH_CELLS or best.get(c, (99,))[0] < HALF + 4 or W.get(c[0], Y + 1, c[1]) is not None:
+                    return False
+        return True
+
+    # Only ground near the track: the pockets between its loops, not the far side of the island.
+    xs = [p[0] for p in poly]
+    zs = [p[1] for p in poly]
+    near = lambda x, z: min(abs(x - px) + abs(z - pz) for px, pz in poly[::4]) < 55
+
+    # The big screen first, on the clearest infield ground.
+    for r in (12, 9, 7):
+        cands = [(x, z) for x in range(int(min(xs)), int(max(xs)), 4) for z in range(int(min(zs)), int(max(zs)), 4)
+                 if inside(x, z) and free(x, z, r)]
+        if cands:
+            x, z = min(cands, key=lambda p: abs(p[0] - CX) + abs(p[1] - CZ))
+            for dx in (-6, 6):
+                W.box(x + dx, Y + 1, z, x + dx, Y + 11, z, "gray_concrete")
+            W.box(x - 5, Y + 5, z, x + 5, Y + 11, z, "black_concrete")
+            I.label(x, Y + 13, z, "Fan Camp", "gold")
+            I.claim_circle(x, z, 8)
+            break
+    colours = ["red", "blue", "yellow", "lime", "orange", "cyan", "white", "purple"]
+    tents = trees = fans = 0
+    for gx in range(int(min(xs)) - 30, int(max(xs)) + 30, 10):
+        for gz in range(int(min(zs)) - 30, int(max(zs)) + 30, 10):
+            x, z = gx + int(rnd(gx, gz, 43) * 3), gz + int(rnd(gx, gz, 44) * 3)
+            if not near(x, z) or not free(x, z, 4):
+                continue
+            r = rnd(x, z, 41)
+            if r < 0.34:                                       # a shade tree
+                W.box(x, Y + 1, z, x, Y + 5, z, "oak_log")
+                for y, rr in ((Y + 5, 3.2), (Y + 6, 3.2), (Y + 7, 2.2)):
+                    W.disk(x, y, z, rr, "oak_leaves[persistent=true]")
+                trees += 1
+                continue
+            c = colours[(gx // 10 + gz // 10) % len(colours)]
+            for dz in range(-2, 3):                            # a ridge tent, open at both ends
+                for dx in (-2, -1, 0, 1, 2):
+                    W.set(x + dx, Y + 3 - abs(dx), z + dz, f"{c}_wool")
+            W.set(x + 4, Y + 1, z, "campfire[lit=true]")
+            W.box(x - 3, Y + 1, z - 3, x - 3, Y + 5, z - 3, "spruce_fence")
+            W.box(x - 3, Y + 4, z - 2, x - 3, Y + 5, z - 2, f"{c}_wool")
+            if tents % 4 == 0:
+                I.mob("villager", x + 3, Y + 1, z + 3, yaw=int(r * 360), job="fan", still=True)
+                fans += 1
+            tents += 1
+    print(f"  fan camp: {tents} tents, {trees} trees, {fans} fans")
 
 
 def _card(dx, dz):

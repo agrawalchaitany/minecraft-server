@@ -6,13 +6,10 @@ Spire, its portal arches and the spawn stay in the middle.
 
 | District | Real reference | What is built |
 |---|---|---|
-| **York** (west) | the walled city of York | Walls with a wall-walk and four bars (Micklegate, Bootham, Monk, Walmgate with its barbican); the Minster (aisled nave, transepts, crossing tower, west towers, Great East Window, Five Sisters, rose); Micklegate and Stonegate crossing at the market and its cross; Petergate, Goodramgate, Coney Street, Fossgate, Blake Street, Skeldergate, Bishophill, Davygate, Aldwark, Trinity Lane, Toft Green, Tanner Row, Nessgate; the Shambles (jettied houses almost touching overhead); the Ouse with Ouse Bridge, King's Staith and a water gate, falling off the west cliff; Clifford's Tower on its motte; the Guildhall; the Merchant Adventurers' Hall; St Mary's Abbey ruins; Ye Olde Starre Inne |
-| **Silverstone** (east) | Silverstone Circuit, 5,891 m | The real outline (open f1-circuits GeoJSON) at 1:6, rotated to fit: 9-wide track, kerbs on the bends, gravel traps and tyre walls, the Wing pit building with team garages and a wing roof, pit lane and wall, start gantry and grid, grandstands (pits straight, Copse, Becketts, Stowe, Club, Luffield), corner boards, race control, motorhomes, helipad |
-| **The Giants' Green** (south) | the default Minecraft players | Steve and Alex, 64 high: the 32-pixel player model at 2 blocks a pixel, each face coloured from the skins; Steve leans on a diamond sword |
-| **The Winter Market** | Nuremberg and Strasbourg Christmas markets | A snow golem 60 high (pumpkin head carved and lit, stick arms), huts, an ice rink, a decorated tree |
-| **Stonehenge** | Stonehenge, about 2500 BC | Full size: 33 m sarsen circle with lintels, the trilithon horseshoe (the Great Trilithon tallest), bluestones, the Altar Stone, the Heel Stone, the henge bank and ditch; ruined as it is now |
-| **White Horse Hill** | the Uffington White Horse, about 1000 BC | The chalk figure, 100 long, cut into the north face of a down so it is seen from the plaza |
-| **The KitPvP Arena** | the Arena di Verona, AD 30 | At 0.6: two storeys of arches in pink and white stone, the "Ala" fragment, the cavea, gates, vomitoria |
+| **York** (west; `york.py` keeps its plan round x -200, `Shifted` moves it 18 east) | the walled city of York | Walls with a wall-walk and four bars (Micklegate, Bootham, Monk, Walmgate with its barbican); the Minster (aisled nave, transepts, crossing tower, west towers, Great East Window, Five Sisters, rose); Micklegate and Stonegate crossing at the market and its cross; Petergate, Goodramgate, Coney Street, Fossgate, Blake Street, Skeldergate, Bishophill, Davygate, Aldwark, Trinity Lane, Toft Green, Tanner Row, Nessgate; the Shambles (jettied houses almost touching overhead); the Ouse with Ouse Bridge, King's Staith and a water gate, falling off the west cliff; Clifford's Tower on its motte; the Guildhall; the Merchant Adventurers' Hall; St Mary's Abbey ruins; Ye Olde Starre Inne |
+| **Silverstone** (east) | Silverstone Circuit, 5,891 m | The real outline (open f1-circuits GeoJSON) at 1:6, rotated to fit, centred at x 166; a fan camp of tents, campfires and a big screen in the infield: 9-wide track, kerbs on the bends, gravel traps and tyre walls, the Wing pit building with team garages and a wing roof, pit lane and wall, start gantry and grid, grandstands (pits straight, Copse, Becketts, Stowe, Club, Luffield), corner boards, race control, motorhomes, helipad |
+| **The colossi** (north of the Spire, facing the spawn) | the default Minecraft players | Steve and Alex at x -38 and 38, z -78, 64 high: the 32-pixel player model at 2 blocks a pixel, each face coloured from the skins; Steve leans on a diamond sword. The lobby's view distance is 10 chunks so they show from the spawn |
+| **The KitPvP Arena** (beside the south avenue, at -80, 172) | the Arena di Verona, AD 30 | At 0.6: two storeys of arches in pink and white stone, the "Ala" fragment, the cavea, gates, vomitoria |
 
 The SkyWars, BedWars and Anarchy islands were moved out beyond the new coast; the Old Well (down to the
 Crystal Cave) stays on its green; the airship moors on the new east cliff.
@@ -27,8 +24,8 @@ Crystal Cave) stays on its green; the airship moors on the new east cliff.
 - Every district registers checkpoints; `reach.py` checks all of them from the spawn, and a final pass
   fills any pit of three cells or fewer (`fill_small_pits`).
 - Lighting: fixtures only where dark (see `minecraft-lighting-design`); the circuit is left unlit.
-- People: market traders, the Dean, the Lord Mayor, a waterman, butchers in the Shambles, marshals and
-  mechanics at Silverstone, Father Christmas, a lanista at the arena; sheep on Salisbury Plain.
+- People: market traders, the Dean, the Lord Mayor, a waterman, butchers in the Shambles, marshals, mechanics
+  and camping fans at Silverstone, a lanista at the arena.
 
 ## The Spire Quarter
 
@@ -46,7 +43,7 @@ it now holds a walking promenade and things to do within about a minute's walk o
 | Plaza benches, promenade | rim of the plaza; a ring round it | click a seat to sit, sneak to stand |
 | Food Court | beside the spawn, x -34..-13, z 20..44 | stalls, vendors, tables with seats (decorative food) |
 | Archery Range | x 34..57, z -25..-13 | bow from a barrel; 10 arrows make a round: gold 10, red 5, blue 3. Only arrows shot from behind the fence count; the bow is taken back at the end of the round or on leaving the range (the fishing rod likewise) |
-| Hedge Maze | x -44..-8, z 62..98 | plate at the gate starts the clock, plate at the centre stops it |
+| Hedge Maze | x -74..-14, z 62..122, 15 x 15 cells | plate at the gate starts the clock, plate at the centre stops it |
 | Fishing Pier | Moonlit Lake | rod from a barrel; catches are counted |
 | Bounce Park | x 8..32, z -58..-36 | slime pools, launch plates, a diving tower |
 | Bandstand | around (-46, 22) | note blocks and a bell anyone can play, seats round it |

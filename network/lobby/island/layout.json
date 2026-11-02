@@ -575,499 +575,443 @@
    "colour": "green"
   },
   {
-   "x": -199.5,
+   "x": -181.5,
    "y": 69,
    "z": 96.5,
    "text": "Ouse Bridge",
    "colour": "white"
   },
   {
-   "x": -229.5,
+   "x": -211.5,
    "y": 68,
    "z": 96.5,
    "text": "River Ouse",
    "colour": "aqua"
   },
   {
-   "x": -169.5,
+   "x": -151.5,
    "y": 69,
    "z": 89.5,
    "text": "King's Staith",
    "colour": "white"
   },
   {
-   "x": -106.5,
+   "x": -88.5,
    "y": 74,
    "z": 40.5,
    "text": "Micklegate Bar",
    "colour": "gold"
   },
   {
-   "x": -199.5,
+   "x": -181.5,
    "y": 74,
    "z": 137.5,
    "text": "Walmgate Bar",
    "colour": "gold"
   },
   {
-   "x": -296.5,
+   "x": -278.5,
    "y": 74,
    "z": 40.5,
    "text": "Monk Bar",
    "colour": "gold"
   },
   {
-   "x": -199.5,
+   "x": -181.5,
    "y": 74,
    "z": -50.5,
    "text": "Bootham Bar",
    "colour": "gold"
   },
   {
-   "x": -199.5,
+   "x": -181.5,
    "y": 69,
    "z": 40.5,
    "text": "Micklegate",
    "colour": "white"
   },
   {
-   "x": -199.5,
+   "x": -181.5,
    "y": 69,
    "z": 43.5,
    "text": "Stonegate",
    "colour": "white"
   },
   {
-   "x": -153.5,
+   "x": -135.5,
    "y": 69,
    "z": -5.5,
    "text": "Petergate",
    "colour": "white"
   },
   {
-   "x": -147.5,
+   "x": -129.5,
    "y": 69,
    "z": -29.5,
    "text": "Goodramgate",
    "colour": "white"
   },
   {
-   "x": -237.5,
+   "x": -219.5,
    "y": 69,
    "z": 26.5,
    "text": "Blake Street",
    "colour": "white"
   },
   {
-   "x": -161.5,
+   "x": -143.5,
    "y": 69,
    "z": 59.5,
    "text": "The Shambles",
    "colour": "white"
   },
   {
-   "x": -147.5,
+   "x": -129.5,
    "y": 69,
    "z": 50.5,
    "text": "Fossgate",
    "colour": "white"
   },
   {
-   "x": -198.5,
+   "x": -180.5,
    "y": 69,
    "z": 78.5,
    "text": "Coney Street",
    "colour": "white"
   },
   {
-   "x": -252.5,
+   "x": -234.5,
    "y": 69,
    "z": 59.5,
    "text": "Bishophill",
    "colour": "white"
   },
   {
-   "x": -233.5,
+   "x": -215.5,
    "y": 69,
    "z": 114.5,
    "text": "Skeldergate",
    "colour": "white"
   },
   {
-   "x": -173.5,
+   "x": -155.5,
    "y": 69,
    "z": -38.5,
    "text": "Davygate",
    "colour": "white"
   },
   {
-   "x": -122.5,
+   "x": -104.5,
    "y": 69,
    "z": -5.5,
    "text": "Aldwark",
    "colour": "white"
   },
   {
-   "x": -248.5,
+   "x": -230.5,
    "y": 69,
    "z": 65.5,
    "text": "Trinity Lane",
    "colour": "white"
   },
   {
-   "x": -289.5,
+   "x": -271.5,
    "y": 69,
    "z": 65.5,
    "text": "Toft Green",
    "colour": "white"
   },
   {
-   "x": -226.5,
+   "x": -208.5,
    "y": 69,
    "z": 127.5,
    "text": "Tanner Row",
    "colour": "white"
   },
   {
-   "x": -189.5,
+   "x": -171.5,
    "y": 69,
    "z": 120.5,
    "text": "Nessgate",
    "colour": "white"
   },
   {
-   "x": -174.5,
+   "x": -156.5,
    "y": 71,
    "z": 18.5,
    "text": "Market Square",
    "colour": "green"
   },
   {
-   "x": -273.5,
+   "x": -255.5,
    "y": 119,
    "z": -9.5,
    "text": "York Minster",
    "colour": "light_purple"
   },
   {
-   "x": -164.5,
+   "x": -146.5,
    "y": 91,
    "z": 120.5,
    "text": "Clifford's Tower",
    "colour": "gold"
   },
   {
-   "x": -234.5,
+   "x": -216.5,
    "y": 80,
    "z": 86.5,
    "text": "Guildhall",
    "colour": "gold"
   },
   {
-   "x": -133.5,
+   "x": -115.5,
    "y": 79,
    "z": 68.5,
    "text": "Merchant Adventurers' Hall",
    "colour": "gold"
   },
   {
-   "x": -273.5,
+   "x": -255.5,
    "y": 83,
    "z": 52.5,
    "text": "St Mary's Abbey (ruins)",
    "colour": "gray"
   },
   {
-   "x": -199.5,
+   "x": -181.5,
    "y": 95,
    "z": 40.5,
    "text": "YORK",
    "colour": "gold"
   },
   {
-   "x": -199.5,
+   "x": -181.5,
    "y": 94,
    "z": 40.5,
    "text": "Eboracum - Jorvik - York",
    "colour": "gray"
   },
   {
-   "x": 210.5,
+   "x": 170.5,
    "y": 77,
    "z": -19.5,
    "text": "SILVERSTONE",
    "colour": "white"
   },
   {
-   "x": 210.5,
+   "x": 170.5,
    "y": 76,
    "z": -19.5,
    "text": "1:6 - the real circuit, 5.9 km, at the lobby's scale",
    "colour": "gray"
   },
   {
-   "x": 192.5,
+   "x": 152.5,
    "y": 89,
    "z": -39.5,
    "text": "The Wing",
    "colour": "aqua"
   },
   {
-   "x": 192.5,
+   "x": 152.5,
    "y": 88,
    "z": -39.5,
    "text": "pits and paddock",
    "colour": "gray"
   },
   {
-   "x": 205.5,
+   "x": 165.5,
    "y": 80,
    "z": -0.5,
    "text": "International Pits Straight Grandstand",
    "colour": "white"
   },
   {
-   "x": 247.5,
+   "x": 207.5,
    "y": 70,
    "z": -37.5,
    "text": "Abbey",
    "colour": "yellow"
   },
   {
-   "x": 291.5,
+   "x": 251.5,
    "y": 70,
    "z": 59.5,
    "text": "Farm",
    "colour": "yellow"
   },
   {
-   "x": 295.5,
+   "x": 255.5,
    "y": 70,
    "z": 67.5,
    "text": "Village",
    "colour": "yellow"
   },
   {
-   "x": 305.5,
-   "y": 71,
+   "x": 265.5,
+   "y": 70,
    "z": 114.5,
    "text": "The Loop",
    "colour": "yellow"
   },
   {
-   "x": 305.5,
-   "y": 71,
+   "x": 265.5,
+   "y": 70,
    "z": 114.5,
    "text": "Aintree",
    "colour": "yellow"
   },
   {
-   "x": 250.5,
+   "x": 210.5,
    "y": 70,
    "z": 245.5,
    "text": "Brooklands",
    "colour": "yellow"
   },
   {
-   "x": 228.5,
-   "y": 71,
+   "x": 188.5,
+   "y": 70,
    "z": 279.5,
    "text": "Luffield",
    "colour": "yellow"
   },
   {
-   "x": 228.5,
-   "y": 71,
+   "x": 188.5,
+   "y": 70,
    "z": 279.5,
    "text": "Woodcote",
    "colour": "yellow"
   },
   {
-   "x": 159.5,
+   "x": 119.5,
    "y": 70,
    "z": 202.5,
    "text": "Copse",
    "colour": "yellow"
   },
   {
-   "x": 112.5,
+   "x": 72.5,
    "y": 70,
    "z": 202.5,
    "text": "Maggotts",
    "colour": "yellow"
   },
   {
-   "x": 163.5,
+   "x": 123.5,
    "y": 70,
    "z": 113.5,
    "text": "Becketts",
    "colour": "yellow"
   },
   {
-   "x": 163.5,
+   "x": 123.5,
    "y": 70,
    "z": 113.5,
    "text": "Chapel",
    "colour": "yellow"
   },
   {
-   "x": 158.5,
+   "x": 118.5,
    "y": 70,
    "z": 60.5,
    "text": "Club",
    "colour": "yellow"
   },
   {
-   "x": 186.5,
+   "x": 146.5,
    "y": 80,
    "z": 218.5,
    "text": "Copse Grandstand",
    "colour": "white"
   },
   {
-   "x": 135.5,
+   "x": 95.5,
    "y": 80,
    "z": 153.5,
    "text": "Becketts Grandstand",
    "colour": "white"
   },
   {
-   "x": 242.5,
+   "x": 202.5,
    "y": 80,
    "z": 115.5,
    "text": "Stowe Grandstand",
    "colour": "white"
   },
   {
-   "x": 182.5,
+   "x": 142.5,
    "y": 80,
    "z": 53.5,
    "text": "Club Grandstand",
    "colour": "white"
   },
   {
-   "x": 266.5,
+   "x": 226.5,
    "y": 80,
    "z": 207.5,
    "text": "Luffield Grandstand",
    "colour": "white"
   },
   {
-   "x": 125.5,
+   "x": 85.5,
    "y": 89,
    "z": -5.5,
    "text": "Race Control",
    "colour": "red"
   },
   {
-   "x": 289.5,
-   "y": 68,
+   "x": 249.5,
+   "y": 67,
    "z": -20.5,
    "text": "Helipad",
    "colour": "gray"
   },
   {
-   "x": -27.5,
+   "x": -37.5,
    "y": 136,
-   "z": 220.5,
+   "z": -77.5,
    "text": "Steve",
    "colour": "aqua"
   },
   {
-   "x": -27.5,
+   "x": -37.5,
    "y": 68,
-   "z": 208.5,
+   "z": -66.5,
    "text": "Steve, 64 blocks high",
    "colour": "gray"
   },
   {
-   "x": 28.5,
+   "x": 38.5,
    "y": 136,
-   "z": 220.5,
+   "z": -77.5,
    "text": "Alex",
    "colour": "gold"
   },
   {
-   "x": 28.5,
+   "x": 38.5,
    "y": 68,
-   "z": 208.5,
+   "z": -66.5,
    "text": "Alex, 64 blocks high",
    "colour": "gray"
   },
   {
-   "x": 0.5,
-   "y": 70,
-   "z": 200.5,
-   "text": "The Giants' Green",
-   "colour": "gold"
-  },
-  {
-   "x": -39.5,
-   "y": 130,
-   "z": 162.5,
-   "text": "The Snow Golem",
-   "colour": "white"
-  },
-  {
-   "x": -59.5,
-   "y": 68,
-   "z": 133.5,
-   "text": "Ice Rink",
-   "colour": "aqua"
-  },
-  {
-   "x": -39.5,
-   "y": 72,
-   "z": 120.5,
-   "text": "Winter Market",
-   "colour": "aqua"
-  },
-  {
-   "x": -94.5,
-   "y": 76,
-   "z": 300.5,
-   "text": "Stonehenge",
-   "colour": "gold"
-  },
-  {
-   "x": -94.5,
-   "y": 75,
-   "z": 300.5,
-   "text": "full size: raised about 2500 BC",
-   "colour": "gray"
-  },
-  {
-   "x": 60.5,
-   "y": 104,
-   "z": 296.5,
-   "text": "The Uffington White Horse",
-   "colour": "white"
-  },
-  {
-   "x": 60.5,
-   "y": 103,
-   "z": 296.5,
-   "text": "chalk, about 1000 BC",
-   "colour": "gray"
-  },
-  {
-   "x": -194.5,
+   "x": -79.5,
    "y": 79,
-   "z": 203.5,
+   "z": 145.5,
    "text": "The Emperor's Box",
    "colour": "light_purple"
   },
   {
-   "x": -194.5,
+   "x": -79.5,
    "y": 98,
-   "z": 230.5,
+   "z": 172.5,
    "text": "KitPvP Arena",
    "colour": "red"
   },
   {
-   "x": -194.5,
+   "x": -79.5,
    "y": 97,
-   "z": 230.5,
+   "z": 172.5,
    "text": "after the Arena di Verona, AD 30",
    "colour": "gray"
   },
@@ -1107,7 +1051,7 @@
    "colour": "gold"
   },
   {
-   "x": 134.5,
+   "x": 94.5,
    "y": 68,
    "z": 15.5,
    "text": "Silverstone - follow the track to the start line",
@@ -1135,14 +1079,14 @@
    "colour": "gray"
   },
   {
-   "x": -25.5,
+   "x": -43.5,
    "y": 71,
    "z": 62.5,
    "text": "Hedge Maze",
    "colour": "green"
   },
   {
-   "x": -25.5,
+   "x": -43.5,
    "y": 70.5,
    "z": 62.5,
    "text": "Step on the plate to start the clock",
@@ -1261,6 +1205,13 @@
    "colour": "yellow"
   },
   {
+   "x": 165.5,
+   "y": 77,
+   "z": 152.5,
+   "text": "Fan Camp",
+   "colour": "gold"
+  },
+  {
    "x": 9.5,
    "y": 79,
    "z": 56.5,
@@ -1278,7 +1229,7 @@
  "mobs": [
   {
    "type": "villager",
-   "x": -185.5,
+   "x": -167.5,
    "y": 66,
    "z": 89.5,
    "yaw": 0,
@@ -1289,7 +1240,7 @@
   },
   {
    "type": "iron_golem",
-   "x": -92.5,
+   "x": -74.5,
    "y": 66,
    "z": 36.5,
    "yaw": 0,
@@ -1297,7 +1248,7 @@
   },
   {
    "type": "iron_golem",
-   "x": -196.5,
+   "x": -178.5,
    "y": 66,
    "z": 150.5,
    "yaw": 0,
@@ -1305,7 +1256,7 @@
   },
   {
    "type": "iron_golem",
-   "x": -310.5,
+   "x": -292.5,
    "y": 66,
    "z": 44.5,
    "yaw": 0,
@@ -1313,7 +1264,7 @@
   },
   {
    "type": "iron_golem",
-   "x": -203.5,
+   "x": -185.5,
    "y": 66,
    "z": -64.5,
    "yaw": 0,
@@ -1321,7 +1272,7 @@
   },
   {
    "type": "villager",
-   "x": -189.5,
+   "x": -171.5,
    "y": 66,
    "z": 9.5,
    "yaw": 0,
@@ -1331,7 +1282,7 @@
   },
   {
    "type": "villager",
-   "x": -189.5,
+   "x": -171.5,
    "y": 66,
    "z": 27.5,
    "yaw": 180,
@@ -1341,7 +1292,7 @@
   },
   {
    "type": "villager",
-   "x": -181.5,
+   "x": -163.5,
    "y": 66,
    "z": 9.5,
    "yaw": 0,
@@ -1351,7 +1302,7 @@
   },
   {
    "type": "villager",
-   "x": -181.5,
+   "x": -163.5,
    "y": 66,
    "z": 27.5,
    "yaw": 180,
@@ -1361,7 +1312,7 @@
   },
   {
    "type": "villager",
-   "x": -173.5,
+   "x": -155.5,
    "y": 66,
    "z": 9.5,
    "yaw": 0,
@@ -1371,7 +1322,7 @@
   },
   {
    "type": "villager",
-   "x": -173.5,
+   "x": -155.5,
    "y": 66,
    "z": 27.5,
    "yaw": 180,
@@ -1381,7 +1332,7 @@
   },
   {
    "type": "villager",
-   "x": -165.5,
+   "x": -147.5,
    "y": 66,
    "z": 9.5,
    "yaw": 0,
@@ -1391,7 +1342,7 @@
   },
   {
    "type": "villager",
-   "x": -165.5,
+   "x": -147.5,
    "y": 66,
    "z": 27.5,
    "yaw": 180,
@@ -1401,7 +1352,7 @@
   },
   {
    "type": "villager",
-   "x": -211.5,
+   "x": -193.5,
    "y": 66,
    "z": -9.5,
    "yaw": 90,
@@ -1412,7 +1363,7 @@
   },
   {
    "type": "villager",
-   "x": -230.5,
+   "x": -212.5,
    "y": 67,
    "z": 85.5,
    "yaw": 0,
@@ -1423,29 +1374,29 @@
   },
   {
    "type": "villager",
+   "x": -159.5,
+   "y": 66,
+   "z": 61.5,
+   "yaw": 0,
+   "name": "Butcher",
+   "profession": "butcher",
+   "greeting": "Best mutton in York! The Shambles has been butchers' row since the Domesday Book.",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": -142.5,
+   "y": 66,
+   "z": 61.5,
+   "yaw": 0,
+   "name": "Butcher",
+   "profession": "butcher",
+   "greeting": "Best mutton in York! The Shambles has been butchers' row since the Domesday Book.",
+   "still": true
+  },
+  {
+   "type": "villager",
    "x": -177.5,
-   "y": 66,
-   "z": 61.5,
-   "yaw": 0,
-   "name": "Butcher",
-   "profession": "butcher",
-   "greeting": "Best mutton in York! The Shambles has been butchers' row since the Domesday Book.",
-   "still": true
-  },
-  {
-   "type": "villager",
-   "x": -160.5,
-   "y": 66,
-   "z": 61.5,
-   "yaw": 0,
-   "name": "Butcher",
-   "profession": "butcher",
-   "greeting": "Best mutton in York! The Shambles has been butchers' row since the Domesday Book.",
-   "still": true
-  },
-  {
-   "type": "villager",
-   "x": -195.5,
    "y": 66,
    "z": 36.5,
    "yaw": 0,
@@ -1456,7 +1407,7 @@
   },
   {
    "type": "villager",
-   "x": -159.5,
+   "x": -141.5,
    "y": 66,
    "z": 46.5,
    "yaw": 0,
@@ -1467,7 +1418,7 @@
   },
   {
    "type": "villager",
-   "x": -105.5,
+   "x": -87.5,
    "y": 66,
    "z": 46.5,
    "yaw": 0,
@@ -1478,42 +1429,42 @@
   },
   {
    "type": "cat",
-   "x": -179.5,
+   "x": -161.5,
    "y": 66,
    "z": 20.5,
    "yaw": 0
   },
   {
    "type": "cat",
-   "x": -230.5,
+   "x": -212.5,
    "y": 66,
    "z": 59.5,
    "yaw": 0
   },
   {
    "type": "cat",
-   "x": -169.5,
+   "x": -151.5,
    "y": 66,
    "z": 70.5,
    "yaw": 0
   },
   {
    "type": "cat",
-   "x": -215.5,
+   "x": -196.5,
    "y": 66,
-   "z": 29.5,
+   "z": 30.5,
    "yaw": 0
   },
   {
    "type": "cat",
-   "x": -139.5,
+   "x": -122.5,
    "y": 66,
-   "z": -19.5,
+   "z": -20.5,
    "yaw": 0
   },
   {
    "type": "villager",
-   "x": 141.5,
+   "x": 101.5,
    "y": 65,
    "z": -16.5,
    "yaw": 0,
@@ -1523,7 +1474,7 @@
   },
   {
    "type": "villager",
-   "x": 155.5,
+   "x": 115.5,
    "y": 65,
    "z": -24.5,
    "yaw": 0,
@@ -1533,7 +1484,7 @@
   },
   {
    "type": "villager",
-   "x": 166.5,
+   "x": 126.5,
    "y": 65,
    "z": -27.5,
    "yaw": 0,
@@ -1543,7 +1494,7 @@
   },
   {
    "type": "villager",
-   "x": 176.5,
+   "x": 136.5,
    "y": 65,
    "z": -30.5,
    "yaw": 0,
@@ -1553,7 +1504,7 @@
   },
   {
    "type": "villager",
-   "x": 186.5,
+   "x": 146.5,
    "y": 65,
    "z": -32.5,
    "yaw": 0,
@@ -1563,7 +1514,7 @@
   },
   {
    "type": "villager",
-   "x": 195.5,
+   "x": 155.5,
    "y": 65,
    "z": -35.5,
    "yaw": 0,
@@ -1573,7 +1524,7 @@
   },
   {
    "type": "villager",
-   "x": 205.5,
+   "x": 165.5,
    "y": 65,
    "z": -37.5,
    "yaw": 0,
@@ -1583,7 +1534,7 @@
   },
   {
    "type": "villager",
-   "x": 215.5,
+   "x": 175.5,
    "y": 65,
    "z": -39.5,
    "yaw": 0,
@@ -1593,7 +1544,7 @@
   },
   {
    "type": "villager",
-   "x": 226.5,
+   "x": 186.5,
    "y": 65,
    "z": -42.5,
    "yaw": 0,
@@ -1603,7 +1554,7 @@
   },
   {
    "type": "villager",
-   "x": 246.5,
+   "x": 206.5,
    "y": 65,
    "z": -40.5,
    "yaw": 0,
@@ -1613,7 +1564,7 @@
   },
   {
    "type": "villager",
-   "x": 146.5,
+   "x": 106.5,
    "y": 77,
    "z": -17.5,
    "yaw": 0,
@@ -1624,58 +1575,8 @@
   },
   {
    "type": "villager",
-   "x": 186.5,
-   "y": 70.5,
-   "z": 5.5,
-   "yaw": 166,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 186.5,
-   "y": 65.5,
-   "z": 0.5,
-   "yaw": 166,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 188.5,
-   "y": 65.5,
-   "z": 0.5,
-   "yaw": 166,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 190.5,
-   "y": 69.5,
-   "z": 3.5,
-   "yaw": 166,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 198.5,
+   "x": 146.5,
    "y": 66.5,
-   "z": -1.5,
-   "yaw": 166,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 199.5,
-   "y": 69.5,
    "z": 1.5,
    "yaw": 166,
    "still": true,
@@ -1684,19 +1585,9 @@
   },
   {
    "type": "villager",
-   "x": 202.5,
-   "y": 67.5,
-   "z": -1.5,
-   "yaw": 166,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 211.5,
+   "x": 148.5,
    "y": 66.5,
-   "z": -4.5,
+   "z": 1.5,
    "yaw": 166,
    "still": true,
    "seated": true,
@@ -1704,9 +1595,9 @@
   },
   {
    "type": "villager",
-   "x": 214.5,
+   "x": 151.5,
    "y": 70.5,
-   "z": -1.5,
+   "z": 4.5,
    "yaw": 166,
    "still": true,
    "seated": true,
@@ -1714,18 +1605,118 @@
   },
   {
    "type": "villager",
-   "x": 214.5,
-   "y": 65.5,
-   "z": -6.5,
-   "yaw": 166,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 216.5,
+   "x": 154.5,
    "y": 67.5,
+   "z": 0.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 156.5,
+   "y": 68.5,
+   "z": 1.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 158.5,
+   "y": 70.5,
+   "z": 2.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 159.5,
+   "y": 70.5,
+   "z": 2.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 160.5,
+   "y": 70.5,
+   "z": 2.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 161.5,
+   "y": 65.5,
+   "z": -3.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 162.5,
+   "y": 69.5,
+   "z": 0.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 162.5,
+   "y": 66.5,
+   "z": -2.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 163.5,
+   "y": 68.5,
+   "z": -0.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 165.5,
+   "y": 66.5,
+   "z": -3.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 167.5,
+   "y": 69.5,
+   "z": -0.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 168.5,
+   "y": 65.5,
    "z": -4.5,
    "yaw": 166,
    "still": true,
@@ -1734,7 +1725,17 @@
   },
   {
    "type": "villager",
-   "x": 217.5,
+   "x": 172.5,
+   "y": 70.5,
+   "z": -0.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 175.5,
    "y": 69.5,
    "z": -2.5,
    "yaw": 166,
@@ -1744,9 +1745,9 @@
   },
   {
    "type": "villager",
-   "x": 217.5,
-   "y": 70.5,
-   "z": -1.5,
+   "x": 178.5,
+   "y": 65.5,
+   "z": -7.5,
    "yaw": 166,
    "still": true,
    "seated": true,
@@ -1754,59 +1755,39 @@
   },
   {
    "type": "villager",
-   "x": 218.5,
+   "x": 181.5,
+   "y": 69.5,
+   "z": -3.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 182.5,
+   "y": 65.5,
+   "z": -8.5,
+   "yaw": 166,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 157.5,
    "y": 67.5,
-   "z": -5.5,
-   "yaw": 166,
+   "z": 228.5,
+   "yaw": 42,
    "still": true,
    "seated": true,
    "profession": "fan"
   },
   {
    "type": "villager",
-   "x": 220.5,
-   "y": 66.5,
-   "z": -6.5,
-   "yaw": 166,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 220.5,
+   "x": 155.5,
    "y": 67.5,
-   "z": -5.5,
-   "yaw": 166,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 224.5,
-   "y": 68.5,
-   "z": -5.5,
-   "yaw": 167,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 197.5,
-   "y": 70.5,
-   "z": 224.5,
-   "yaw": 41,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 195.5,
-   "y": 68.5,
-   "z": 225.5,
+   "z": 226.5,
    "yaw": 40,
    "still": true,
    "seated": true,
@@ -1814,29 +1795,29 @@
   },
   {
    "type": "villager",
-   "x": 188.5,
+   "x": 152.5,
+   "y": 68.5,
+   "z": 223.5,
+   "yaw": 39,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 150.5,
    "y": 65.5,
-   "z": 224.5,
-   "yaw": 37,
+   "z": 225.5,
+   "yaw": 38,
    "still": true,
    "seated": true,
    "profession": "fan"
   },
   {
    "type": "villager",
-   "x": 190.5,
-   "y": 69.5,
-   "z": 220.5,
-   "yaw": 37,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 188.5,
+   "x": 150.5,
    "y": 67.5,
-   "z": 221.5,
+   "z": 222.5,
    "yaw": 37,
    "still": true,
    "seated": true,
@@ -1844,27 +1825,7 @@
   },
   {
    "type": "villager",
-   "x": 187.5,
-   "y": 67.5,
-   "z": 220.5,
-   "yaw": 37,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 186.5,
-   "y": 67.5,
-   "z": 219.5,
-   "yaw": 37,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 185.5,
+   "x": 145.5,
    "y": 69.5,
    "z": 216.5,
    "yaw": 39,
@@ -1874,9 +1835,29 @@
   },
   {
    "type": "villager",
-   "x": 180.5,
+   "x": 143.5,
    "y": 66.5,
-   "z": 216.5,
+   "z": 218.5,
+   "yaw": 39,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 144.5,
+   "y": 68.5,
+   "z": 217.5,
+   "yaw": 39,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 142.5,
+   "y": 69.5,
+   "z": 214.5,
    "yaw": 40,
    "still": true,
    "seated": true,
@@ -1884,29 +1865,9 @@
   },
   {
    "type": "villager",
-   "x": 179.5,
-   "y": 69.5,
-   "z": 211.5,
-   "yaw": 41,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 177.5,
-   "y": 68.5,
-   "z": 211.5,
-   "yaw": 41,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 174.5,
+   "x": 136.5,
    "y": 65.5,
-   "z": 212.5,
+   "z": 214.5,
    "yaw": 41,
    "still": true,
    "seated": true,
@@ -1914,9 +1875,9 @@
   },
   {
    "type": "villager",
-   "x": 177.5,
-   "y": 70.5,
-   "z": 208.5,
+   "x": 135.5,
+   "y": 65.5,
+   "z": 213.5,
    "yaw": 41,
    "still": true,
    "seated": true,
@@ -1924,9 +1885,19 @@
   },
   {
    "type": "villager",
-   "x": 128.5,
+   "x": 138.5,
    "y": 70.5,
-   "z": 161.5,
+   "z": 209.5,
+   "yaw": 41,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 87.5,
+   "y": 69.5,
+   "z": 165.5,
    "yaw": -61,
    "still": true,
    "seated": true,
@@ -1934,8 +1905,18 @@
   },
   {
    "type": "villager",
-   "x": 133.5,
-   "y": 65.5,
+   "x": 88.5,
+   "y": 69.5,
+   "z": 164.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 88.5,
+   "y": 69.5,
    "z": 163.5,
    "yaw": -61,
    "still": true,
@@ -1944,9 +1925,9 @@
   },
   {
    "type": "villager",
-   "x": 136.5,
+   "x": 93.5,
    "y": 66.5,
-   "z": 156.5,
+   "z": 161.5,
    "yaw": -61,
    "still": true,
    "seated": true,
@@ -1954,8 +1935,48 @@
   },
   {
    "type": "villager",
-   "x": 137.5,
+   "x": 94.5,
    "y": 65.5,
+   "z": 161.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 92.5,
+   "y": 68.5,
+   "z": 158.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 90.5,
+   "y": 70.5,
+   "z": 157.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 92.5,
+   "y": 69.5,
+   "z": 157.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 93.5,
+   "y": 68.5,
    "z": 156.5,
    "yaw": -61,
    "still": true,
@@ -1964,9 +1985,9 @@
   },
   {
    "type": "villager",
-   "x": 135.5,
-   "y": 68.5,
-   "z": 153.5,
+   "x": 95.5,
+   "y": 67.5,
+   "z": 156.5,
    "yaw": -61,
    "still": true,
    "seated": true,
@@ -1974,9 +1995,9 @@
   },
   {
    "type": "villager",
-   "x": 136.5,
+   "x": 94.5,
    "y": 68.5,
-   "z": 152.5,
+   "z": 154.5,
    "yaw": -61,
    "still": true,
    "seated": true,
@@ -1984,8 +2005,8 @@
   },
   {
    "type": "villager",
-   "x": 135.5,
-   "y": 69.5,
+   "x": 96.5,
+   "y": 68.5,
    "z": 151.5,
    "yaw": -61,
    "still": true,
@@ -1994,18 +2015,8 @@
   },
   {
    "type": "villager",
-   "x": 139.5,
+   "x": 100.5,
    "y": 66.5,
-   "z": 150.5,
-   "yaw": -61,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 138.5,
-   "y": 68.5,
    "z": 148.5,
    "yaw": -61,
    "still": true,
@@ -2014,9 +2025,9 @@
   },
   {
    "type": "villager",
-   "x": 139.5,
-   "y": 70.5,
-   "z": 142.5,
+   "x": 101.5,
+   "y": 67.5,
+   "z": 145.5,
    "yaw": -61,
    "still": true,
    "seated": true,
@@ -2024,50 +2035,20 @@
   },
   {
    "type": "villager",
-   "x": 141.5,
+   "x": 103.5,
+   "y": 67.5,
+   "z": 141.5,
+   "yaw": -61,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 102.5,
    "y": 68.5,
-   "z": 142.5,
+   "z": 141.5,
    "yaw": -61,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 144.5,
-   "y": 65.5,
-   "z": 142.5,
-   "yaw": -61,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 230.5,
-   "y": 65.5,
-   "z": 124.5,
-   "yaw": 133,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 234.5,
-   "y": 70.5,
-   "z": 126.5,
-   "yaw": 133,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 233.5,
-   "y": 68.5,
-   "z": 124.5,
-   "yaw": 133,
    "still": true,
    "seated": true,
    "profession": "fan"
@@ -2075,6 +2056,36 @@
   {
    "type": "villager",
    "x": 192.5,
+   "y": 67.5,
+   "z": 124.5,
+   "yaw": 133,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 195.5,
+   "y": 65.5,
+   "z": 118.5,
+   "yaw": 133,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 196.5,
+   "y": 66.5,
+   "z": 119.5,
+   "yaw": 133,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 152.5,
    "y": 69.5,
    "z": 61.5,
    "yaw": -147,
@@ -2084,19 +2095,9 @@
   },
   {
    "type": "villager",
-   "x": 190.5,
-   "y": 69.5,
-   "z": 60.5,
-   "yaw": -147,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 187.5,
+   "x": 150.5,
    "y": 70.5,
-   "z": 59.5,
+   "z": 61.5,
    "yaw": -147,
    "still": true,
    "seated": true,
@@ -2104,9 +2105,9 @@
   },
   {
    "type": "villager",
-   "x": 189.5,
-   "y": 65.5,
-   "z": 54.5,
+   "x": 145.5,
+   "y": 66.5,
+   "z": 53.5,
    "yaw": -147,
    "still": true,
    "seated": true,
@@ -2114,9 +2115,9 @@
   },
   {
    "type": "villager",
-   "x": 182.5,
+   "x": 141.5,
    "y": 70.5,
-   "z": 56.5,
+   "z": 55.5,
    "yaw": -147,
    "still": true,
    "seated": true,
@@ -2124,8 +2125,8 @@
   },
   {
    "type": "villager",
-   "x": 184.5,
-   "y": 65.5,
+   "x": 140.5,
+   "y": 67.5,
    "z": 51.5,
    "yaw": -147,
    "still": true,
@@ -2134,7 +2135,7 @@
   },
   {
    "type": "villager",
-   "x": 179.5,
+   "x": 138.5,
    "y": 70.5,
    "z": 53.5,
    "yaw": -147,
@@ -2144,8 +2145,8 @@
   },
   {
    "type": "villager",
-   "x": 177.5,
-   "y": 67.5,
+   "x": 139.5,
+   "y": 66.5,
    "z": 49.5,
    "yaw": -147,
    "still": true,
@@ -2154,98 +2155,128 @@
   },
   {
    "type": "villager",
-   "x": 268.5,
+   "x": 137.5,
    "y": 66.5,
-   "z": 194.5,
-   "yaw": 110,
+   "z": 48.5,
+   "yaw": -147,
    "still": true,
    "seated": true,
    "profession": "fan"
   },
   {
    "type": "villager",
-   "x": 271.5,
-   "y": 70.5,
-   "z": 199.5,
-   "yaw": 110,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 270.5,
-   "y": 70.5,
-   "z": 202.5,
-   "yaw": 110,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 268.5,
+   "x": 133.5,
    "y": 69.5,
-   "z": 204.5,
-   "yaw": 110,
+   "z": 48.5,
+   "yaw": -147,
    "still": true,
    "seated": true,
    "profession": "fan"
   },
   {
    "type": "villager",
-   "x": 269.5,
-   "y": 70.5,
-   "z": 204.5,
-   "yaw": 110,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 265.5,
+   "x": 132.5,
    "y": 66.5,
-   "z": 204.5,
-   "yaw": 110,
+   "z": 44.5,
+   "yaw": -147,
    "still": true,
    "seated": true,
    "profession": "fan"
   },
   {
    "type": "villager",
-   "x": 264.5,
-   "y": 66.5,
-   "z": 205.5,
-   "yaw": 110,
+   "x": 131.5,
+   "y": 65.5,
+   "z": 42.5,
+   "yaw": -147,
    "still": true,
    "seated": true,
    "profession": "fan"
   },
   {
    "type": "villager",
-   "x": 266.5,
-   "y": 68.5,
-   "z": 207.5,
-   "yaw": 110,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 264.5,
-   "y": 66.5,
-   "z": 207.5,
-   "yaw": 110,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 263.5,
+   "x": 229.5,
    "y": 67.5,
+   "z": 195.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 226.5,
+   "y": 65.5,
+   "z": 196.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 229.5,
+   "y": 69.5,
+   "z": 200.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 229.5,
+   "y": 69.5,
+   "z": 201.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 228.5,
+   "y": 68.5,
+   "z": 201.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 226.5,
+   "y": 67.5,
+   "z": 203.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 222.5,
+   "y": 65.5,
+   "z": 208.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 223.5,
+   "y": 66.5,
+   "z": 209.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 225.5,
+   "y": 69.5,
    "z": 211.5,
    "yaw": 110,
    "still": true,
@@ -2254,7 +2285,7 @@
   },
   {
    "type": "villager",
-   "x": 261.5,
+   "x": 221.5,
    "y": 65.5,
    "z": 212.5,
    "yaw": 110,
@@ -2264,48 +2295,28 @@
   },
   {
    "type": "villager",
-   "x": 262.5,
-   "y": 67.5,
-   "z": 214.5,
-   "yaw": 110,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 263.5,
-   "y": 68.5,
-   "z": 215.5,
-   "yaw": 110,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 262.5,
-   "y": 67.5,
-   "z": 215.5,
-   "yaw": 110,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 261.5,
-   "y": 67.5,
-   "z": 216.5,
-   "yaw": 110,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 263.5,
+   "x": 224.5,
    "y": 70.5,
+   "z": 218.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 218.5,
+   "y": 65.5,
+   "z": 219.5,
+   "yaw": 110,
+   "still": true,
+   "seated": true,
+   "profession": "fan"
+  },
+  {
+   "type": "villager",
+   "x": 221.5,
+   "y": 68.5,
    "z": 221.5,
    "yaw": 110,
    "still": true,
@@ -2314,18 +2325,8 @@
   },
   {
    "type": "villager",
-   "x": 259.5,
+   "x": 219.5,
    "y": 66.5,
-   "z": 220.5,
-   "yaw": 110,
-   "still": true,
-   "seated": true,
-   "profession": "fan"
-  },
-  {
-   "type": "villager",
-   "x": 262.5,
-   "y": 69.5,
    "z": 221.5,
    "yaw": 110,
    "still": true,
@@ -2334,7 +2335,7 @@
   },
   {
    "type": "villager",
-   "x": 126.5,
+   "x": 86.5,
    "y": 82,
    "z": -5.5,
    "yaw": 0,
@@ -2345,7 +2346,7 @@
   },
   {
    "type": "villager",
-   "x": 156.5,
+   "x": 116.5,
    "y": 65,
    "z": 12.5,
    "yaw": 0,
@@ -2355,7 +2356,7 @@
   },
   {
    "type": "villager",
-   "x": 165.5,
+   "x": 125.5,
    "y": 65,
    "z": 4.5,
    "yaw": 0,
@@ -2365,7 +2366,7 @@
   },
   {
    "type": "villager",
-   "x": 181.5,
+   "x": 141.5,
    "y": 65,
    "z": 0.5,
    "yaw": 0,
@@ -2375,7 +2376,7 @@
   },
   {
    "type": "villager",
-   "x": 198.5,
+   "x": 158.5,
    "y": 65,
    "z": -4.5,
    "yaw": 0,
@@ -2385,7 +2386,7 @@
   },
   {
    "type": "villager",
-   "x": 215.5,
+   "x": 175.5,
    "y": 65,
    "z": -8.5,
    "yaw": 0,
@@ -2395,7 +2396,7 @@
   },
   {
    "type": "villager",
-   "x": 231.5,
+   "x": 191.5,
    "y": 65,
    "z": -12.5,
    "yaw": 0,
@@ -2405,182 +2406,9 @@
   },
   {
    "type": "villager",
-   "x": -12.5,
-   "y": 66,
-   "z": 140.5,
-   "yaw": 0,
-   "name": "Stallholder",
-   "profession": "farmer",
-   "still": true
-  },
-  {
-   "type": "villager",
-   "x": -16.5,
-   "y": 66,
-   "z": 155.5,
-   "yaw": 0,
-   "name": "Stallholder",
-   "profession": "cleric",
-   "still": true
-  },
-  {
-   "type": "villager",
-   "x": -62.5,
-   "y": 66,
-   "z": 155.5,
-   "yaw": 0,
-   "name": "Stallholder",
-   "profession": "shepherd",
-   "still": true
-  },
-  {
-   "type": "villager",
-   "x": -66.5,
-   "y": 66,
-   "z": 140.5,
-   "yaw": 0,
-   "name": "Stallholder",
-   "profession": "butcher",
-   "still": true
-  },
-  {
-   "type": "villager",
-   "x": -65.5,
-   "y": 65,
-   "z": 128.5,
-   "yaw": 0,
-   "name": "Stallholder",
-   "profession": "farmer",
-   "still": true
-  },
-  {
-   "type": "villager",
-   "x": -54.5,
-   "y": 66,
-   "z": 117.5,
-   "yaw": 0,
-   "name": "Stallholder",
-   "profession": "cleric",
-   "still": true
-  },
-  {
-   "type": "villager",
-   "x": -39.5,
-   "y": 66,
-   "z": 113.5,
-   "yaw": 0,
-   "name": "Stallholder",
-   "profession": "shepherd",
-   "still": true
-  },
-  {
-   "type": "villager",
-   "x": -24.5,
-   "y": 66,
-   "z": 117.5,
-   "yaw": 0,
-   "name": "Stallholder",
-   "profession": "butcher",
-   "still": true
-  },
-  {
-   "type": "villager",
-   "x": -13.5,
-   "y": 66,
-   "z": 128.5,
-   "yaw": 0,
-   "name": "Stallholder",
-   "profession": "farmer",
-   "still": true
-  },
-  {
-   "type": "villager",
-   "x": -35.5,
-   "y": 66,
-   "z": 138.5,
-   "yaw": 0,
-   "name": "Father Christmas",
-   "profession": "cleric",
-   "greeting": "Ho ho ho! Mulled cider by the tree, skates by the rink, and mind the giant snowman.",
-   "still": true
-  },
-  {
-   "type": "fox",
-   "x": -44.5,
-   "y": 66,
-   "z": 147.5,
-   "yaw": 0
-  },
-  {
-   "type": "fox",
-   "x": -43.5,
-   "y": 66,
-   "z": 145.5,
-   "yaw": 0
-  },
-  {
-   "type": "sheep",
-   "x": -124.5,
-   "y": 66,
-   "z": 327.5,
-   "yaw": 0
-  },
-  {
-   "type": "sheep",
-   "x": -130.5,
-   "y": 66,
-   "z": 316.5,
-   "yaw": 0
-  },
-  {
-   "type": "sheep",
-   "x": -132.5,
-   "y": 66,
-   "z": 316.5,
-   "yaw": 0,
-   "baby": true
-  },
-  {
-   "type": "sheep",
-   "x": -119.5,
-   "y": 66,
-   "z": 317.5,
-   "yaw": 0
-  },
-  {
-   "type": "sheep",
-   "x": -131.5,
-   "y": 66,
-   "z": 325.5,
-   "yaw": 0
-  },
-  {
-   "type": "sheep",
-   "x": -122.5,
-   "y": 66,
-   "z": 328.5,
-   "yaw": 0,
-   "baby": true
-  },
-  {
-   "type": "sheep",
-   "x": -125.5,
-   "y": 66,
-   "z": 323.5,
-   "yaw": 0
-  },
-  {
-   "type": "sheep",
-   "x": -116.5,
-   "y": 66,
-   "z": 327.5,
-   "yaw": 0
-  },
-  {
-   "type": "villager",
-   "x": -194.5,
+   "x": -79.5,
    "y": 72.5,
-   "z": 202.5,
+   "z": 144.5,
    "yaw": 0,
    "still": true,
    "seated": true,
@@ -2588,9 +2416,9 @@
   },
   {
    "type": "villager",
-   "x": -235.5,
+   "x": -120.5,
    "y": 78.5,
-   "z": 229.5,
+   "z": 171.5,
    "yaw": -89,
    "still": true,
    "seated": true,
@@ -2598,9 +2426,9 @@
   },
   {
    "type": "villager",
-   "x": -235.5,
+   "x": -120.5,
    "y": 78.5,
-   "z": 232.5,
+   "z": 174.5,
    "yaw": -93,
    "still": true,
    "seated": true,
@@ -2608,9 +2436,9 @@
   },
   {
    "type": "villager",
-   "x": -234.5,
+   "x": -119.5,
    "y": 77.5,
-   "z": 230.5,
+   "z": 172.5,
    "yaw": -90,
    "still": true,
    "seated": true,
@@ -2618,9 +2446,9 @@
   },
   {
    "type": "villager",
-   "x": -233.5,
+   "x": -118.5,
    "y": 76.5,
-   "z": 232.5,
+   "z": 174.5,
    "yaw": -93,
    "still": true,
    "seated": true,
@@ -2628,9 +2456,9 @@
   },
   {
    "type": "villager",
-   "x": -231.5,
+   "x": -116.5,
    "y": 75.5,
-   "z": 232.5,
+   "z": 174.5,
    "yaw": -93,
    "still": true,
    "seated": true,
@@ -2638,9 +2466,9 @@
   },
   {
    "type": "villager",
-   "x": -231.5,
+   "x": -116.5,
    "y": 76.5,
-   "z": 241.5,
+   "z": 183.5,
    "yaw": -107,
    "still": true,
    "seated": true,
@@ -2648,9 +2476,9 @@
   },
   {
    "type": "villager",
-   "x": -230.5,
+   "x": -115.5,
    "y": 74.5,
-   "z": 228.5,
+   "z": 170.5,
    "yaw": -87,
    "still": true,
    "seated": true,
@@ -2658,9 +2486,9 @@
   },
   {
    "type": "villager",
-   "x": -229.5,
+   "x": -114.5,
    "y": 73.5,
-   "z": 229.5,
+   "z": 171.5,
    "yaw": -88,
    "still": true,
    "seated": true,
@@ -2668,9 +2496,9 @@
   },
   {
    "type": "villager",
-   "x": -229.5,
+   "x": -114.5,
    "y": 73.5,
-   "z": 233.5,
+   "z": 175.5,
    "yaw": -95,
    "still": true,
    "seated": true,
@@ -2678,9 +2506,9 @@
   },
   {
    "type": "villager",
-   "x": -229.5,
+   "x": -114.5,
    "y": 74.5,
-   "z": 236.5,
+   "z": 178.5,
    "yaw": -100,
    "still": true,
    "seated": true,
@@ -2688,9 +2516,9 @@
   },
   {
    "type": "villager",
-   "x": -229.5,
+   "x": -114.5,
    "y": 74.5,
-   "z": 239.5,
+   "z": 181.5,
    "yaw": -104,
    "still": true,
    "seated": true,
@@ -2698,9 +2526,9 @@
   },
   {
    "type": "villager",
-   "x": -228.5,
+   "x": -113.5,
    "y": 72.5,
-   "z": 226.5,
+   "z": 168.5,
    "yaw": -83,
    "still": true,
    "seated": true,
@@ -2708,9 +2536,9 @@
   },
   {
    "type": "villager",
-   "x": -228.5,
+   "x": -113.5,
    "y": 75.5,
-   "z": 244.5,
+   "z": 186.5,
    "yaw": -112,
    "still": true,
    "seated": true,
@@ -2718,9 +2546,9 @@
   },
   {
    "type": "villager",
-   "x": -227.5,
+   "x": -112.5,
    "y": 75.5,
-   "z": 216.5,
+   "z": 158.5,
    "yaw": -67,
    "still": true,
    "seated": true,
@@ -2728,9 +2556,9 @@
   },
   {
    "type": "villager",
-   "x": -227.5,
+   "x": -112.5,
    "y": 72.5,
-   "z": 224.5,
+   "z": 166.5,
    "yaw": -80,
    "still": true,
    "seated": true,
@@ -2738,9 +2566,9 @@
   },
   {
    "type": "villager",
-   "x": -225.5,
+   "x": -110.5,
    "y": 71.5,
-   "z": 238.5,
+   "z": 180.5,
    "yaw": -104,
    "still": true,
    "seated": true,
@@ -2748,9 +2576,9 @@
   },
   {
    "type": "villager",
-   "x": -224.5,
+   "x": -109.5,
    "y": 74.5,
-   "z": 247.5,
+   "z": 189.5,
    "yaw": -120,
    "still": true,
    "seated": true,
@@ -2758,9 +2586,9 @@
   },
   {
    "type": "villager",
-   "x": -222.5,
+   "x": -107.5,
    "y": 72.5,
-   "z": 214.5,
+   "z": 156.5,
    "yaw": -60,
    "still": true,
    "seated": true,
@@ -2768,9 +2596,9 @@
   },
   {
    "type": "villager",
-   "x": -222.5,
+   "x": -107.5,
    "y": 71.5,
-   "z": 216.5,
+   "z": 158.5,
    "yaw": -63,
    "still": true,
    "seated": true,
@@ -2778,9 +2606,9 @@
   },
   {
    "type": "villager",
-   "x": -222.5,
+   "x": -107.5,
    "y": 78.5,
-   "z": 255.5,
+   "z": 197.5,
    "yaw": -132,
    "still": true,
    "seated": true,
@@ -2788,9 +2616,9 @@
   },
   {
    "type": "villager",
-   "x": -221.5,
+   "x": -106.5,
    "y": 71.5,
-   "z": 214.5,
+   "z": 156.5,
    "yaw": -59,
    "still": true,
    "seated": true,
@@ -2798,9 +2626,9 @@
   },
   {
    "type": "villager",
-   "x": -221.5,
+   "x": -106.5,
    "y": 67.5,
-   "z": 233.5,
+   "z": 175.5,
    "yaw": -96,
    "still": true,
    "seated": true,
@@ -2808,9 +2636,9 @@
   },
   {
    "type": "villager",
-   "x": -221.5,
+   "x": -106.5,
    "y": 74.5,
-   "z": 250.5,
+   "z": 192.5,
    "yaw": -127,
    "still": true,
    "seated": true,
@@ -2818,9 +2646,9 @@
   },
   {
    "type": "villager",
-   "x": -219.5,
+   "x": -104.5,
    "y": 68.5,
-   "z": 218.5,
+   "z": 160.5,
    "yaw": -64,
    "still": true,
    "seated": true,
@@ -2828,9 +2656,9 @@
   },
   {
    "type": "villager",
-   "x": -219.5,
+   "x": -104.5,
    "y": 67.5,
-   "z": 220.5,
+   "z": 162.5,
    "yaw": -68,
    "still": true,
    "seated": true,
@@ -2838,9 +2666,9 @@
   },
   {
    "type": "villager",
-   "x": -219.5,
+   "x": -104.5,
    "y": 70.5,
-   "z": 245.5,
+   "z": 187.5,
    "yaw": -121,
    "still": true,
    "seated": true,
@@ -2848,9 +2676,9 @@
   },
   {
    "type": "villager",
-   "x": -219.5,
+   "x": -104.5,
    "y": 71.5,
-   "z": 248.5,
+   "z": 190.5,
    "yaw": -126,
    "still": true,
    "seated": true,
@@ -2858,9 +2686,9 @@
   },
   {
    "type": "villager",
-   "x": -219.5,
+   "x": -104.5,
    "y": 74.5,
-   "z": 252.5,
+   "z": 194.5,
    "yaw": -131,
    "still": true,
    "seated": true,
@@ -2868,9 +2696,9 @@
   },
   {
    "type": "villager",
-   "x": -217.5,
+   "x": -102.5,
    "y": 70.5,
-   "z": 247.5,
+   "z": 189.5,
    "yaw": -126,
    "still": true,
    "seated": true,
@@ -2878,9 +2706,9 @@
   },
   {
    "type": "villager",
-   "x": -217.5,
+   "x": -102.5,
    "y": 72.5,
-   "z": 249.5,
+   "z": 191.5,
    "yaw": -130,
    "still": true,
    "seated": true,
@@ -2888,9 +2716,9 @@
   },
   {
    "type": "villager",
-   "x": -217.5,
+   "x": -102.5,
    "y": 78.5,
-   "z": 258.5,
+   "z": 200.5,
    "yaw": -141,
    "still": true,
    "seated": true,
@@ -2898,9 +2726,9 @@
   },
   {
    "type": "villager",
-   "x": -216.5,
+   "x": -101.5,
    "y": 73.5,
-   "z": 207.5,
+   "z": 149.5,
    "yaw": -44,
    "still": true,
    "seated": true,
@@ -2908,9 +2736,9 @@
   },
   {
    "type": "villager",
-   "x": -216.5,
+   "x": -101.5,
    "y": 66.5,
-   "z": 243.5,
+   "z": 185.5,
    "yaw": -121,
    "still": true,
    "seated": true,
@@ -2918,9 +2746,9 @@
   },
   {
    "type": "villager",
-   "x": -213.5,
+   "x": -98.5,
    "y": 66.5,
-   "z": 215.5,
+   "z": 157.5,
    "yaw": -52,
    "still": true,
    "seated": true,
@@ -2928,9 +2756,9 @@
   },
   {
    "type": "villager",
-   "x": -211.5,
+   "x": -96.5,
    "y": 69.5,
-   "z": 209.5,
+   "z": 151.5,
    "yaw": -39,
    "still": true,
    "seated": true,
@@ -2938,9 +2766,9 @@
   },
   {
    "type": "villager",
-   "x": -210.5,
+   "x": -95.5,
    "y": 78.5,
-   "z": 261.5,
+   "z": 203.5,
    "yaw": -153,
    "still": true,
    "seated": true,
@@ -2948,9 +2776,9 @@
   },
   {
    "type": "villager",
-   "x": -209.5,
+   "x": -94.5,
    "y": 73.5,
-   "z": 204.5,
+   "z": 146.5,
    "yaw": -30,
    "still": true,
    "seated": true,
@@ -2958,9 +2786,9 @@
   },
   {
    "type": "villager",
-   "x": -209.5,
+   "x": -94.5,
    "y": 68.5,
-   "z": 210.5,
+   "z": 152.5,
    "yaw": -37,
    "still": true,
    "seated": true,
@@ -2968,9 +2796,9 @@
   },
   {
    "type": "villager",
-   "x": -209.5,
+   "x": -94.5,
    "y": 77.5,
-   "z": 261.5,
+   "z": 203.5,
    "yaw": -154,
    "still": true,
    "seated": true,
@@ -2978,9 +2806,9 @@
   },
   {
    "type": "villager",
-   "x": -208.5,
+   "x": -93.5,
    "y": 78.5,
-   "z": 262.5,
+   "z": 204.5,
    "yaw": -156,
    "still": true,
    "seated": true,
@@ -2988,9 +2816,9 @@
   },
   {
    "type": "villager",
-   "x": -207.5,
+   "x": -92.5,
    "y": 76.5,
-   "z": 200.5,
+   "z": 142.5,
    "yaw": -23,
    "still": true,
    "seated": true,
@@ -2998,9 +2826,9 @@
   },
   {
    "type": "villager",
-   "x": -207.5,
+   "x": -92.5,
    "y": 73.5,
-   "z": 203.5,
+   "z": 145.5,
    "yaw": -26,
    "still": true,
    "seated": true,
@@ -3008,9 +2836,9 @@
   },
   {
    "type": "villager",
-   "x": -207.5,
+   "x": -92.5,
    "y": 66.5,
-   "z": 249.5,
+   "z": 191.5,
    "yaw": -146,
    "still": true,
    "seated": true,
@@ -3018,9 +2846,9 @@
   },
   {
    "type": "villager",
-   "x": -206.5,
+   "x": -91.5,
    "y": 72.5,
-   "z": 256.5,
+   "z": 198.5,
    "yaw": -155,
    "still": true,
    "seated": true,
@@ -3028,9 +2856,9 @@
   },
   {
    "type": "villager",
-   "x": -205.5,
+   "x": -90.5,
    "y": 69.5,
-   "z": 207.5,
+   "z": 149.5,
    "yaw": -26,
    "still": true,
    "seated": true,
@@ -3038,9 +2866,9 @@
   },
   {
    "type": "villager",
-   "x": -205.5,
+   "x": -90.5,
    "y": 67.5,
-   "z": 209.5,
+   "z": 151.5,
    "yaw": -28,
    "still": true,
    "seated": true,
@@ -3048,9 +2876,9 @@
   },
   {
    "type": "villager",
-   "x": -203.5,
+   "x": -88.5,
    "y": 75.5,
-   "z": 200.5,
+   "z": 142.5,
    "yaw": -17,
    "still": true,
    "seated": true,
@@ -3058,9 +2886,9 @@
   },
   {
    "type": "villager",
-   "x": -203.5,
+   "x": -88.5,
    "y": 70.5,
-   "z": 255.5,
+   "z": 197.5,
    "yaw": -160,
    "still": true,
    "seated": true,
@@ -3068,9 +2896,9 @@
   },
   {
    "type": "villager",
-   "x": -202.5,
+   "x": -87.5,
    "y": 68.5,
-   "z": 253.5,
+   "z": 195.5,
    "yaw": -161,
    "still": true,
    "seated": true,
@@ -3078,9 +2906,9 @@
   },
   {
    "type": "villager",
-   "x": -202.5,
+   "x": -87.5,
    "y": 70.5,
-   "z": 255.5,
+   "z": 197.5,
    "yaw": -162,
    "still": true,
    "seated": true,
@@ -3088,9 +2916,9 @@
   },
   {
    "type": "villager",
-   "x": -201.5,
+   "x": -86.5,
    "y": 67.5,
-   "z": 208.5,
+   "z": 150.5,
    "yaw": -18,
    "still": true,
    "seated": true,
@@ -3098,9 +2926,9 @@
   },
   {
    "type": "villager",
-   "x": -200.5,
+   "x": -85.5,
    "y": 71.5,
-   "z": 256.5,
+   "z": 198.5,
    "yaw": -167,
    "still": true,
    "seated": true,
@@ -3108,9 +2936,9 @@
   },
   {
    "type": "villager",
-   "x": -199.5,
+   "x": -84.5,
    "y": 72.5,
-   "z": 258.5,
+   "z": 200.5,
    "yaw": -170,
    "still": true,
    "seated": true,
@@ -3118,9 +2946,9 @@
   },
   {
    "type": "villager",
-   "x": -198.5,
+   "x": -83.5,
    "y": 76.5,
-   "z": 198.5,
+   "z": 140.5,
    "yaw": -7,
    "still": true,
    "seated": true,
@@ -3128,9 +2956,9 @@
   },
   {
    "type": "villager",
-   "x": -198.5,
+   "x": -83.5,
    "y": 72.5,
-   "z": 258.5,
+   "z": 200.5,
    "yaw": -172,
    "still": true,
    "seated": true,
@@ -3138,9 +2966,9 @@
   },
   {
    "type": "villager",
-   "x": -193.5,
+   "x": -78.5,
    "y": 76.5,
-   "z": 198.5,
+   "z": 140.5,
    "yaw": 2,
    "still": true,
    "seated": true,
@@ -3148,9 +2976,9 @@
   },
   {
    "type": "villager",
-   "x": -193.5,
+   "x": -78.5,
    "y": 74.5,
-   "z": 260.5,
+   "z": 202.5,
    "yaw": 178,
    "still": true,
    "seated": true,
@@ -3158,9 +2986,9 @@
   },
   {
    "type": "villager",
-   "x": -192.5,
+   "x": -77.5,
    "y": 74.5,
-   "z": 260.5,
+   "z": 202.5,
    "yaw": 176,
    "still": true,
    "seated": true,
@@ -3168,9 +2996,9 @@
   },
   {
    "type": "villager",
-   "x": -191.5,
+   "x": -76.5,
    "y": 76.5,
-   "z": 198.5,
+   "z": 140.5,
    "yaw": 5,
    "still": true,
    "seated": true,
@@ -3178,9 +3006,9 @@
   },
   {
    "type": "villager",
-   "x": -191.5,
+   "x": -76.5,
    "y": 75.5,
-   "z": 199.5,
+   "z": 141.5,
    "yaw": 6,
    "still": true,
    "seated": true,
@@ -3188,9 +3016,9 @@
   },
   {
    "type": "villager",
-   "x": -190.5,
+   "x": -75.5,
    "y": 68.5,
-   "z": 206.5,
+   "z": 148.5,
    "yaw": 9,
    "still": true,
    "seated": true,
@@ -3198,9 +3026,9 @@
   },
   {
    "type": "villager",
-   "x": -188.5,
+   "x": -73.5,
    "y": 66.5,
-   "z": 251.5,
+   "z": 193.5,
    "yaw": 164,
    "still": true,
    "seated": true,
@@ -3208,9 +3036,9 @@
   },
   {
    "type": "villager",
-   "x": -186.5,
+   "x": -71.5,
    "y": 68.5,
-   "z": 253.5,
+   "z": 195.5,
    "yaw": 161,
    "still": true,
    "seated": true,
@@ -3218,9 +3046,9 @@
   },
   {
    "type": "villager",
-   "x": -184.5,
+   "x": -69.5,
    "y": 75.5,
-   "z": 260.5,
+   "z": 202.5,
    "yaw": 162,
    "still": true,
    "seated": true,
@@ -3228,9 +3056,9 @@
   },
   {
    "type": "villager",
-   "x": -183.5,
+   "x": -68.5,
    "y": 77.5,
-   "z": 262.5,
+   "z": 204.5,
    "yaw": 161,
    "still": true,
    "seated": true,
@@ -3238,9 +3066,9 @@
   },
   {
    "type": "villager",
-   "x": -182.5,
+   "x": -67.5,
    "y": 75.5,
-   "z": 201.5,
+   "z": 143.5,
    "yaw": 22,
    "still": true,
    "seated": true,
@@ -3248,9 +3076,9 @@
   },
   {
    "type": "villager",
-   "x": -181.5,
+   "x": -66.5,
    "y": 77.5,
-   "z": 261.5,
+   "z": 203.5,
    "yaw": 157,
    "still": true,
    "seated": true,
@@ -3258,9 +3086,9 @@
   },
   {
    "type": "villager",
-   "x": -180.5,
+   "x": -65.5,
    "y": 71.5,
-   "z": 254.5,
+   "z": 196.5,
    "yaw": 150,
    "still": true,
    "seated": true,
@@ -3268,9 +3096,9 @@
   },
   {
    "type": "villager",
-   "x": -178.5,
+   "x": -63.5,
    "y": 73.5,
-   "z": 204.5,
+   "z": 146.5,
    "yaw": 32,
    "still": true,
    "seated": true,
@@ -3278,9 +3106,9 @@
   },
   {
    "type": "villager",
-   "x": -178.5,
+   "x": -63.5,
    "y": 68.5,
-   "z": 250.5,
+   "z": 192.5,
    "yaw": 141,
    "still": true,
    "seated": true,
@@ -3288,9 +3116,9 @@
   },
   {
    "type": "villager",
-   "x": -177.5,
+   "x": -62.5,
    "y": 70.5,
-   "z": 208.5,
+   "z": 150.5,
    "yaw": 38,
    "still": true,
    "seated": true,
@@ -3298,9 +3126,9 @@
   },
   {
    "type": "villager",
-   "x": -177.5,
+   "x": -62.5,
    "y": 75.5,
-   "z": 258.5,
+   "z": 200.5,
    "yaw": 149,
    "still": true,
    "seated": true,
@@ -3308,9 +3136,9 @@
   },
   {
    "type": "villager",
-   "x": -173.5,
+   "x": -58.5,
    "y": 74.5,
-   "z": 206.5,
+   "z": 148.5,
    "yaw": 41,
    "still": true,
    "seated": true,
@@ -3318,9 +3146,9 @@
   },
   {
    "type": "villager",
-   "x": -173.5,
+   "x": -58.5,
    "y": 75.5,
-   "z": 256.5,
+   "z": 198.5,
    "yaw": 141,
    "still": true,
    "seated": true,
@@ -3328,9 +3156,9 @@
   },
   {
    "type": "villager",
-   "x": -172.5,
+   "x": -57.5,
    "y": 70.5,
-   "z": 248.5,
+   "z": 190.5,
    "yaw": 129,
    "still": true,
    "seated": true,
@@ -3338,9 +3166,9 @@
   },
   {
    "type": "villager",
-   "x": -172.5,
+   "x": -57.5,
    "y": 73.5,
-   "z": 252.5,
+   "z": 194.5,
    "yaw": 135,
    "still": true,
    "seated": true,
@@ -3348,9 +3176,9 @@
   },
   {
    "type": "villager",
-   "x": -171.5,
+   "x": -56.5,
    "y": 78.5,
-   "z": 202.5,
+   "z": 144.5,
    "yaw": 39,
    "still": true,
    "seated": true,
@@ -3358,9 +3186,9 @@
   },
   {
    "type": "villager",
-   "x": -171.5,
+   "x": -56.5,
    "y": 73.5,
-   "z": 208.5,
+   "z": 150.5,
    "yaw": 46,
    "still": true,
    "seated": true,
@@ -3368,9 +3196,9 @@
   },
   {
    "type": "villager",
-   "x": -171.5,
+   "x": -56.5,
    "y": 74.5,
-   "z": 253.5,
+   "z": 195.5,
    "yaw": 135,
    "still": true,
    "seated": true,
@@ -3378,9 +3206,9 @@
   },
   {
    "type": "villager",
-   "x": -170.5,
+   "x": -55.5,
    "y": 68.5,
-   "z": 216.5,
+   "z": 158.5,
    "yaw": 60,
    "still": true,
    "seated": true,
@@ -3388,9 +3216,9 @@
   },
   {
    "type": "villager",
-   "x": -170.5,
+   "x": -55.5,
    "y": 70.5,
-   "z": 246.5,
+   "z": 188.5,
    "yaw": 124,
    "still": true,
    "seated": true,
@@ -3398,9 +3226,9 @@
   },
   {
    "type": "villager",
-   "x": -169.5,
+   "x": -54.5,
    "y": 68.5,
-   "z": 218.5,
+   "z": 160.5,
    "yaw": 64,
    "still": true,
    "seated": true,
@@ -3408,9 +3236,9 @@
   },
   {
    "type": "villager",
-   "x": -169.5,
+   "x": -54.5,
    "y": 70.5,
-   "z": 246.5,
+   "z": 188.5,
    "yaw": 123,
    "still": true,
    "seated": true,
@@ -3418,9 +3246,9 @@
   },
   {
    "type": "villager",
-   "x": -169.5,
+   "x": -54.5,
    "y": 72.5,
-   "z": 249.5,
+   "z": 191.5,
    "yaw": 127,
    "still": true,
    "seated": true,
@@ -3428,9 +3256,9 @@
   },
   {
    "type": "villager",
-   "x": -168.5,
+   "x": -53.5,
    "y": 77.5,
-   "z": 205.5,
+   "z": 147.5,
    "yaw": 46,
    "still": true,
    "seated": true,
@@ -3438,9 +3266,9 @@
   },
   {
    "type": "villager",
-   "x": -168.5,
+   "x": -53.5,
    "y": 71.5,
-   "z": 247.5,
+   "z": 189.5,
    "yaw": 123,
    "still": true,
    "seated": true,
@@ -3448,9 +3276,9 @@
   },
   {
    "type": "villager",
-   "x": -168.5,
+   "x": -53.5,
    "y": 76.5,
-   "z": 254.5,
+   "z": 196.5,
    "yaw": 133,
    "still": true,
    "seated": true,
@@ -3458,9 +3286,9 @@
   },
   {
    "type": "villager",
-   "x": -167.5,
+   "x": -52.5,
    "y": 68.5,
-   "z": 220.5,
+   "z": 162.5,
    "yaw": 70,
    "still": true,
    "seated": true,
@@ -3468,9 +3296,9 @@
   },
   {
    "type": "villager",
-   "x": -166.5,
+   "x": -51.5,
    "y": 75.5,
-   "z": 251.5,
+   "z": 193.5,
    "yaw": 127,
    "still": true,
    "seated": true,
@@ -3478,9 +3306,9 @@
   },
   {
    "type": "villager",
-   "x": -166.5,
+   "x": -51.5,
    "y": 78.5,
-   "z": 253.5,
+   "z": 195.5,
    "yaw": 129,
    "still": true,
    "seated": true,
@@ -3488,9 +3316,9 @@
   },
   {
    "type": "villager",
-   "x": -165.5,
+   "x": -50.5,
    "y": 72.5,
-   "z": 215.5,
+   "z": 157.5,
    "yaw": 63,
    "still": true,
    "seated": true,
@@ -3498,9 +3326,9 @@
   },
   {
    "type": "villager",
-   "x": -165.5,
+   "x": -50.5,
    "y": 68.5,
-   "z": 227.5,
+   "z": 169.5,
    "yaw": 84,
    "still": true,
    "seated": true,
@@ -3508,9 +3336,9 @@
   },
   {
    "type": "villager",
-   "x": -165.5,
+   "x": -50.5,
    "y": 69.5,
-   "z": 236.5,
+   "z": 178.5,
    "yaw": 102,
    "still": true,
    "seated": true,
@@ -3518,9 +3346,9 @@
   },
   {
    "type": "villager",
-   "x": -164.5,
+   "x": -49.5,
    "y": 70.5,
-   "z": 236.5,
+   "z": 178.5,
    "yaw": 101,
    "still": true,
    "seated": true,
@@ -3528,9 +3356,9 @@
   },
   {
    "type": "villager",
-   "x": -163.5,
+   "x": -48.5,
    "y": 72.5,
-   "z": 219.5,
+   "z": 161.5,
    "yaw": 70,
    "still": true,
    "seated": true,
@@ -3538,9 +3366,9 @@
   },
   {
    "type": "villager",
-   "x": -163.5,
+   "x": -48.5,
    "y": 70.5,
-   "z": 235.5,
+   "z": 177.5,
    "yaw": 99,
    "still": true,
    "seated": true,
@@ -3548,9 +3376,9 @@
   },
   {
    "type": "villager",
-   "x": -163.5,
+   "x": -48.5,
    "y": 74.5,
-   "z": 246.5,
+   "z": 188.5,
    "yaw": 117,
    "still": true,
    "seated": true,
@@ -3558,9 +3386,9 @@
   },
   {
    "type": "villager",
-   "x": -163.5,
+   "x": -48.5,
    "y": 76.5,
-   "z": 249.5,
+   "z": 191.5,
    "yaw": 122,
    "still": true,
    "seated": true,
@@ -3568,9 +3396,9 @@
   },
   {
    "type": "villager",
-   "x": -162.5,
+   "x": -47.5,
    "y": 72.5,
-   "z": 239.5,
+   "z": 181.5,
    "yaw": 106,
    "still": true,
    "seated": true,
@@ -3578,9 +3406,9 @@
   },
   {
    "type": "villager",
-   "x": -162.5,
+   "x": -47.5,
    "y": 77.5,
-   "z": 249.5,
+   "z": 191.5,
    "yaw": 121,
    "still": true,
    "seated": true,
@@ -3588,9 +3416,9 @@
   },
   {
    "type": "villager",
-   "x": -161.5,
+   "x": -46.5,
    "y": 75.5,
-   "z": 215.5,
+   "z": 157.5,
    "yaw": 66,
    "still": true,
    "seated": true,
@@ -3598,9 +3426,9 @@
   },
   {
    "type": "villager",
-   "x": -161.5,
+   "x": -46.5,
    "y": 73.5,
-   "z": 221.5,
+   "z": 163.5,
    "yaw": 75,
    "still": true,
    "seated": true,
@@ -3608,9 +3436,9 @@
   },
   {
    "type": "villager",
-   "x": -161.5,
+   "x": -46.5,
    "y": 72.5,
-   "z": 225.5,
+   "z": 167.5,
    "yaw": 81,
    "still": true,
    "seated": true,
@@ -3618,9 +3446,9 @@
   },
   {
    "type": "villager",
-   "x": -159.5,
+   "x": -44.5,
    "y": 74.5,
-   "z": 223.5,
+   "z": 165.5,
    "yaw": 79,
    "still": true,
    "seated": true,
@@ -3628,9 +3456,9 @@
   },
   {
    "type": "villager",
-   "x": -159.5,
+   "x": -44.5,
    "y": 78.5,
-   "z": 248.5,
+   "z": 190.5,
    "yaw": 117,
    "still": true,
    "seated": true,
@@ -3638,9 +3466,9 @@
   },
   {
    "type": "villager",
-   "x": -157.5,
+   "x": -42.5,
    "y": 78.5,
-   "z": 216.5,
+   "z": 158.5,
    "yaw": 69,
    "still": true,
    "seated": true,
@@ -3648,9 +3476,9 @@
   },
   {
    "type": "villager",
-   "x": -157.5,
+   "x": -42.5,
    "y": 77.5,
-   "z": 217.5,
+   "z": 159.5,
    "yaw": 71,
    "still": true,
    "seated": true,
@@ -3658,9 +3486,9 @@
   },
   {
    "type": "villager",
-   "x": -156.5,
+   "x": -41.5,
    "y": 78.5,
-   "z": 218.5,
+   "z": 160.5,
    "yaw": 72,
    "still": true,
    "seated": true,
@@ -3668,9 +3496,9 @@
   },
   {
    "type": "villager",
-   "x": -156.5,
+   "x": -41.5,
    "y": 76.5,
-   "z": 238.5,
+   "z": 180.5,
    "yaw": 102,
    "still": true,
    "seated": true,
@@ -3678,9 +3506,9 @@
   },
   {
    "type": "villager",
-   "x": -154.5,
+   "x": -39.5,
    "y": 77.5,
-   "z": 232.5,
+   "z": 174.5,
    "yaw": 93,
    "still": true,
    "seated": true,
@@ -3688,9 +3516,9 @@
   },
   {
    "type": "villager",
-   "x": -188.5,
+   "x": -73.5,
    "y": 65,
-   "z": 230.5,
+   "z": 172.5,
    "yaw": 0,
    "name": "Lanista",
    "profession": "weaponsmith",
@@ -3738,7 +3566,7 @@
    "yaw": 0,
    "name": "Fruit Seller",
    "profession": "farmer",
-   "greeting": "Melons from the Winter Market's greenhouse.",
+   "greeting": "Melons fresh from the Citadel's farm.",
    "still": true
   },
   {
@@ -4056,6 +3884,321 @@
    "name": "Farmhand Nell",
    "profession": "shepherd",
    "greeting": "Mind the gates. The lambs bite, but only a bit.",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 62.5,
+   "y": 65,
+   "z": 59.5,
+   "yaw": 159,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 72.5,
+   "y": 65,
+   "z": 49.5,
+   "yaw": 218,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 82.5,
+   "y": 65,
+   "z": 71.5,
+   "yaw": 258,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 83.5,
+   "y": 65,
+   "z": 159.5,
+   "yaw": 253,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 82.5,
+   "y": 65,
+   "z": 259.5,
+   "yaw": 348,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 102.5,
+   "y": 65,
+   "z": 111.5,
+   "yaw": 148,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 114.5,
+   "y": 65,
+   "z": 89.5,
+   "yaw": 191,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 113.5,
+   "y": 65,
+   "z": 269.5,
+   "yaw": 132,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 123.5,
+   "y": 65,
+   "z": 249.5,
+   "yaw": 260,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 134.5,
+   "y": 65,
+   "z": 90.5,
+   "yaw": 346,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 133.5,
+   "y": 65,
+   "z": 279.5,
+   "yaw": 247,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 143.5,
+   "y": 65,
+   "z": 101.5,
+   "yaw": 157,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 143.5,
+   "y": 65,
+   "z": 191.5,
+   "yaw": 132,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 154.5,
+   "y": 65,
+   "z": 19.5,
+   "yaw": 187,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 154.5,
+   "y": 65,
+   "z": 209.5,
+   "yaw": 240,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 162.5,
+   "y": 65,
+   "z": 141.5,
+   "yaw": 215,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 173.5,
+   "y": 65,
+   "z": 70.5,
+   "yaw": 141,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 172.5,
+   "y": 65,
+   "z": 150.5,
+   "yaw": 228,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 174.5,
+   "y": 65,
+   "z": 239.5,
+   "yaw": 209,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 184.5,
+   "y": 65,
+   "z": 151.5,
+   "yaw": 323,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 193.5,
+   "y": 65,
+   "z": 10.5,
+   "yaw": 172,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 194.5,
+   "y": 65,
+   "z": 139.5,
+   "yaw": 289,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 192.5,
+   "y": 65,
+   "z": 189.5,
+   "yaw": 271,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 204.5,
+   "y": 65,
+   "z": 150.5,
+   "yaw": 196,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 213.5,
+   "y": 65,
+   "z": 151.5,
+   "yaw": 177,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 222.5,
+   "y": 65,
+   "z": 250.5,
+   "yaw": 137,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 232.5,
+   "y": 65,
+   "z": 239.5,
+   "yaw": 168,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 242.5,
+   "y": 65,
+   "z": -10.5,
+   "yaw": 253,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 242.5,
+   "y": 65,
+   "z": 160.5,
+   "yaw": 225,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 244.5,
+   "y": 65,
+   "z": 250.5,
+   "yaw": 346,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 253.5,
+   "y": 65,
+   "z": 11.5,
+   "yaw": 138,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 252.5,
+   "y": 65,
+   "z": 180.5,
+   "yaw": 257,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 262.5,
+   "y": 65,
+   "z": 20.5,
+   "yaw": 279,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 262.5,
+   "y": 65,
+   "z": 61.5,
+   "yaw": 334,
+   "profession": "fan",
+   "still": true
+  },
+  {
+   "type": "villager",
+   "x": 262.5,
+   "y": 65,
+   "z": 190.5,
+   "yaw": 319,
+   "profession": "fan",
    "still": true
   },
   {
@@ -6512,10 +6655,10 @@
   },
   {
    "name": "Hedge Maze",
-   "x1": -44,
+   "x1": -74,
    "z1": 62,
-   "x2": -8,
-   "z2": 98
+   "x2": -14,
+   "z2": 122
   },
   {
    "name": "Fishing Pier",
@@ -6596,12 +6739,12 @@
  ],
  "maze": [
   {
-   "sx": -26,
+   "sx": -44,
    "sy": 65,
    "sz": 64,
-   "ex": -26,
+   "ex": -44,
    "ey": 65,
-   "ez": 78
+   "ez": 90
   }
  ],
  "ride": [

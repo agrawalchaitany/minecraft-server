@@ -108,9 +108,9 @@ services:
       GENERATE_STRUCTURES: "false"
       ALLOW_NETHER: "false"
       SPAWN_PROTECTION: "0"
-      VIEW_DISTANCE: "6"
+      VIEW_DISTANCE: "10"     # the colossi and the Citadel must show from the spawn
       SIMULATION_DISTANCE: "4"
-    mem_limit: ${LOBBY_RAM:-2560M}
+    mem_limit: ${LOBBY_RAM:-3072M}
     volumes:
       - lobby-data:/data
       - ./servers/lobby:/config/plugins:ro

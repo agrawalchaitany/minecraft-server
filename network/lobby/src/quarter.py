@@ -106,7 +106,7 @@ def food_court(I):
              ["pumpkin", "cake", "hay_block"], ["barrel[facing=up]", "cake", "melon"]]
     vendors = ["Pie Seller", "Bread Stall", "Honey Stall", "Fruit Seller", "Cider Stall"]
     says = ["Fresh pies! Sit down, eat, stay a while.", "Warm from the oven.", "Straight from the Citadel's own hives.",
-            "Melons from the Winter Market's greenhouse.", "Cold cider, and the Spire view for free."]
+            "Melons fresh from the Citadel's farm.", "Cold cider, and the Spire view for free."]
     for i, x in enumerate(range(x1 + 3, x2 - 1, 4)):           # stalls along the north side
         I.market_stall(x, z1 + 2, "south", *colours[i % 5], goods[i % 5])
         I.mob("villager", x, G, z1 + 1, yaw=0, name=vendors[i % 5], job="farmer", still=True, say=says[i % 5])
@@ -156,23 +156,29 @@ def archery(I):
     I.label(x1 + 1, G + 4.5, -19, "Bow in the barrel - 10 arrows, a round - shoot from behind the fence", "gray")
     I.mob("villager", x1, G, -19, yaw=90, name="Range Master", job="fletcher", still=True,
           say="Gold ten, red five, blue three. Stay behind the fence. Best round of ten goes in the Hall of Champions.")
-    spur(I, (35, -8), (35, -12))
+    spur(I, (35, -6), (35, -12))
     I.CHECKS.append(("archery line", x1 + 2, G, -21))
 
 
 # ------------------------------------------------------------------------------------------ hedge maze
 def maze(I):
     W = I.W
-    x1, z1, N, CELL = -44, 62, 9, 4                             # 9 x 9 cells, 3-wide walks, 1-thick hedges
+    x1, z1, N, CELL = -74, 62, 15, 4                            # 15 x 15 cells, 3-wide walks, 1-thick hedges
     size = N * CELL
     x2, z2 = x1 + size, z1 + size
     pad(I, x1, z1, x2, z2, "gravel*3,coarse_dirt*1", clear=5)
+    I.claim_box(x1 - 5, z1 - 5, x2 + 5, z2 + 5)                 # no tree near enough to climb onto the hedges from
     zone(I, "Hedge Maze", x1, z1, x2, z2)
     hedge = "azalea_leaves[persistent=true]"
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
             if (x - x1) % CELL == 0 or (z - z1) % CELL == 0:
                 for y in range(G, G + 3):
+                    W.set(x, y, z, hedge)
+    for x in range(x1, x2 + 1):                                 # the outer hedge stands taller
+        for z in range(z1, z2 + 1):
+            if x in (x1, x2) or z in (z1, z2):
+                for y in range(G + 3, G + 5):
                     W.set(x, y, z, hedge)
     rng = random.Random(1791)
     seen = {(N // 2, 0)}
@@ -218,7 +224,7 @@ def maze(I):
     # The gate, north side, on the promenade's spur.
     gx = x1 + (N // 2) * CELL + 2
     for k in (-1, 0, 1):
-        for y in range(G, G + 3):
+        for y in range(G, G + 5):
             W.set(gx + k, y, z1, "air")
     W.set(gx, G, z1 + 2, "light_weighted_pressure_plate")
     for k in (-2, 2):
@@ -227,7 +233,7 @@ def maze(I):
     I.layout["maze"].append({"sx": gx, "sy": G, "sz": z1 + 2, "ex": mx, "ey": G, "ez": mz - 2})
     I.label(gx, G + 6, z1, "Hedge Maze", "green")
     I.label(gx, G + 5.5, z1, "Step on the plate to start the clock", "gray")
-    spur(I, (gx, 52), (gx, z1 - 1))
+    spur(I, (gx, 47), (gx, z1 - 1))
     I.CHECKS.append(("maze centre", mx + 2, G, mz - 2))
 
 
@@ -493,6 +499,8 @@ def railway(I):
     for x in range(sx1, sx2 + 1):
         W.set(x, RIDE_Y, sz - 1, "spruce_fence" if x != sx2 else "air")
     W.set(9, RIDE_Y, sz, "light_weighted_pressure_plate")
+    for x in range(sx1, 22):                                    # the rails are for carts: no walking out on the deck
+        W.set(x, RIDE_Y, sz + 1, "spruce_fence")
     for x in (sx1, sx2):
         W.box(x, RIDE_Y, sz, x, RIDE_Y + 3, sz, "stripped_spruce_log")
     for x in range(sx1, sx2 + 1):

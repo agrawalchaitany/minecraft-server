@@ -1,6 +1,6 @@
 """The lobby, generated from scratch (docs/main-island-design.md, docs/citadel-design.md): the main island
-with the Sky Spire and its portal arches, York (york.py), Silverstone (circuit.py), the Giants' Green, the
-Winter Market, Stonehenge and the White Horse (giants.py), the KitPvP Arena after Verona (arena.py), the
+with the Sky Spire and its portal arches, York (york.py), Silverstone (circuit.py),
+the colossi Steve and Alex (giants.py), the KitPvP Arena after Verona (arena.py), the Spire Quarter (quarter.py), the
 SkyWars, BedWars and Anarchy islands, the Crystal Cave; and the Citadel on its own island (citadel*.py).
 Writes structure tiles + layout.json for the Network plugin.
 
@@ -97,21 +97,22 @@ def smooth(t):
 
 import circuit  # noqa: E402  (its placement is fixed geometry, needed by the terrain)
 
+YORK_DX = 18          # york.py keeps its real-world plan round x -200; the whole city is moved this far east
+YORK_X = -200 + YORK_DX
+
 FLATS = [  # x, z, radius, blend, level
     (0, 20, 92, 12, Y),         # the Spire Quarter's ground (later flats win)
     (0, -4, 27, 6, Y),          # spire plaza
     (0, 33, 10, 5, Y),          # spawn terrace
     (-48, 2, 12, 6, Y + 1),     # the Old Well green
     (-58, -30, 10, 4, Y + 1),   # lake banks
-    (-200, 40, 112, 14, Y + 1), # York, inside its walls
-    (-195, 230, 82, 12, Y),     # the Arena (after Verona)
-    (0, 205, 60, 14, Y),        # the Giants' Green
-    (-40, 140, 40, 10, Y),      # the Winter Market
-    (-95, 300, 62, 16, Y + 1),  # Salisbury Plain, round Stonehenge
+    (YORK_X, 40, 108, 8, Y + 1), # York, inside its walls
+    (-80, 172, 52, 10, Y),      # the Arena (after Verona)
+    (-44, 92, 52, 10, Y),       # level round the Hedge Maze, so nobody steps up onto the hedges
+    (-38, -78, 24, 6, Y),       # Steve's plinth
+    (38, -78, 24, 6, Y),        # Alex's plinth
 ]
-HILLS = [  # x, z, radius, height: chalk downs (the White Horse is cut into the north face)
-    (60, 330, 75, 26),
-]
+HILLS = []  # x, z, radius, height
 
 
 # Rectangular flats: x1, z1, x2, z2, blend, level. The castle plateau matches the castle's footprint
@@ -820,6 +821,86 @@ def lake_and_falls():
     label(lx, Y + 4, lz, "Moonlit Lake", "aqua")
 
 
+class _ShiftWorld:
+    """The world as seen from a plan drawn somewhere else: every coordinate moved by dx, dz."""
+    def __init__(self, w, dx, dz):
+        self.w, self.dx, self.dz = w, dx, dz
+
+    def set(self, x, y, z, st):
+        self.w.set(x + self.dx, y, z + self.dz, st)
+
+    def get(self, x, y, z):
+        return self.w.get(x + self.dx, y, z + self.dz)
+
+    def solid(self, x, y, z):
+        return self.w.solid(x + self.dx, y, z + self.dz)
+
+    def box(self, x1, y1, z1, x2, y2, z2, st):
+        self.w.box(x1 + self.dx, y1, z1 + self.dz, x2 + self.dx, y2, z2 + self.dz, st)
+
+    def disk(self, cx, y, cz, r, st, ring=None):
+        self.w.disk(cx + self.dx, y, cz + self.dz, r, st, ring=ring)
+
+    def gable(self, x1, z1, x2, z2, y, axis, stairs, block, overhang=1, wall=None):
+        return self.w.gable(x1 + self.dx, z1 + self.dz, x2 + self.dx, z2 + self.dz, y, axis, stairs, block, overhang=overhang, wall=wall)
+
+    def mix(self, text):
+        return self.w.mix(text)
+
+    def P(self, st):
+        return self.w.P(st)
+
+
+class _ShiftTops:
+    def __init__(self, tops, dx, dz):
+        self.t, self.dx, self.dz = tops, dx, dz
+
+    def __contains__(self, c):
+        return (c[0] + self.dx, c[1] + self.dz) in self.t
+
+    def __iter__(self):
+        return ((x - self.dx, z - self.dz) for (x, z) in self.t)
+
+
+class _ShiftChecks:
+    def __init__(self, dx, dz):
+        self.dx, self.dz = dx, dz
+
+    def append(self, c):
+        CHECKS.append((c[0], c[1] + self.dx, c[2], c[3] + self.dz))
+
+
+class Shifted:
+    """This module's building helpers for a district whose plan keeps its own coordinates (york.py)."""
+    def __init__(self, mod, dx, dz):
+        self.dx, self.dz = dx, dz
+        self.W = _ShiftWorld(W, dx, dz)
+        self.TOPS = _ShiftTops(TOPS, dx, dz)
+        self.CHECKS = _ShiftChecks(dx, dz)
+        self.Furnisher = Furnisher
+
+    def ground(self, x, z):
+        return ground(x + self.dx, z + self.dz)
+
+    def label(self, x, y, z, text, colour="white"):
+        label(x + self.dx, y, z + self.dz, text, colour)
+
+    def mob(self, kind, x, y, z, **kw):
+        mob(kind, x + self.dx, y, z + self.dz, **kw)
+
+    def claim_circle(self, x, z, r):
+        claim_circle(x + self.dx, z + self.dz, r)
+
+    def house(self, x1, z1, *a, **kw):
+        return house(x1 + self.dx, z1 + self.dz, *a, **kw)
+
+    def market_stall(self, x, z, *a, **kw):
+        market_stall(x + self.dx, z + self.dz, *a, **kw)
+
+    def lamp(self, x, z, **kw):
+        lamp(x + self.dx, z + self.dz, **kw)
+
+
 def well_green():
     """The Old Well on its green between the Spire and York: its ladder goes down to the Crystal Cave."""
     cx, cz = -48, 2
@@ -1370,10 +1451,10 @@ def main():
     I = sys.modules[__name__]
     print("york")
     import york
-    york.build(I)
+    york.build(Shifted(I, YORK_DX, 0))
     print("silverstone")
     circuit_at, circuit_wing = circuit.build(I)
-    print("giants, winter market, stonehenge, white horse")
+    print("the colossi")
     import giants
     giants.build(I)
     import arena
@@ -1388,22 +1469,20 @@ def main():
     print("paths")
     stone = "dirt_path*5,coarse_dirt*1,gravel*1"
     path([(-25, -4), (-40, 0)], 2, stone)            # plaza to the Old Well
-    path([(-54, 4), (-75, 30), (-96, 40)], 3, stone)  # on to York, Micklegate Bar
+    path([(-54, 4), (-66, 26), (YORK_X + 104, 40)], 3, stone)  # on to York, Micklegate Bar
     # To Silverstone: it meets the track just before the Wing (the pit building stands on the straight beyond).
     ex, ez = circuit_at(-84 * 2, circuit_wing * 6)
-    path([(25, -4), (80, -12), (round(ex), round(ez))], 3, stone)
+    path([(25, -4), (60, -4), (78, 10), (round(ex), round(ez))], 3, stone)
     label(round(ex), Y + 4, round(ez), "Silverstone - follow the track to the start line", "yellow")
-    path([(0, 46), (0, 240)], 4, "polished_andesite*3,stone_bricks*2")   # the Giants' Avenue, on between the colossi
-    path([(-4, 132), (-18, 132)], 2, stone)          # to the Winter Market, between its huts
-    path([(-4, 240), (-62, 262), (-74, 270), (-80, 280)], 2, stone)   # to Stonehenge, past the Heel Stone
-    path([(4, 240), (40, 256), (55, 262)], 2, stone)       # to the foot of White Horse Hill
-    path([(-4, 240), (-90, 236), (-145, 230)], 3, stone)   # to the Arena's east gate
+    path([(0, 46), (0, 172)], 4, "polished_andesite*3,stone_bricks*2")   # the south avenue
+    path([(-4, 172), (-33, 172)], 3, stone)                # to the Arena's east gate
     path([(16, -18), (40, -32)] + [SKY_HEAD], 2, stone)        # to the SkyWars bridge
-    path([(16, 12), (36, 40), (60, 170), (110, 240), (125, 290), (165, 330)] + [BED_HEAD], 2, stone)   # round the circuit to BedWars
+    path([(16, 12), (36, 40), (60, 170), (66, 290), (165, 340)] + [BED_HEAD], 2, stone)   # round the circuit to BedWars
     path([(-16, -18), (-40, -40)] + [ANARCHY_HEAD], 2, stone)  # to the anarchy bridge
     path([(0, 22), (0, 27)], 2, "polished_andesite")    # spawn steps to the plaza
     import quarter
     quarter.build(I)
+    circuit.fan_camp(I)
     castle_grounds()
     trees()
     quarter.railway(I)
@@ -1438,7 +1517,7 @@ def main():
     print(f"wrote {len(tiles)} tiles and layout.json")
     if "noreach" not in sys.argv:
         import reach
-        for name, (x, z) in (("old well", (-44, 2)), ("giants avenue", (0, 120))):
+        for name, (x, z) in (("old well", (-44, 2)), ("south avenue", (0, 120))):
             CHECKS.append((name, x, ground(x, z) + 1, z))
         reach.check(W, (0, 68, 37), CHECKS + citadel.CHECKS)
         if "routes" in sys.argv:
